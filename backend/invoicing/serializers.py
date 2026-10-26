@@ -103,35 +103,9 @@ class InvoicingSerializer(ModelSerializer):
             .order_by("pk")
         )
 
-        # Fetch Fixed Costs
-        fixed_costs = FixedCosts.objects.filter(archived=False).values(
-            "sequencer", "price"
-        )
-        fixed_costs = {x["sequencer"]: x["price"] for x in fixed_costs}
-
-        # Fetch Preparation Costs
-        preparation_costs = LibraryPreparationCosts.objects.filter(
-            archived=False
-        ).values("library_protocol", "price")
-        preparation_costs = {
-            x["library_protocol"]: x["price"] for x in preparation_costs
-        }
-
-        # Fetch Sequencing Costs
-        sequencing_costs = SequencingCosts.objects.filter(archived=False).values(
-            "sequencer", "read_length", "price"
-        )
-        sequencing_costs = {
-            str(x["sequencer"]) + "_" + str(x["read_length"]): x["price"]
-            for x in sequencing_costs
-        }
-
         self.context.update(
             {
                 "pools": pools,
-                "fixed_costs": fixed_costs,
-                "preparation_costs": preparation_costs,
-                "sequencing_costs": sequencing_costs,
                 "start_date": start_date,
                 "end_date": end_date,
             }
@@ -324,9 +298,7 @@ class InvoicingSerializer(ModelSerializer):
         library_protocol = ret.get("library_protocol")
         num_libraries_samples = ret.get("num_libraries_samples")
 
-        fixed_costs = self.context["fixed_costs"]
-        preparation_costs = self.context["preparation_costs"]
-        sequencing_costs = self.context["sequencing_costs"]
+        prices = self.context["prices"]
 
         """
         Fix so samples of a request that have been sequenced in different months are not billed twice
@@ -339,11 +311,10 @@ class InvoicingSerializer(ModelSerializer):
         costs = 0
         for flowcell in percentage:
             dt = flowcell["flowcell_create_time"]
-            dt = trunc_datetime(timezone.datetime(dt.year, dt.month, 1))
-            # if flowcell['flowcell_create_month'] == int(self.context['curr_month']) and flowcell['flowcell_create_year'] == int(self.context['curr_year']):
-            if dt <= curr_date:
+            month = trunc_datetime(timezone.datetime(dt.year, dt.month, 1))
+            if month <= curr_date:
                 for pool in flowcell["pools"]:
-                    costs += fixed_costs.get(flowcell["sequencer"], 0) * reduce(
+                    costs += prices.fixed(flowcell["sequencer"], dt) * reduce(
                         lambda x, y: Decimal(x) * Decimal(y),
                         pool["percentage"].split("*"),
                     )
@@ -353,12 +324,12 @@ class InvoicingSerializer(ModelSerializer):
         costs = 0
         for flowcell in percentage:
             dt = flowcell["flowcell_create_time"]
-            dt = trunc_datetime(timezone.datetime(dt.year, dt.month, 1))
-            # if flowcell['flowcell_create_month'] == self.context['curr_month'] and flowcell['flowcell_create_year'] == self.context['curr_year']:
-            if dt <= curr_date:
+            month = trunc_datetime(timezone.datetime(dt.year, dt.month, 1))
+            if month <= curr_date:
                 for pool in flowcell["pools"]:
-                    key = f"{flowcell['sequencer']}_{pool['read_length']}"
-                    costs += sequencing_costs.get(key, 0) * reduce(
+                    costs += prices.sequencing(
+                        flowcell["sequencer"], pool["read_length"], dt
+                    ) * reduce(
                         lambda x, y: Decimal(x) * Decimal(y),
                         pool["percentage"].split("*"),
                     )
@@ -367,18 +338,15 @@ class InvoicingSerializer(ModelSerializer):
         # Calculate Preparation Costs
         costs = 0
         split = num_libraries_samples.split(" ")
+        prep_date = min(f["flowcell_create_time"] for f in percentage)
         if split[1] == "samples":
-            costs = preparation_costs.get(library_protocol, 0) * Decimal(split[0])
+            costs = prices.preparation(library_protocol, prep_date) * Decimal(split[0])
         else:
-            try:
-                price = (
-                    LibraryPreparationCosts.objects.filter(archived=False)
-                    .get(library_protocol__name="Quality Control")
-                    .price
-                )
+            price = prices.qc_preparation(prep_date)
+            if price is None:
+                logger.error("Preparation Cost for libraries is not set.")
+            else:
                 costs = Decimal(split[0]) * price
-            except LibraryPreparationCosts.DoesNotExist:
-                logger.exception(f"Preparation Cost for libraries is not set.")
         ret["preparation_costs"] = costs
 
         ret["variable_costs"] = ret["sequencing_costs"] + ret["preparation_costs"]

@@ -11,11 +11,17 @@ from .models import (
     LibraryPreparationCosts,
     SequencingCosts,
 )
+from .pricing import PriceBook
 from .serializers import (
     FixedCostsSerializer,
     InvoicingSerializer,
     LibraryPreparationCostsSerializer,
     SequencingCostsSerializer,
+)
+
+PRICE_WARNING = (
+    "Some prices have no history record for this period; "
+    "current prices were used instead."
 )
 
 Request = apps.get_model("request", "Request")
@@ -113,10 +119,23 @@ class InvoicingViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
     def list(self, request):
+        historical = request.query_params.get("historical", "true").lower() != "false"
         queryset = self.filter_queryset(self.get_queryset())
-        serializer = self.get_serializer(queryset, many=True)
 
-        return Response(serializer.data)
+        def serialize(prices):
+            context = {**self.get_serializer_context(), "prices": prices}
+            return self.get_serializer(queryset, many=True, context=context).data
+
+        prices = PriceBook(historical)
+        data = serialize(prices)
+        headers = {}
+        if historical and prices.gap:
+            # A price in use has no history record for the period: price the
+            # whole response with current prices and tell the user.
+            data = serialize(PriceBook(False))
+            headers["X-Price-Warning"] = PRICE_WARNING
+
+        return Response(data, headers=headers)
 
 
 class FixedCostsViewSet(mixins.UpdateModelMixin, viewsets.ReadOnlyModelViewSet):

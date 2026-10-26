@@ -583,6 +583,16 @@ input[type="radio"]:checked::after {
   padding: 10px 0;
 }
 
+.historical-prices-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: white;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .search-bar {
   display: flex;
   align-items: center;

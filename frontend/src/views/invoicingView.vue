@@ -23,6 +23,10 @@
 
       <!-- Sticky right section for filters and report actions -->
       <div class="sticky-actions">
+        <label class="historical-prices-toggle">
+          <input v-model="historicalPrices" type="checkbox" />
+          Historical prices
+        </label>
         <div class="search-bar">
           <input
             ref="searchInput"
@@ -607,6 +611,7 @@ export default {
       billingMonthValid: true,
       dateChangeTimer: null,
       invoicingRequestId: 0,
+      historicalPrices: true,
       showCostsPanel: false,
       costsPreviouslyFocusedElement: null,
       costsSections: COST_SECTION_DEFS.map((definition) => ({
@@ -685,6 +690,12 @@ export default {
       if (newVal.trim() && !this.allInvoicingLoaded) {
         this.fetchAllInvoicing();
       }
+    },
+    historicalPrices() {
+      this.allInvoicingList = [];
+      this.allInvoicingLoaded = false;
+      this.getInvoicing();
+      if (this.searchQuery.trim()) this.fetchAllInvoicing();
     },
     allInvoicingLoaded(loaded) {
       if (loaded) {
@@ -1007,7 +1018,8 @@ export default {
           {
             params: {
               start: requestedMonth,
-              end: requestedMonth
+              end: requestedMonth,
+              historical: this.historicalPrices
             }
           }
         );
@@ -1015,6 +1027,8 @@ export default {
         this.invoicingList = (response.data || [])
           .filter((element) => element.library_protocol !== "")
           .map((element) => this.mapInvoicingElement(element));
+        const priceWarning = response.headers?.["x-price-warning"];
+        if (priceWarning) showNotification(priceWarning, "warning");
       } catch (error) {
         if (requestId !== this.invoicingRequestId) return;
         this.invoicingList = [];
@@ -1038,7 +1052,8 @@ export default {
           {
             params: {
               start: FULL_HISTORY_START_MONTH,
-              end: currentMonthString()
+              end: currentMonthString(),
+              historical: this.historicalPrices
             }
           }
         );

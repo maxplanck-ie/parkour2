@@ -3,6 +3,7 @@
 Unreleased
 ==========
 
+- Invoicing: costs are now calculated with the prices that were in force when each flowcell ran, instead of today's prices. A "Historical prices" checkbox next to the search box (on by default) switches back to current prices. If a price has no history record for the period, current prices are used for the whole month and a warning is shown.
 - Invoicing: the Excel export now also contains a "Prices" sheet listing the current Fixed, Sequencing and Preparation prices in one table, fetched at export time. With a macro-enabled (.xlsm) template, the prices go into an empty "Prices" sheet already present in the template; if there is none, the export still works and shows a warning. (PR #379)
 - Admin panel: the Index Type edit page shows its I7/I5 indices in the two-pane "Available / Chosen" selector again, instead of the search-as-you-type box. (Direct commit `622e67f6`)
 - Admin panel: importing standalone I7/I5 indices from a spreadsheet now links them to their Index Type by name, so they show up under the correct Index Type instead of remaining unlinked. (Direct commit `5036cfe4`)
