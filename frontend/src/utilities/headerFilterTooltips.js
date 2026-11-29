@@ -17,6 +17,8 @@ function withBoldTitle(help) {
     box.style.whiteSpace = "pre-wrap";
     const strong = document.createElement("strong");
     strong.textContent = name;
+    // css_base.css resets font-weight on every element, so set it here.
+    strong.style.fontWeight = "700";
     box.append(strong, "\n", String(text));
     return box;
   };
