@@ -3,6 +3,7 @@
 Unreleased
 ==========
 - Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PR #408)
+- Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export.
 
 26.11.26
 ========
