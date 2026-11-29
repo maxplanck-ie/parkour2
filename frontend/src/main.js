@@ -138,15 +138,9 @@ function setupGlobalTooltips() {
     tooltip.active = null;
   };
 
-  const showTooltip = (text, heading) => {
+  const showTooltip = (text) => {
     if (!tooltip.el) return;
-    tooltip.el.textContent = "";
-    if (heading) {
-      const b = document.createElement("strong");
-      b.textContent = heading;
-      tooltip.el.append(b, "\n");
-    }
-    tooltip.el.append(text);
+    tooltip.el.textContent = text;
     tooltip.el.classList.add("is-visible");
   };
 
@@ -182,11 +176,7 @@ function setupGlobalTooltips() {
         target.el.removeAttribute("title");
       }
       tooltip.active = target;
-      // Filter-help tooltips on Tabulator headers: lead with the column name.
-      const heading = target.el.classList.contains("tabulator-col")
-        ? target.el.querySelector(".tabulator-col-title")?.textContent?.trim()
-        : "";
-      showTooltip(target.text, heading);
+      showTooltip(target.text);
     },
     true
   );

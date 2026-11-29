@@ -74,6 +74,7 @@
 
 <script>
 import { TabulatorFull as Tabulator } from "tabulator-tables";
+import { withFilterTooltipTitles } from "../utilities/headerFilterTooltips";
 import * as XLSX from "xlsx";
 import "tabulator-tables/dist/css/tabulator_bootstrap5.min.css";
 import {
@@ -445,7 +446,7 @@ export default {
         this.pasteDefaultsByField = this.buildPasteDefaults(this.columnDefs);
         const options = {
           data: this.rowData,
-          columns: this.columnDefs,
+          columns: withFilterTooltipTitles(this.columnDefs),
           layout: TABULATOR_OPTIONS.layout,
           columnDefaults: {
             headerSort: false,
@@ -1089,7 +1090,7 @@ export default {
       );
       this.pasteDefaultsByField = this.buildPasteDefaults(this.columnDefs);
       this.tabulatorInstance.blockRedraw();
-      this.tabulatorInstance.setColumns(this.columnDefs);
+      this.tabulatorInstance.setColumns(withFilterTooltipTitles(this.columnDefs));
       this.getTabulatorElement().classList.remove(TABULATOR_CLASSES.noGroupBy);
       this.showAllGroups();
       if (this.groupBy) this.tabulatorInstance.setGroupBy(this.groupBy);
