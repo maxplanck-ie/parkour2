@@ -11,15 +11,15 @@ function withBoldTitle(help) {
     const text = typeof help === "function" ? help(e, column) : help;
     if (text instanceof HTMLElement) return text;
     const name = titleOf(column);
-    // Help that only repeats the column name adds nothing.
-    if (String(text).trim() === name) return text;
     const box = document.createElement("div");
     box.style.whiteSpace = "pre-wrap";
     const strong = document.createElement("strong");
     strong.textContent = name;
     // css_base.css resets font-weight on every element, so set it here.
     strong.style.fontWeight = "700";
-    box.append(strong, "\n", String(text));
+    // Help that only repeats the column name adds nothing: show the name alone.
+    if (String(text).trim() === name) box.append(strong);
+    else box.append(strong, "\n", String(text));
     return box;
   };
 }
