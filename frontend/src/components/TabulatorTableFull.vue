@@ -1090,7 +1090,9 @@ export default {
       );
       this.pasteDefaultsByField = this.buildPasteDefaults(this.columnDefs);
       this.tabulatorInstance.blockRedraw();
-      this.tabulatorInstance.setColumns(withFilterTooltipTitles(this.columnDefs));
+      this.tabulatorInstance.setColumns(
+        withFilterTooltipTitles(this.columnDefs)
+      );
       this.getTabulatorElement().classList.remove(TABULATOR_CLASSES.noGroupBy);
       this.showAllGroups();
       if (this.groupBy) this.tabulatorInstance.setGroupBy(this.groupBy);

@@ -278,7 +278,9 @@ export default {
 
     updateTableColumns() {
       if (this.tabulatorInstance) {
-        this.tabulatorInstance.setColumns(withFilterTooltipTitles(this.columnDefs));
+        this.tabulatorInstance.setColumns(
+          withFilterTooltipTitles(this.columnDefs)
+        );
         this.tabulatorInstance.setGroupBy(this.groupBy || false);
         this.refreshTable();
       }
