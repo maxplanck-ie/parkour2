@@ -2,7 +2,7 @@
 
 Unreleased
 ==========
-- Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help.
+- Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PR #408)
 
 26.11.26
 ========
