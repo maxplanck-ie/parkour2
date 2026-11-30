@@ -52,7 +52,7 @@ et-xmlfile==2.0.0
     # via openpyxl
 fonttools==4.65.0 ; python_full_version < '3.11'
     # via fpdf2
-fonttools==4.68.0 ; python_full_version >= '3.11'
+fonttools==4.69.1 ; python_full_version >= '3.11'
     # via fpdf2
 fpdf2==2.8.9 ; python_full_version < '3.11'
     # via -r backend/requirements/base.in
@@ -66,7 +66,7 @@ jsonschema==4.26.0
     # via drf-spectacular
 jsonschema-specifications==2025.9.1
     # via jsonschema
-lxml==6.1.3
+lxml==6.2.1
     # via python-docx
 numpy==1.25.2 ; python_full_version < '3.12'
     # via
