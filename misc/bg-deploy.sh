@@ -233,7 +233,7 @@ cmd_deploy() {
 	# was created from the same file (or, for legacy, copied from it by the Makefile), so these must
 	# match; if not, the file changed since or is wrong, and sessions or the DB login would break on the flip.
 	local key live_val idle_val
-	for key in SECRET_KEY DATABASE_URL READONLY_DATABASE_URL; do
+	for key in SECRET_KEY DATABASE_URL READONLY_DATABASE_URL ALLOWED_HOSTS; do
 		live_val=$(docker exec "$old" sh -c "printf %s \"\$$key\"")
 		idle_val=$(docker exec "$idle" sh -c "printf %s \"\$$key\"")
 		[[ $live_val == "$idle_val" ]] || die "$key differs between $old and $idle: misc/parkour.env.ignore is not what the live backend runs with"
