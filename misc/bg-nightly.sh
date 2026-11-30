@@ -45,9 +45,11 @@ main() {
 	#    It carries the schema and django_migrations of production, so the deploy below applies
 	#    exactly the migrations of the new release.
 	docker cp "$dump" parkour2-postgres:/tmp/nightly.dump
+	# keep this host's own logins: leave django_session (table, data, indexes) out of the restore
+	docker exec parkour2-postgres sh -c "pg_restore -l /tmp/nightly.dump | grep -v django_session > /tmp/nightly.list"
 	docker exec parkour2-postgres pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error \
-		-U postgres -d postgres /tmp/nightly.dump
-	docker exec parkour2-postgres rm -f /tmp/nightly.dump
+		-L /tmp/nightly.list -U postgres -d postgres /tmp/nightly.dump
+	docker exec parkour2-postgres rm -f /tmp/nightly.dump /tmp/nightly.list
 
 	# 4. new release next to the live color, migrate, flip
 	misc/bg-deploy.sh deploy --yes "${flags[@]}"
