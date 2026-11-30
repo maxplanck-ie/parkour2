@@ -502,6 +502,15 @@ KRAKEN_GROUP = {
     "drosophila": "flygrp",
 }
 
+# Parkour Organism.label -> the organism part BRB uses in Analysis dir names
+# (<analysisType>_<org>). A dir suffix that equals the label itself always
+# matches; the extra aliases below cover older dir names.
+ORG_DIR_SUFFIX = {
+    "h38": ("human", "hg38"),
+    "mm10": ("mouse", "m."),
+    "m39": ("mm39", "mouse"),
+}
+
 
 def offSpeciesRate(fdir, label):
     """BRB ET.getOffSpeciesRate: 1 - kraken % of reads in the expected group.
@@ -519,9 +528,45 @@ def offSpeciesRate(fdir, label):
     return off
 
 
+def dirOrganism(adir_name):
+    """BRB names its output dir <analysisType>_<org_label>; return the org_label
+    suffix (everything after the first underscore), None if there is none."""
+    parts = adir_name.split("_", 1)
+    return parts[1] if len(parts) == 2 else None
+
+
+def labelMatchesDir(label, adir_name):
+    """True if the Analysis dir's organism suffix belongs to Parkour's organism label."""
+    if label is None:
+        return False
+    suffix = dirOrganism(adir_name)
+    if suffix is None:
+        return False
+    if suffix == label:
+        return True
+    return suffix in ORG_DIR_SUFFIX.get(label, ())
+
+
+def dirAnalysisType(adir_name):
+    """Return the analysis type prefix of <analysisType>_<org_label>, or None."""
+    return adir_name.split("_", 1)[0] if "_" in adir_name else None
+
+
+def dirMatchesMetadata(label, analysis_type, adir_name):
+    """False only when Parkour's organism label or analysis type is known and
+    contradicts the Analysis dir name (<analysisType>_<organism>). A component
+    Parkour does not have is unknown and never excludes a dir."""
+    if label is not None and not labelMatchesDir(label, adir_name):
+        return False
+    return analysis_type is None or dirAnalysisType(adir_name) == analysis_type.replace(
+        " ", ""
+    )
+
+
 def orgLabels(s, args, fcid):
-    """{barcode: Organism.label} of one flowcell, from the analysis_list endpoint
-    BRB and dissectBCL use (GET only). {} when Parkour has no answer."""
+    """{barcode: (Organism.label, analysis_type)} of one flowcell, from the
+    analysis_list endpoint BRB and dissectBCL use (GET only). {} when
+    Parkour has no answer."""
     r = s.get(
         args.url.rstrip("/") + "/api/analysis_list/analysis_list/",
         params={"flowcell_id": fcid},
@@ -532,13 +577,18 @@ def orgLabels(s, args, fcid):
             f"  {fcid}: organism labels unavailable (HTTP {r.status_code}), confident_reads skipped"
         )
         return {}
-    return {bc: info[3][1] for reqs in r.json().values() for bc, info in reqs.items()}
+    return {
+        bc: (info[3][1], info[1])
+        for reqs in r.json().values()
+        for bc, info in reqs.items()
+    }
 
 
 def seqStats(runDir, roots, labels=None):
     """{(barcode, field): {values}}; mirrors BRB ET.getNReads / DNA / RNA.
 
-    labels: {barcode: Parkour Organism.label}, for confident_reads."""
+    labels: {barcode: (Organism.label, analysis_type)}, for confident_reads
+    and the metadata rule."""
     import pandas as pd
 
     cand, s2lAll = defaultdict(set), {}
@@ -556,7 +606,8 @@ def seqStats(runDir, roots, labels=None):
         # BRB keeps only the first R1 sample of a library (baseDict[lib][0])
         first = min(zips)
         s2l[first.name[: -len("_R1_fastqc.zip")]] = bc
-        off = offSpeciesRate(fdir, (labels or {}).get(bc))
+        lbl = (labels or {}).get(bc)
+        off = offSpeciesRate(fdir, lbl[0] if lbl else None)
         if off is not None:
             add(cand, bc, "confident_reads", off)
         # same rule as BRB getNReads: FASTQC_Project_* first, then Project_*; in each
@@ -596,6 +647,19 @@ def seqStats(runDir, roots, labels=None):
     )
     for adir in map(Path, adirs):
         s2l = s2lAll.get(adir.parent.name[len("Analysis_") :], {})
+
+        # Rule 1: Parkour knows organism and analysis type of each
+        # library. A library takes its values only from Analysis dirs that match
+        # its own metadata, so a second-genome rerun or a mismatched analysis
+        # type creates no conflict, also in projects that mix organisms.
+        def libOk(bc, adir=adir):
+            meta = (labels or {}).get(bc)
+            return meta is None or dirMatchesMetadata(*meta, adir.name)
+
+        if labels and s2l and not any(libOk(bc) for bc in s2l.values()):
+            print(f"  {adir.name}: metadata mismatch, skipped (rule 1)")
+            continue
+        s2l = {sample: bc for sample, bc in s2l.items() if libOk(bc)}
         # RELACS: mapping ran on demuxed samples, so BRB sends them per sample under the library
         relacs = (adir / "RELACS_sampleSheet.txt").exists()
         mq = adir / "multiQC" / "multiqc_data"
@@ -686,6 +750,8 @@ def seqStats(runDir, roots, labels=None):
                 if len(p) < 3 or not p[0].startswith("Sample_"):
                     continue
                 lib, name = p[0][7:], p[-1].replace(" ", "_")
+                if not libOk(lib):
+                    continue
                 st = {}
                 row = f"filtered_bam/{name}.filtered.bam"
                 if fdf is not None and row in fdf.index:
