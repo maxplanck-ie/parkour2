@@ -54,6 +54,9 @@
                   {{ item.barcode + " ➜ " }}
                 </span>
                 <span style="font-weight: bold">{{ item.message }}</span>
+                <span v-if="item.pastedValue !== undefined" class="text-muted">
+                  (pasted: "{{ item.pastedValue }}")
+                </span>
               </li>
             </ol>
           </div>
@@ -501,12 +504,11 @@ export default {
               return [];
             }
 
-            const {
-              top: rowStart,
-              bottom: rowEnd,
-              left: colStart,
-              right: colEnd
-            } = selectedRanges[0]._range;
+            const selectedRange = selectedRanges[0];
+            const rowStart = selectedRange.getTopEdge();
+            const rowEnd = selectedRange.getBottomEdge();
+            const colStart = selectedRange.getLeftEdge();
+            const colEnd = selectedRange.getRightEdge();
             const visibleColumns = this.tabulatorInstance
               .getColumns()
               .filter((col) => col._column.visible);
@@ -607,7 +609,8 @@ export default {
                   errors.push({
                     barcode: rowData[TABLE_FIELDS.barcode],
                     rowNumber,
-                    message: `${columnTitle}: Editing is not allowed in this cell.`
+                    message: `${columnTitle}: Editing is not allowed in this cell.`,
+                    pastedValue: String(cellValue ?? "").slice(0, 80)
                   });
                   return;
                 }
@@ -625,7 +628,8 @@ export default {
                   errors.push({
                     barcode: rowData[TABLE_FIELDS.barcode],
                     rowNumber,
-                    message: `${columnTitle}: ${error.message}`
+                    message: `${columnTitle}: ${error.message}`,
+                    pastedValue: String(cellValue ?? "").slice(0, 80)
                   });
                 }
               });
