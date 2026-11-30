@@ -54,6 +54,7 @@ router.register(
 )
 
 urlpatterns = [
+    path("bg-sleep/", views.bg_sleep_test, name="bg_sleep_test"),
     path("", views.index, name="index"),
     path("get_navigation_tree/", views.get_navigation_tree, name="get_navigation_tree"),
     path(

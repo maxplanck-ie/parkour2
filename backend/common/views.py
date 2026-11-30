@@ -9,6 +9,7 @@ from django.contrib.sites.shortcuts import get_current_site
 from django.core.mail import send_mail
 from django.db.models import Q
 from django.http import JsonResponse, FileResponse
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
@@ -413,3 +414,11 @@ class SequencesStatisticsTemplateViewSet(BaseTemplateViewSet):
 class InvoicingTemplateViewSet(BaseTemplateViewSet):
     model = InvoicingTemplate
     serializer_class = InvoicingTemplateSerializer
+
+
+def bg_sleep_test(request):
+    """Throwaway view for blue/green in-flight-request testing."""
+    import time
+
+    time.sleep(int(request.GET.get("seconds", "45")))
+    return HttpResponse(f"slept {request.GET.get('seconds', '45')}s, served to the end")
