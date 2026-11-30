@@ -5,6 +5,7 @@ Unreleased
 - Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PRs #408, #410.)
 - Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export. (PR #409)
 - Tables: pasting copied cells (for example a column of concentrations from Excel) into Library Preparation, Incoming Libraries/Samples and the other editable tables works again; it silently did nothing before.
+- Tables: new "Apply to Selected" in the right-click menu. Select several cells in one column (drag or Shift+click) and right-click one of them to copy its value to the selected cells only, so rows hidden by a filter (for example another request in Library Preparation) are not overwritten the way "Apply to All" does.
 
 
 26.11.26

@@ -152,6 +152,33 @@ export function cellContextMenu(
     });
   }
 
+  // Writes the clicked cell's value into the other cells of a one-column range
+  // selection. A range only spans displayed rows, so rows hidden by a filter
+  // are never touched (unlike "Apply to All").
+  const selectedRangeCells = ranges[0]?.getCells?.() || [];
+  const multiRowColumnSelected =
+    selectedRangeCells.length > 1 &&
+    selectedRangeCells.every((row) => row.length === 1);
+  if (
+    allowApplyToAll &&
+    !onApplyToAll &&
+    menuCellEditable &&
+    multiRowColumnSelected
+  ) {
+    operations.push({
+      label: "Apply to Selected",
+      action: (e, cell) => {
+        const sourceCell = cell || menuCell;
+        const value = sourceCell?.getValue?.();
+        selectedRangeCells.forEach(([targetCell]) => {
+          if (targetCell === sourceCell || !isCellEditable(targetCell)) return;
+          targetCell.getRow().update({ [targetCell.getField()]: value });
+        });
+        restoreFocus();
+      }
+    });
+  }
+
   if (allowCut && (menuCellEditable || hasEditableSelection)) {
     operations.push({
       label: "Cut",
