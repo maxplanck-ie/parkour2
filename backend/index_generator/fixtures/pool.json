@@ -371,7 +371,7 @@
             "name": "Pool_14",
             "user": 3,
             "size": 4,
-            "loaded": 0,
+            "loaded": 1,
             "comment": "",
             "archived": false,
             "libraries": [],
@@ -484,7 +484,7 @@
             "name": "Pool_18",
             "user": 2,
             "size": 12,
-            "loaded": 0,
+            "loaded": 1,
             "comment": "",
             "archived": false,
             "libraries": [
@@ -569,6 +569,119 @@
             "archived": false,
             "libraries": [
                 156
+            ],
+            "samples": []
+        }
+    },
+    {
+        "model": "index_generator.pool",
+        "pk": 23,
+        "fields": {
+            "create_time": "2026-05-01T09:00:00.000Z",
+            "update_time": "2026-05-01T09:00:00.000Z",
+            "name": "Pool_User_HiC_Ali",
+            "user": 6,
+            "size": 19,
+            "loaded": 1,
+            "comment": "",
+            "archived": false,
+            "libraries": [
+                157
+            ],
+            "samples": []
+        }
+    },
+    {
+        "model": "index_generator.pool",
+        "pk": 24,
+        "fields": {
+            "create_time": "2026-05-01T09:00:00.000Z",
+            "update_time": "2026-05-01T09:00:00.000Z",
+            "name": "Pool_User_SmallRNA_Human",
+            "user": 3,
+            "size": 19,
+            "loaded": 1,
+            "comment": "",
+            "archived": false,
+            "libraries": [
+                148,
+                149
+            ],
+            "samples": []
+        }
+    },
+    {
+        "model": "index_generator.pool",
+        "pk": 25,
+        "fields": {
+            "create_time": "2026-07-01T09:00:00.000Z",
+            "update_time": "2026-07-01T09:00:00.000Z",
+            "name": "Pool_User_SmallRNA_Okafor",
+            "user": 5,
+            "size": 19,
+            "loaded": 1,
+            "comment": "",
+            "archived": false,
+            "libraries": [],
+            "samples": [
+                188,
+                189
+            ]
+        }
+    },
+    {
+        "model": "index_generator.pool",
+        "pk": 26,
+        "fields": {
+            "create_time": "2026-07-01T09:00:00.000Z",
+            "update_time": "2026-07-01T09:00:00.000Z",
+            "name": "Pool_User_HiC_Cruz",
+            "user": 7,
+            "size": 19,
+            "loaded": 1,
+            "comment": "",
+            "archived": false,
+            "libraries": [
+                158
+            ],
+            "samples": []
+        }
+    },
+    {
+        "model": "index_generator.pool",
+        "pk": 27,
+        "fields": {
+            "create_time": "2026-10-01T09:00:00.000Z",
+            "update_time": "2026-10-01T09:00:00.000Z",
+            "name": "Pool_User_ATACseq_Dmel",
+            "user": 4,
+            "size": 19,
+            "loaded": 1,
+            "comment": "",
+            "archived": false,
+            "libraries": [
+                145,
+                146,
+                147
+            ],
+            "samples": []
+        }
+    },
+    {
+        "model": "index_generator.pool",
+        "pk": 28,
+        "fields": {
+            "create_time": "2026-10-01T09:00:00.000Z",
+            "update_time": "2026-10-01T09:00:00.000Z",
+            "name": "Pool_User_10x_scRNA_Mouse",
+            "user": 3,
+            "size": 19,
+            "loaded": 1,
+            "comment": "",
+            "archived": false,
+            "libraries": [
+                143,
+                144
             ],
             "samples": []
         }

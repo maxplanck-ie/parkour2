@@ -163,5 +163,93 @@
             "phix": 1.0,
             "completed": false
         }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 27,
+        "fields": {
+            "name": "Lane 1",
+            "pool": 23,
+            "loading_concentration": 1.6,
+            "phix": 1.2,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 28,
+        "fields": {
+            "name": "Lane 2",
+            "pool": 24,
+            "loading_concentration": 2.3,
+            "phix": 1.1,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 29,
+        "fields": {
+            "name": "Lane 1",
+            "pool": 25,
+            "loading_concentration": 2.1,
+            "phix": 1.4,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 30,
+        "fields": {
+            "name": "Lane 2",
+            "pool": 26,
+            "loading_concentration": 1.1,
+            "phix": 1.5,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 31,
+        "fields": {
+            "name": "Lane 1",
+            "pool": 27,
+            "loading_concentration": 1.1,
+            "phix": 1.4,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 32,
+        "fields": {
+            "name": "Lane 2",
+            "pool": 28,
+            "loading_concentration": 1.1,
+            "phix": 1.1,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 33,
+        "fields": {
+            "name": "Lane 1",
+            "pool": 14,
+            "loading_concentration": 1.8,
+            "phix": 1.8,
+            "completed": false
+        }
+    },
+    {
+        "model": "flowcell.lane",
+        "pk": 34,
+        "fields": {
+            "name": "Lane 2",
+            "pool": 18,
+            "loading_concentration": 1.2,
+            "phix": 1.2,
+            "completed": false
+        }
     }
 ]

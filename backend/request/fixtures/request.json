@@ -978,7 +978,7 @@
             "cost_unit": 1,
             "deep_seq_request": "deep_sequencing_requests/2026/01/06/0020_26020105_001.pdf",
             "samples_submitted": true,
-            "sequenced": false,
+            "sequenced": true,
             "archived": false,
             "filepaths": {
                 "data": null,
@@ -1022,7 +1022,7 @@
             "cost_unit": 10,
             "deep_seq_request": "deep_sequencing_requests/2026/01/07/0021_26030105_001.pdf",
             "samples_submitted": true,
-            "sequenced": false,
+            "sequenced": true,
             "archived": false,
             "filepaths": {
                 "data": null,
@@ -1111,7 +1111,7 @@
             "cost_unit": 15,
             "deep_seq_request": "deep_sequencing_requests/2026/01/09/0023_26050105_001.pdf",
             "samples_submitted": true,
-            "sequenced": false,
+            "sequenced": true,
             "archived": false,
             "filepaths": {
                 "data": null,
