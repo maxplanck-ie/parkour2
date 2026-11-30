@@ -501,12 +501,11 @@ export default {
               return [];
             }
 
-            const {
-              top: rowStart,
-              bottom: rowEnd,
-              left: colStart,
-              right: colEnd
-            } = selectedRanges[0]._range;
+            const selectedRange = selectedRanges[0];
+            const rowStart = selectedRange.getTopEdge();
+            const rowEnd = selectedRange.getBottomEdge();
+            const colStart = selectedRange.getLeftEdge();
+            const colEnd = selectedRange.getRightEdge();
             const visibleColumns = this.tabulatorInstance
               .getColumns()
               .filter((col) => col._column.visible);
