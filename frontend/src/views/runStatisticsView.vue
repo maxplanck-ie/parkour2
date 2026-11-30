@@ -204,6 +204,7 @@
         :group-sort="{ field: 'flowcell_group', order: 'desc' }"
         :group-start-open="false"
         :table-options="tableOptions"
+        @groups-open-change="allFlowcellsOpen = $event"
       />
     </div>
 
@@ -782,15 +783,7 @@ export default {
     }
 
     function toggleAllFlowcells() {
-      const table = tableRef.value?.getTable?.();
-      if (!table) return;
-      const open = !allFlowcellsOpen.value;
-      table.blockRedraw();
-      table
-        .getGroups()
-        .forEach((group) => (open ? group.show() : group.hide()));
-      table.restoreRedraw();
-      allFlowcellsOpen.value = open;
+      tableRef.value?.toggleAllGroups();
     }
 
     function toggleSelectColumns() {

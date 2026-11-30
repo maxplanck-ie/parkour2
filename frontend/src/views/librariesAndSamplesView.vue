@@ -220,6 +220,17 @@
             </button>
           </div>
         </div>
+        <button
+          id="toggleAllGroupsButton"
+          class="header-button"
+          @click="toggleAllGroups"
+        >
+          <font-awesome-icon
+            icon="fa-solid fa-folder-open"
+            style="color: white"
+          />
+          <span> {{ allGroupsOpen ? "Collapse all" : "Expand all" }} </span>
+        </button>
         <div class="button-popup-wrapper">
           <button
             class="header-button"
@@ -722,6 +733,7 @@
           handleColumnResized,
           handleColumnVisibilityChanged
         }"
+        @groups-open-change="allGroupsOpen = $event"
       />
     </div>
 
@@ -1460,6 +1472,7 @@ export default {
     const initialStartDate = new Date();
     initialStartDate.setFullYear(today.getFullYear() - 10);
     return {
+      allGroupsOpen: false,
       iconLibrariesHeader,
       iconExportTemplateFile,
       iconExportTemplateFileLines,
@@ -2242,6 +2255,9 @@ export default {
         this.showExportPopup = false;
         this.showPageHelp = false;
       }
+    },
+    toggleAllGroups() {
+      this.tabulatorInstance?.toggleAllGroups();
     },
     toggleSelectColumns() {
       this.showSelectColumns = !this.showSelectColumns;

@@ -92,6 +92,17 @@
 
         <div class="button-popup-wrapper">
           <button
+            id="toggleAllSequencesFlowcellsButton"
+            class="header-button"
+            @click="toggleAllFlowcells"
+          >
+            <font-awesome-icon icon="fa-solid fa-folder-open" />
+            <span>{{ allFlowcellsOpen ? "Collapse all" : "Expand all" }}</span>
+          </button>
+        </div>
+
+        <div class="button-popup-wrapper">
+          <button
             id="toggleSequencesSelectColumnsButton"
             class="header-button"
             @click="toggleSelectColumns"
@@ -185,6 +196,7 @@
         :group-sort="{ field: 'flowcell_group', order: 'desc' }"
         :group-start-open="false"
         :table-options="tableOptions"
+        @groups-open-change="allFlowcellsOpen = $event"
       />
     </div>
 
@@ -521,6 +533,7 @@ export default {
   setup() {
     const instance = getCurrentInstance();
     const tableRef = ref(null);
+    const allFlowcellsOpen = ref(false);
     const loading = ref(true);
     const fakeLoading = ref(false);
     const rows = ref([]);
@@ -767,6 +780,10 @@ export default {
     function toggleAdvancedFilters() {
       showAdvancedFilters.value = !showAdvancedFilters.value;
       if (showAdvancedFilters.value) showSelectColumns.value = false;
+    }
+
+    function toggleAllFlowcells() {
+      tableRef.value?.toggleAllGroups();
     }
 
     function toggleSelectColumns() {
@@ -1091,6 +1108,8 @@ export default {
       analysisTypeOptions,
       filteredRows,
       toggleAdvancedFilters,
+      allFlowcellsOpen,
+      toggleAllFlowcells,
       toggleSelectColumns,
       resetAdvancedFilters,
       handleDateChange,

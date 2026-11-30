@@ -81,6 +81,7 @@ export default {
       default: () => ({})
     }
   },
+  emits: ["groups-open-change"],
   data() {
     return {
       tabulatorInstance: null,
@@ -90,7 +91,8 @@ export default {
       },
       scrollPosition: 0,
       scrollLeftPosition: 0,
-      lastGroupValues: []
+      lastGroupValues: [],
+      allGroupsOpen: false
     };
   },
   watch: {
@@ -195,6 +197,7 @@ export default {
           if (scrollElement.scrollLeft !== this.scrollLeftPosition) {
             scrollElement.scrollLeft = this.scrollLeftPosition;
           }
+          this.syncGroupsOpen();
           if (this.tableOptions.handleRenderComplete) {
             this.tableOptions.handleRenderComplete();
           }
@@ -232,6 +235,7 @@ export default {
         this.tabulatorInstance.on(
           TABULATOR_EVENTS.groupVisibilityChanged,
           (group, visible) => {
+            this.syncGroupsOpen();
             requestAnimationFrame(() => {
               const scrollElement = this.tabulatorInstance.rowManager.element;
               scrollElement.scrollTop = this.scrollPosition;
@@ -294,6 +298,25 @@ export default {
 
     getTable() {
       return this.tabulatorInstance;
+    },
+
+    toggleAllGroups() {
+      const table = this.tabulatorInstance;
+      if (!table) return;
+      const open = !this.allGroupsOpen;
+      table.blockRedraw();
+      table
+        .getGroups()
+        .forEach((group) => (open ? group.show() : group.hide()));
+      table.restoreRedraw();
+      this.syncGroupsOpen();
+    },
+
+    syncGroupsOpen() {
+      const groups = this.tabulatorInstance?.getGroups?.() || [];
+      this.allGroupsOpen =
+        groups.length > 0 && groups.every((group) => group._group.visible);
+      this.$emit("groups-open-change", this.allGroupsOpen);
     }
   }
 };
