@@ -558,7 +558,9 @@ def dirMatchesMetadata(label, analysis_type, protocol, adir_name):
     Parkour does not have is unknown and never excludes a dir."""
     if label is not None and not labelMatchesDir(label, adir_name):
         return False
-    return analysis_type is None or dirAnalysisType(adir_name) == analysis_type.replace(" ", "")
+    return analysis_type is None or dirAnalysisType(adir_name) == analysis_type.replace(
+        " ", ""
+    )
 
 
 def orgLabels(s, args, fcid):
@@ -645,6 +647,7 @@ def seqStats(runDir, roots, labels=None):
     )
     for adir in map(Path, adirs):
         s2l = s2lAll.get(adir.parent.name[len("Analysis_") :], {})
+
         # Rule 1: Parkour knows organism, analysis type and protocol of each
         # library. A library takes its values only from Analysis dirs that match
         # its own metadata, so a second-genome rerun or a mismatched analysis
