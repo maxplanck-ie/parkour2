@@ -132,8 +132,16 @@ clearpy:  ## Removes some files, created by 'prod' deployment and owned by root.
 	@docker compose exec parkour2-django find . -type d -name "__pycache__" -exec /bin/rm -rf {} +;
 	@#docker compose exec parkour2-vite find . -type d -name "dist" -exec /bin/rm -rf {} +;
 
-prod: down set-prod check-prod-tls deploy-webapp deploy-nginx collect-static deploy-rsnapshot  ## Deploy Gunicorn instance with Nginx, and rsnapshot service
+prod: check-not-bluegreen down set-prod check-prod-tls deploy-webapp deploy-nginx collect-static deploy-rsnapshot  ## Deploy Gunicorn instance with Nginx, and rsnapshot service (stop-everything process)
 	@$(MAKE) clean
+
+check-not-bluegreen:  ## Refuse the stop-everything deploy on a host that already runs blue/green
+	@live=$$(misc/bg-deploy.sh active); \
+	test "$$live" = parkour2-django || { \
+		echo "ERROR: this host is in blue/green mode (nginx serves '$$live'); 'make prod' would leave nginx on the old code."; \
+		echo "  Release with: make bg-deploy"; \
+		echo "  To go back to 'make prod': docker compose -f misc/bluegreen.yml --project-name=parkour2-bg down; rm misc/active/backend.conf"; \
+		exit 1; }
 
 check-prod-tls:
 	@test -e ./misc/cert.pem || { echo "ERROR: Missing TLS certificate: ./misc/cert.pem (required for 'make prod')."; exit 1; }
