@@ -7,12 +7,12 @@ from . import utilities
 
 # Request pk=10 ("10_User_Principle Investigator") ships with the fixtures:
 # it is sequenced=True, not archived, its flowcell (pk=3) has create_time
-# 2018-08-21 and isn't archived, and its 10 libraries (RNA-Seq_1..10) all sit
+# 2021-11-04 and isn't archived, and its 10 libraries (RNA-Seq_1..10) all sit
 # in Pool_11 -- exactly what InvoicingViewSet.get_queryset() requires for a
-# request to appear in a given billing month. August 2018 is a fixed,
+# request to appear in a given billing month. November 2021 is a fixed,
 # unchanging month so this test doesn't depend on "today".
-BILLING_YEAR = "2018"
-BILLING_MONTH_LABEL = "Aug"
+BILLING_YEAR = "2021"
+BILLING_MONTH_LABEL = "Nov"
 REQUEST_NAME = "10_User_Principle Investigator"
 
 

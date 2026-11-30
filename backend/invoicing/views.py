@@ -30,7 +30,7 @@ class InvoicingViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = InvoicingSerializer
 
     def get_start_end_dates(self):
-        today = timezone.datetime.today()
+        today = timezone.localtime().replace(tzinfo=None)
 
         default_start_date = today - relativedelta(months=0)
         default_end_date = today
@@ -52,7 +52,7 @@ class InvoicingViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_serializer_context(self):
         start_date, end_date = self.get_start_end_dates()
-        today = timezone.datetime.today()
+        today = timezone.localtime().replace(tzinfo=None)
         ctx = {"start_date": start_date, "end_date": end_date, "today": today}
 
         return ctx

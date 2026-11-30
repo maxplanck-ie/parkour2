@@ -5,7 +5,7 @@ from playwright.sync_api import Page, expect
 
 from . import utilities
 
-# Flowcell pk=26 ("TESTSEQSTATS1", created 2026-08-22) ships with the
+# Flowcell pk=26 ("TESTSEQSTATS1", created 2021-11-11) ships with the
 # fixtures, dedicated to this file: it has one lane whose pool (Pool_22)
 # holds exactly one library (StatsFixture_1, barcode 26L000156, request 26)
 # and a pre-uploaded "sequences" QC payload (reads_pf_sequenced/
@@ -14,8 +14,8 @@ from . import utilities
 # test doesn't depend on "today".
 FLOWCELL_ID = "TESTSEQSTATS1"
 LIBRARY_NAME = "StatsFixture_1"
-START_DATE = "2026.08.01"
-END_DATE = "2026.08.31"
+START_DATE = "2021.11.01"
+END_DATE = "2021.11.30"
 
 
 def _exact(text):

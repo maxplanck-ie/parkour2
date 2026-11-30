@@ -5,15 +5,15 @@ from playwright.sync_api import Page, expect
 
 from . import utilities
 
-# Flowcell pk=25 ("TESTRUNSTATS1", created 2026-08-21) ships with the
+# Flowcell pk=25 ("TESTRUNSTATS1", created 2021-11-10) ships with the
 # fixtures, dedicated to this file: it has one lane whose pool (Pool_22)
 # holds exactly one library (StatsFixture_1, request 26) and a pre-uploaded
 # "matrix" QC payload (reads_pf/cluster_pf/etc, as dissectBCL's
 # fakeNews.pushParkour would send). A fixed past date range is used instead
 # of the default lookback window so the test doesn't depend on "today".
 FLOWCELL_ID = "TESTRUNSTATS1"
-START_DATE = "2026.08.01"
-END_DATE = "2026.08.31"
+START_DATE = "2021.11.01"
+END_DATE = "2021.11.30"
 
 
 def _exact(text):

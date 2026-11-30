@@ -7,6 +7,7 @@ Unreleased
 - Tables: pasting copied cells (for example a column of concentrations from Excel) into Library Preparation, Incoming Libraries/Samples and the other editable tables works again; it silently did nothing before. The paste error list now shows the value that was pasted into each rejected cell. It regressed in the Tabulator 6.6.1 → 6.7.1 update (2026-11-09). (PR #413)
 - Tables: new "Apply to Selected" in the right-click menu. Select several cells in one column (drag or Shift+click) and right-click one of them to copy its value to the selected cells only, so rows hidden by a filter (for example another request in Library Preparation) are not overwritten the way "Apply to All" does. (PR #413)
 - Run Statistics, Sequences Statistics, Libraries & Samples, Incoming Libraries & Samples, Library Preparation, Pooling, Load Flowcells: one "Expand all" / "Collapse all" button opens or closes every group (flowcell, request or pool) at once. Its label follows manual opening and closing of groups. It replaces the former "Toggle Views" button. (PR #405)
+- Demo data: the demo now has Run Statistics, Sequences Statistics and a running flowcell on Load Flowcells, and its "today" is pinned to 15 Nov 2021 with fixture dates compressed around it, so every page's default date range shows data however long the demo stays deployed. (PR #412)
 
 
 26.11.26

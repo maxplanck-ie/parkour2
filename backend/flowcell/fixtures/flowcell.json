@@ -3,12 +3,1246 @@
         "model": "flowcell.flowcell",
         "pk": 1,
         "fields": {
-            "create_time": "2018-08-21T15:34:08.002Z",
-            "update_time": "2018-08-21T15:34:08.002Z",
+            "create_time": "2021-11-02T15:34:08.002Z",
+            "update_time": "2021-11-02T15:34:08.002Z",
             "flowcell_id": "HWVGFBBXX",
             "sequencer": 5,
-            "matrix": null,
-            "sequences": null,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 448108348,
+                    "undetermined_indices": 11379843,
+                    "read_1": 93.78,
+                    "read_2": 91.97,
+                    "cluster_pf": 462462081,
+                    "percent_pf": 76.06,
+                    "phix_alignment_rate": 0.45,
+                    "gb_yield": 134.43
+                },
+                {
+                    "name": "Lane 2",
+                    "reads_pf": 336429781,
+                    "undetermined_indices": 8157450,
+                    "read_1": 92.49,
+                    "read_2": 89.42,
+                    "cluster_pf": 355338987,
+                    "percent_pf": 76.2,
+                    "phix_alignment_rate": 0.67,
+                    "gb_yield": 100.93
+                },
+                {
+                    "name": "Lane 3",
+                    "reads_pf": 306963811,
+                    "undetermined_indices": 8958502,
+                    "read_1": 94.64,
+                    "read_2": 94.14,
+                    "cluster_pf": 335375545,
+                    "percent_pf": 81.77,
+                    "phix_alignment_rate": 0.78,
+                    "gb_yield": 92.09
+                },
+                {
+                    "name": "Lane 4",
+                    "reads_pf": 351391284,
+                    "undetermined_indices": 13848951,
+                    "read_1": 92.43,
+                    "read_2": 92.41,
+                    "cluster_pf": 385432610,
+                    "percent_pf": 78.09,
+                    "phix_alignment_rate": 0.79,
+                    "gb_yield": 105.42
+                },
+                {
+                    "name": "Lane 5",
+                    "reads_pf": 362649143,
+                    "undetermined_indices": 9107318,
+                    "read_1": 92.03,
+                    "read_2": 91.62,
+                    "cluster_pf": 377246970,
+                    "percent_pf": 80.97,
+                    "phix_alignment_rate": 0.49,
+                    "gb_yield": 108.79
+                },
+                {
+                    "name": "Lane 6",
+                    "reads_pf": 668802684,
+                    "undetermined_indices": 30393972,
+                    "read_1": 91.25,
+                    "read_2": 91.51,
+                    "cluster_pf": 734182756,
+                    "percent_pf": 89.04,
+                    "phix_alignment_rate": 0.65,
+                    "gb_yield": 200.64
+                },
+                {
+                    "name": "Lane 7",
+                    "reads_pf": 627800396,
+                    "undetermined_indices": 6344692,
+                    "read_1": 91.36,
+                    "read_2": 89.92,
+                    "cluster_pf": 659912470,
+                    "percent_pf": 91.39,
+                    "phix_alignment_rate": 0.62,
+                    "gb_yield": 188.34
+                },
+                {
+                    "name": "Lane 8",
+                    "reads_pf": 1145135616,
+                    "undetermined_indices": 36870047,
+                    "read_1": 93.59,
+                    "read_2": 95.35,
+                    "cluster_pf": 1194366555,
+                    "percent_pf": 74.01,
+                    "phix_alignment_rate": 1.4,
+                    "gb_yield": 343.54
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "18L000122",
+                    "reads_pf_sequenced": 52462813,
+                    "confident_reads": 97.69,
+                    "optical_duplicates": 0.94,
+                    "mapped_reads": 96.49,
+                    "dupped_reads": 27.68,
+                    "insert_size": 186,
+                    "fragment_p10": 94,
+                    "fragment_q1": 138,
+                    "fragment_median": 163,
+                    "fragment_q3": 229,
+                    "fragment_p90": 388,
+                    "fragments_total": 25445143,
+                    "peak_count": 50541,
+                    "frip": 0.48,
+                    "peak_genome_coverage": 0.0374
+                },
+                {
+                    "barcode": "18L000123",
+                    "reads_pf_sequenced": 49860610,
+                    "confident_reads": 99.56,
+                    "optical_duplicates": 2.16,
+                    "mapped_reads": 95.39,
+                    "dupped_reads": 17.49,
+                    "insert_size": 153,
+                    "fragment_p10": 72,
+                    "fragment_q1": 101,
+                    "fragment_median": 138,
+                    "fragment_q3": 219,
+                    "fragment_p90": 389,
+                    "fragments_total": 18845225,
+                    "peak_count": 22081,
+                    "frip": 0.174,
+                    "peak_genome_coverage": 0.0733
+                },
+                {
+                    "barcode": "18L000124",
+                    "reads_pf_sequenced": 42515507,
+                    "confident_reads": 99.38,
+                    "optical_duplicates": 5.17,
+                    "mapped_reads": 95.22,
+                    "dupped_reads": 20.58,
+                    "insert_size": 299,
+                    "fragment_p10": 112,
+                    "fragment_q1": 161,
+                    "fragment_median": 190,
+                    "fragment_q3": 238,
+                    "fragment_p90": 549,
+                    "fragments_total": 21135371,
+                    "peak_count": 51731,
+                    "frip": 0.209,
+                    "peak_genome_coverage": 0.053
+                },
+                {
+                    "barcode": "18L000125",
+                    "reads_pf_sequenced": 53985495,
+                    "confident_reads": 95.58,
+                    "optical_duplicates": 0.85,
+                    "mapped_reads": 94.11,
+                    "dupped_reads": 4.34,
+                    "insert_size": 377,
+                    "fragment_p10": 98,
+                    "fragment_q1": 141,
+                    "fragment_median": 171,
+                    "fragment_q3": 276,
+                    "fragment_p90": 409,
+                    "fragments_total": 24733433,
+                    "peak_count": 14762,
+                    "frip": 0.474,
+                    "peak_genome_coverage": 0.0285
+                },
+                {
+                    "barcode": "18L000126",
+                    "reads_pf_sequenced": 37477839,
+                    "confident_reads": 99.56,
+                    "optical_duplicates": 5.26,
+                    "mapped_reads": 93.99,
+                    "dupped_reads": 13.03,
+                    "insert_size": 215,
+                    "fragment_p10": 121,
+                    "fragment_q1": 143,
+                    "fragment_median": 187,
+                    "fragment_q3": 286,
+                    "fragment_p90": 472,
+                    "fragments_total": 17752842,
+                    "peak_count": 20825,
+                    "frip": 0.11,
+                    "peak_genome_coverage": 0.033
+                },
+                {
+                    "barcode": "18L000127",
+                    "reads_pf_sequenced": 52377280,
+                    "confident_reads": 95.84,
+                    "optical_duplicates": 5.47,
+                    "mapped_reads": 85.9,
+                    "dupped_reads": 12.15,
+                    "insert_size": 325,
+                    "fragment_p10": 52,
+                    "fragment_q1": 92,
+                    "fragment_median": 125,
+                    "fragment_q3": 168,
+                    "fragment_p90": 503,
+                    "fragments_total": 20513589,
+                    "peak_count": 23780,
+                    "frip": 0.311,
+                    "peak_genome_coverage": 0.0602
+                },
+                {
+                    "barcode": "18L000128",
+                    "reads_pf_sequenced": 46344341,
+                    "confident_reads": 96.99,
+                    "optical_duplicates": 3.29,
+                    "mapped_reads": 90.23,
+                    "dupped_reads": 12.14,
+                    "insert_size": 347,
+                    "fragment_p10": 52,
+                    "fragment_q1": 100,
+                    "fragment_median": 140,
+                    "fragment_q3": 251,
+                    "fragment_p90": 418,
+                    "fragments_total": 20893317,
+                    "peak_count": 52280,
+                    "frip": 0.277,
+                    "peak_genome_coverage": 0.0408
+                },
+                {
+                    "barcode": "18L000129",
+                    "reads_pf_sequenced": 55140844,
+                    "confident_reads": 97.6,
+                    "optical_duplicates": 3.22,
+                    "mapped_reads": 87.49,
+                    "dupped_reads": 22.68,
+                    "insert_size": 420,
+                    "fragment_p10": 179,
+                    "fragment_q1": 222,
+                    "fragment_median": 249,
+                    "fragment_q3": 350,
+                    "fragment_p90": 660,
+                    "fragments_total": 22263072,
+                    "peak_count": 42814,
+                    "frip": 0.153,
+                    "peak_genome_coverage": 0.0719
+                },
+                {
+                    "barcode": "18L000130",
+                    "reads_pf_sequenced": 46563776,
+                    "confident_reads": 96.62,
+                    "optical_duplicates": 0.8,
+                    "mapped_reads": 87.38,
+                    "dupped_reads": 16.28,
+                    "insert_size": 207,
+                    "fragment_p10": 110,
+                    "fragment_q1": 146,
+                    "fragment_median": 189,
+                    "fragment_q3": 239,
+                    "fragment_p90": 437,
+                    "fragments_total": 17802594,
+                    "peak_count": 21676,
+                    "frip": 0.503,
+                    "peak_genome_coverage": 0.015
+                },
+                {
+                    "barcode": "18L000083",
+                    "reads_pf_sequenced": 25438281,
+                    "confident_reads": 95.91,
+                    "optical_duplicates": 3.14,
+                    "mapped_reads": 85.26
+                },
+                {
+                    "barcode": "18L000084",
+                    "reads_pf_sequenced": 26843816,
+                    "confident_reads": 98.29,
+                    "optical_duplicates": 3.52,
+                    "mapped_reads": 96.8
+                },
+                {
+                    "barcode": "18L000085",
+                    "reads_pf_sequenced": 29162398,
+                    "confident_reads": 97.49,
+                    "optical_duplicates": 4.15,
+                    "mapped_reads": 92.32
+                },
+                {
+                    "barcode": "18L000086",
+                    "reads_pf_sequenced": 27666189,
+                    "confident_reads": 96.84,
+                    "optical_duplicates": 3.76,
+                    "mapped_reads": 85.08
+                },
+                {
+                    "barcode": "18L000087",
+                    "reads_pf_sequenced": 29210863,
+                    "confident_reads": 97.93,
+                    "optical_duplicates": 0.7,
+                    "mapped_reads": 74.93
+                },
+                {
+                    "barcode": "18L000088",
+                    "reads_pf_sequenced": 22851415,
+                    "confident_reads": 96.78,
+                    "optical_duplicates": 5.16,
+                    "mapped_reads": 95.08
+                },
+                {
+                    "barcode": "18L000089",
+                    "reads_pf_sequenced": 22522507,
+                    "confident_reads": 98.24,
+                    "optical_duplicates": 1.78,
+                    "mapped_reads": 93.33
+                },
+                {
+                    "barcode": "18L000090",
+                    "reads_pf_sequenced": 21540240,
+                    "confident_reads": 96.38,
+                    "optical_duplicates": 2.76,
+                    "mapped_reads": 81.47
+                },
+                {
+                    "barcode": "18L000091",
+                    "reads_pf_sequenced": 20009586,
+                    "confident_reads": 97.3,
+                    "optical_duplicates": 4.07,
+                    "mapped_reads": 79.12
+                },
+                {
+                    "barcode": "18L000092",
+                    "reads_pf_sequenced": 24779589,
+                    "confident_reads": 96.26,
+                    "optical_duplicates": 3.99,
+                    "mapped_reads": 96.86
+                },
+                {
+                    "barcode": "18L000093",
+                    "reads_pf_sequenced": 27683337,
+                    "confident_reads": 97.41,
+                    "optical_duplicates": 3.46,
+                    "mapped_reads": 87.89
+                },
+                {
+                    "barcode": "18L000094",
+                    "reads_pf_sequenced": 28259253,
+                    "confident_reads": 95.69,
+                    "optical_duplicates": 0.65,
+                    "mapped_reads": 88.78
+                },
+                {
+                    "barcode": "18L000095",
+                    "reads_pf_sequenced": 22304857,
+                    "confident_reads": 97.34,
+                    "optical_duplicates": 1.57,
+                    "mapped_reads": 87.46
+                },
+                {
+                    "barcode": "18L000096",
+                    "reads_pf_sequenced": 26334083,
+                    "confident_reads": 96.03,
+                    "optical_duplicates": 5.93,
+                    "mapped_reads": 91.8
+                },
+                {
+                    "barcode": "18L000097",
+                    "reads_pf_sequenced": 20096694,
+                    "confident_reads": 95.61,
+                    "optical_duplicates": 0.8,
+                    "mapped_reads": 71.36
+                },
+                {
+                    "barcode": "18L000098",
+                    "reads_pf_sequenced": 26172396,
+                    "confident_reads": 97.13,
+                    "optical_duplicates": 4.83,
+                    "mapped_reads": 74.79
+                },
+                {
+                    "barcode": "18L000099",
+                    "reads_pf_sequenced": 20478064,
+                    "confident_reads": 97.11,
+                    "optical_duplicates": 2.51,
+                    "mapped_reads": 70.34
+                },
+                {
+                    "barcode": "18L000100",
+                    "reads_pf_sequenced": 22214824,
+                    "confident_reads": 98.46,
+                    "optical_duplicates": 2.3,
+                    "mapped_reads": 74.18
+                },
+                {
+                    "barcode": "18L000101",
+                    "reads_pf_sequenced": 28277995,
+                    "confident_reads": 99.58,
+                    "optical_duplicates": 2.38,
+                    "mapped_reads": 80.14
+                },
+                {
+                    "barcode": "18L000102",
+                    "reads_pf_sequenced": 28011487,
+                    "confident_reads": 97.68,
+                    "optical_duplicates": 2.6,
+                    "mapped_reads": 95.21
+                },
+                {
+                    "barcode": "18L000103",
+                    "reads_pf_sequenced": 19846261,
+                    "confident_reads": 99.03,
+                    "optical_duplicates": 1.24,
+                    "mapped_reads": 71.22
+                },
+                {
+                    "barcode": "18L000104",
+                    "reads_pf_sequenced": 21818050,
+                    "confident_reads": 96.94,
+                    "optical_duplicates": 4.33,
+                    "mapped_reads": 70.32
+                },
+                {
+                    "barcode": "18L000105",
+                    "reads_pf_sequenced": 21896999,
+                    "confident_reads": 96.73,
+                    "optical_duplicates": 1.27,
+                    "mapped_reads": 73.51
+                },
+                {
+                    "barcode": "18L000106",
+                    "reads_pf_sequenced": 19823542,
+                    "confident_reads": 97.53,
+                    "optical_duplicates": 4.49,
+                    "mapped_reads": 72.75
+                },
+                {
+                    "barcode": "18L000107",
+                    "reads_pf_sequenced": 20269030,
+                    "confident_reads": 97.88,
+                    "optical_duplicates": 4.72,
+                    "mapped_reads": 83.76
+                },
+                {
+                    "barcode": "18L000108",
+                    "reads_pf_sequenced": 22765884,
+                    "confident_reads": 96.39,
+                    "optical_duplicates": 6.38,
+                    "mapped_reads": 83.47
+                },
+                {
+                    "barcode": "18L000114",
+                    "reads_pf_sequenced": 26268098,
+                    "confident_reads": 95.32,
+                    "optical_duplicates": 2.12,
+                    "mapped_reads": 96.67
+                },
+                {
+                    "barcode": "18L000115",
+                    "reads_pf_sequenced": 25533198,
+                    "confident_reads": 97.84,
+                    "optical_duplicates": 5.94,
+                    "mapped_reads": 88.06
+                },
+                {
+                    "barcode": "18L000116",
+                    "reads_pf_sequenced": 22798979,
+                    "confident_reads": 98.41,
+                    "optical_duplicates": 4.37,
+                    "mapped_reads": 91.31
+                },
+                {
+                    "barcode": "18L000117",
+                    "reads_pf_sequenced": 27157459,
+                    "confident_reads": 97.57,
+                    "optical_duplicates": 4.57,
+                    "mapped_reads": 76.17
+                },
+                {
+                    "barcode": "18L000118",
+                    "reads_pf_sequenced": 29602065,
+                    "confident_reads": 96.5,
+                    "optical_duplicates": 2.61,
+                    "mapped_reads": 83.01
+                },
+                {
+                    "barcode": "18L000119",
+                    "reads_pf_sequenced": 25252159,
+                    "confident_reads": 96.5,
+                    "optical_duplicates": 5.0,
+                    "mapped_reads": 76.64
+                },
+                {
+                    "barcode": "18L000120",
+                    "reads_pf_sequenced": 27652694,
+                    "confident_reads": 98.7,
+                    "optical_duplicates": 3.25,
+                    "mapped_reads": 87.84
+                },
+                {
+                    "barcode": "18L000121",
+                    "reads_pf_sequenced": 27369380,
+                    "confident_reads": 99.49,
+                    "optical_duplicates": 5.46,
+                    "mapped_reads": 74.23
+                },
+                {
+                    "barcode": "18L000109",
+                    "reads_pf_sequenced": 23316724,
+                    "confident_reads": 98.02,
+                    "optical_duplicates": 5.46,
+                    "mapped_reads": 76.8
+                },
+                {
+                    "barcode": "18L000110",
+                    "reads_pf_sequenced": 29046939,
+                    "confident_reads": 95.97,
+                    "optical_duplicates": 5.92,
+                    "mapped_reads": 91.9
+                },
+                {
+                    "barcode": "18L000111",
+                    "reads_pf_sequenced": 27420688,
+                    "confident_reads": 95.58,
+                    "optical_duplicates": 4.44,
+                    "mapped_reads": 70.17
+                },
+                {
+                    "barcode": "18L000112",
+                    "reads_pf_sequenced": 25535384,
+                    "confident_reads": 99.19,
+                    "optical_duplicates": 3.94,
+                    "mapped_reads": 88.7
+                },
+                {
+                    "barcode": "18L000113",
+                    "reads_pf_sequenced": 20588566,
+                    "confident_reads": 97.07,
+                    "optical_duplicates": 5.6,
+                    "mapped_reads": 80.38
+                },
+                {
+                    "barcode": "18L000131",
+                    "reads_pf_sequenced": 32086762,
+                    "confident_reads": 96.43,
+                    "optical_duplicates": 3.6,
+                    "mapped_reads": 82.96,
+                    "dupped_reads": 15.73,
+                    "insert_size": 377,
+                    "fragment_p10": 141,
+                    "fragment_q1": 172,
+                    "fragment_median": 211,
+                    "fragment_q3": 280,
+                    "fragment_p90": 484,
+                    "fragments_total": 14752387,
+                    "peak_count": 29720,
+                    "frip": 0.452,
+                    "peak_genome_coverage": 0.0142
+                },
+                {
+                    "barcode": "18L000132",
+                    "reads_pf_sequenced": 37631458,
+                    "confident_reads": 95.63,
+                    "optical_duplicates": 5.38,
+                    "mapped_reads": 96.89,
+                    "dupped_reads": 25.87,
+                    "insert_size": 353,
+                    "fragment_p10": 80,
+                    "fragment_q1": 138,
+                    "fragment_median": 168,
+                    "fragment_q3": 210,
+                    "fragment_p90": 487,
+                    "fragments_total": 17469881,
+                    "peak_count": 42965,
+                    "frip": 0.2,
+                    "peak_genome_coverage": 0.0771
+                },
+                {
+                    "barcode": "18L000133",
+                    "reads_pf_sequenced": 26867612,
+                    "confident_reads": 98.41,
+                    "optical_duplicates": 2.03,
+                    "mapped_reads": 94.89,
+                    "dupped_reads": 16.82,
+                    "insert_size": 161,
+                    "fragment_p10": 99,
+                    "fragment_q1": 140,
+                    "fragment_median": 184,
+                    "fragment_q3": 300,
+                    "fragment_p90": 408,
+                    "fragments_total": 11795932,
+                    "peak_count": 46400,
+                    "frip": 0.479,
+                    "peak_genome_coverage": 0.0607
+                },
+                {
+                    "barcode": "18L000134",
+                    "reads_pf_sequenced": 34480336,
+                    "confident_reads": 98.7,
+                    "optical_duplicates": 2.07,
+                    "mapped_reads": 86.34,
+                    "dupped_reads": 10.43,
+                    "insert_size": 281,
+                    "fragment_p10": 70,
+                    "fragment_q1": 110,
+                    "fragment_median": 141,
+                    "fragment_q3": 213,
+                    "fragment_p90": 528,
+                    "fragments_total": 16739411,
+                    "peak_count": 47115,
+                    "frip": 0.394,
+                    "peak_genome_coverage": 0.011
+                },
+                {
+                    "barcode": "18L000135",
+                    "reads_pf_sequenced": 37105134,
+                    "confident_reads": 96.16,
+                    "optical_duplicates": 0.78,
+                    "mapped_reads": 93.7,
+                    "dupped_reads": 20.69,
+                    "insert_size": 163,
+                    "fragment_p10": 185,
+                    "fragment_q1": 216,
+                    "fragment_median": 249,
+                    "fragment_q3": 351,
+                    "fragment_p90": 459,
+                    "fragments_total": 13448265,
+                    "peak_count": 28124,
+                    "frip": 0.44,
+                    "peak_genome_coverage": 0.0299
+                },
+                {
+                    "barcode": "18L000136",
+                    "reads_pf_sequenced": 32168171,
+                    "confident_reads": 96.9,
+                    "optical_duplicates": 4.58,
+                    "mapped_reads": 84.08,
+                    "dupped_reads": 27.09,
+                    "insert_size": 353,
+                    "fragment_p10": 102,
+                    "fragment_q1": 124,
+                    "fragment_median": 167,
+                    "fragment_q3": 227,
+                    "fragment_p90": 465,
+                    "fragments_total": 12535813,
+                    "peak_count": 41403,
+                    "frip": 0.42,
+                    "peak_genome_coverage": 0.0548
+                },
+                {
+                    "barcode": "18L000137",
+                    "reads_pf_sequenced": 38926891,
+                    "confident_reads": 96.33,
+                    "optical_duplicates": 3.75,
+                    "mapped_reads": 86.74,
+                    "dupped_reads": 14.01,
+                    "insert_size": 233,
+                    "fragment_p10": 140,
+                    "fragment_q1": 172,
+                    "fragment_median": 211,
+                    "fragment_q3": 270,
+                    "fragment_p90": 619,
+                    "fragments_total": 15980576,
+                    "peak_count": 32021,
+                    "frip": 0.511,
+                    "peak_genome_coverage": 0.0674
+                },
+                {
+                    "barcode": "18L000138",
+                    "reads_pf_sequenced": 29261678,
+                    "confident_reads": 96.96,
+                    "optical_duplicates": 4.58,
+                    "mapped_reads": 87.19,
+                    "dupped_reads": 27.8,
+                    "insert_size": 164,
+                    "fragment_p10": 173,
+                    "fragment_q1": 208,
+                    "fragment_median": 251,
+                    "fragment_q3": 339,
+                    "fragment_p90": 589,
+                    "fragments_total": 14501347,
+                    "peak_count": 36122,
+                    "frip": 0.218,
+                    "peak_genome_coverage": 0.0649
+                },
+                {
+                    "barcode": "18L000139",
+                    "reads_pf_sequenced": 26251750,
+                    "confident_reads": 95.62,
+                    "optical_duplicates": 1.8,
+                    "mapped_reads": 93.42,
+                    "dupped_reads": 5.75,
+                    "insert_size": 191,
+                    "fragment_p10": 147,
+                    "fragment_q1": 170,
+                    "fragment_median": 210,
+                    "fragment_q3": 285,
+                    "fragment_p90": 449,
+                    "fragments_total": 10101302,
+                    "peak_count": 57123,
+                    "frip": 0.255,
+                    "peak_genome_coverage": 0.0387
+                },
+                {
+                    "barcode": "18L000140",
+                    "reads_pf_sequenced": 32101311,
+                    "confident_reads": 95.01,
+                    "optical_duplicates": 3.87,
+                    "mapped_reads": 83.38,
+                    "dupped_reads": 5.44,
+                    "insert_size": 287,
+                    "fragment_p10": 85,
+                    "fragment_q1": 106,
+                    "fragment_median": 145,
+                    "fragment_q3": 237,
+                    "fragment_p90": 437,
+                    "fragments_total": 11627075,
+                    "peak_count": 40423,
+                    "frip": 0.51,
+                    "peak_genome_coverage": 0.0349
+                },
+                {
+                    "barcode": "18L000141",
+                    "reads_pf_sequenced": 26660722,
+                    "confident_reads": 98.01,
+                    "optical_duplicates": 3.45,
+                    "mapped_reads": 97.79,
+                    "dupped_reads": 12.63,
+                    "insert_size": 151,
+                    "fragment_p10": 179,
+                    "fragment_q1": 216,
+                    "fragment_median": 245,
+                    "fragment_q3": 289,
+                    "fragment_p90": 514,
+                    "fragments_total": 9780244,
+                    "peak_count": 11353,
+                    "frip": 0.218,
+                    "peak_genome_coverage": 0.0445
+                },
+                {
+                    "barcode": "18L000064",
+                    "reads_pf_sequenced": 30127172,
+                    "confident_reads": 99.37,
+                    "optical_duplicates": 1.77,
+                    "mapped_reads": 88.43
+                },
+                {
+                    "barcode": "18L000065",
+                    "reads_pf_sequenced": 37708595,
+                    "confident_reads": 95.19,
+                    "optical_duplicates": 6.33,
+                    "mapped_reads": 83.27
+                },
+                {
+                    "barcode": "18L000066",
+                    "reads_pf_sequenced": 29377998,
+                    "confident_reads": 99.1,
+                    "optical_duplicates": 5.76,
+                    "mapped_reads": 83.16
+                },
+                {
+                    "barcode": "18L000067",
+                    "reads_pf_sequenced": 36933873,
+                    "confident_reads": 97.21,
+                    "optical_duplicates": 2.18,
+                    "mapped_reads": 72.63
+                },
+                {
+                    "barcode": "18L000068",
+                    "reads_pf_sequenced": 36248414,
+                    "confident_reads": 99.36,
+                    "optical_duplicates": 5.3,
+                    "mapped_reads": 78.24
+                },
+                {
+                    "barcode": "18L000069",
+                    "reads_pf_sequenced": 28665018,
+                    "confident_reads": 97.76,
+                    "optical_duplicates": 0.91,
+                    "mapped_reads": 86.52
+                },
+                {
+                    "barcode": "18L000070",
+                    "reads_pf_sequenced": 28767484,
+                    "confident_reads": 95.52,
+                    "optical_duplicates": 2.46,
+                    "mapped_reads": 84.45
+                },
+                {
+                    "barcode": "18L000071",
+                    "reads_pf_sequenced": 30195081,
+                    "confident_reads": 96.11,
+                    "optical_duplicates": 6.11,
+                    "mapped_reads": 82.41
+                },
+                {
+                    "barcode": "18L000072",
+                    "reads_pf_sequenced": 27403660,
+                    "confident_reads": 97.34,
+                    "optical_duplicates": 6.36,
+                    "mapped_reads": 87.87
+                },
+                {
+                    "barcode": "18L000073",
+                    "reads_pf_sequenced": 30381824,
+                    "confident_reads": 96.12,
+                    "optical_duplicates": 1.47,
+                    "mapped_reads": 71.34
+                },
+                {
+                    "barcode": "18L000074",
+                    "reads_pf_sequenced": 33687246,
+                    "confident_reads": 98.21,
+                    "optical_duplicates": 4.96,
+                    "mapped_reads": 79.52
+                },
+                {
+                    "barcode": "18L000075",
+                    "reads_pf_sequenced": 36456883,
+                    "confident_reads": 96.07,
+                    "optical_duplicates": 1.07,
+                    "mapped_reads": 95.54
+                },
+                {
+                    "barcode": "18L000076",
+                    "reads_pf_sequenced": 37880585,
+                    "confident_reads": 98.08,
+                    "optical_duplicates": 4.69,
+                    "mapped_reads": 73.34
+                },
+                {
+                    "barcode": "18L000077",
+                    "reads_pf_sequenced": 35343739,
+                    "confident_reads": 99.13,
+                    "optical_duplicates": 1.05,
+                    "mapped_reads": 72.69
+                },
+                {
+                    "barcode": "18L000078",
+                    "reads_pf_sequenced": 36991988,
+                    "confident_reads": 95.25,
+                    "optical_duplicates": 3.41,
+                    "mapped_reads": 95.37
+                },
+                {
+                    "barcode": "18L000079",
+                    "reads_pf_sequenced": 37702324,
+                    "confident_reads": 95.84,
+                    "optical_duplicates": 6.38,
+                    "mapped_reads": 75.9
+                },
+                {
+                    "barcode": "18L000080",
+                    "reads_pf_sequenced": 37556998,
+                    "confident_reads": 95.26,
+                    "optical_duplicates": 5.54,
+                    "mapped_reads": 91.55
+                },
+                {
+                    "barcode": "18L000081",
+                    "reads_pf_sequenced": 32978025,
+                    "confident_reads": 97.29,
+                    "optical_duplicates": 2.33,
+                    "mapped_reads": 72.03
+                },
+                {
+                    "barcode": "18L000082",
+                    "reads_pf_sequenced": 34001805,
+                    "confident_reads": 95.86,
+                    "optical_duplicates": 3.65,
+                    "mapped_reads": 87.25
+                },
+                {
+                    "barcode": "18L000043",
+                    "reads_pf_sequenced": 63517752,
+                    "confident_reads": 98.1,
+                    "optical_duplicates": 5.03,
+                    "mapped_reads": 93.48,
+                    "dupped_reads": 24.75,
+                    "insert_size": 202,
+                    "fragment_p10": 39,
+                    "fragment_q1": 90,
+                    "fragment_median": 124,
+                    "fragment_q3": 239,
+                    "fragment_p90": 449,
+                    "fragments_total": 23638491,
+                    "peak_count": 15569,
+                    "frip": 0.369,
+                    "peak_genome_coverage": 0.044
+                },
+                {
+                    "barcode": "18L000044",
+                    "reads_pf_sequenced": 45732840,
+                    "confident_reads": 95.37,
+                    "optical_duplicates": 4.74,
+                    "mapped_reads": 92.73,
+                    "dupped_reads": 16.11,
+                    "insert_size": 286,
+                    "fragment_p10": 106,
+                    "fragment_q1": 146,
+                    "fragment_median": 181,
+                    "fragment_q3": 250,
+                    "fragment_p90": 480,
+                    "fragments_total": 21056624,
+                    "peak_count": 13725,
+                    "frip": 0.321,
+                    "peak_genome_coverage": 0.0357
+                },
+                {
+                    "barcode": "18L000045",
+                    "reads_pf_sequenced": 49698286,
+                    "confident_reads": 97.61,
+                    "optical_duplicates": 5.07,
+                    "mapped_reads": 88.27,
+                    "dupped_reads": 21.17,
+                    "insert_size": 181,
+                    "fragment_p10": 195,
+                    "fragment_q1": 220,
+                    "fragment_median": 260,
+                    "fragment_q3": 356,
+                    "fragment_p90": 591,
+                    "fragments_total": 22076087,
+                    "peak_count": 25506,
+                    "frip": 0.306,
+                    "peak_genome_coverage": 0.0837
+                },
+                {
+                    "barcode": "18L000046",
+                    "reads_pf_sequenced": 56889672,
+                    "confident_reads": 95.26,
+                    "optical_duplicates": 6.4,
+                    "mapped_reads": 84.3,
+                    "dupped_reads": 22.8,
+                    "insert_size": 266,
+                    "fragment_p10": 162,
+                    "fragment_q1": 204,
+                    "fragment_median": 230,
+                    "fragment_q3": 340,
+                    "fragment_p90": 610,
+                    "fragments_total": 23099428,
+                    "peak_count": 29896,
+                    "frip": 0.399,
+                    "peak_genome_coverage": 0.036
+                },
+                {
+                    "barcode": "18L000047",
+                    "reads_pf_sequenced": 52110932,
+                    "confident_reads": 99.42,
+                    "optical_duplicates": 2.43,
+                    "mapped_reads": 87.99,
+                    "dupped_reads": 11.08,
+                    "insert_size": 210,
+                    "fragment_p10": 133,
+                    "fragment_q1": 160,
+                    "fragment_median": 197,
+                    "fragment_q3": 296,
+                    "fragment_p90": 505,
+                    "fragments_total": 20225911,
+                    "peak_count": 30839,
+                    "frip": 0.138,
+                    "peak_genome_coverage": 0.0361
+                },
+                {
+                    "barcode": "18L000048",
+                    "reads_pf_sequenced": 61235651,
+                    "confident_reads": 99.54,
+                    "optical_duplicates": 4.94,
+                    "mapped_reads": 97.36,
+                    "dupped_reads": 6.71,
+                    "insert_size": 326,
+                    "fragment_p10": 101,
+                    "fragment_q1": 121,
+                    "fragment_median": 163,
+                    "fragment_q3": 264,
+                    "fragment_p90": 533,
+                    "fragments_total": 30603053,
+                    "peak_count": 24449,
+                    "frip": 0.191,
+                    "peak_genome_coverage": 0.0108
+                },
+                {
+                    "barcode": "18L000049",
+                    "reads_pf_sequenced": 45705372,
+                    "confident_reads": 98.19,
+                    "optical_duplicates": 4.51,
+                    "mapped_reads": 93.1,
+                    "dupped_reads": 14.36,
+                    "insert_size": 231,
+                    "fragment_p10": 154,
+                    "fragment_q1": 210,
+                    "fragment_median": 244,
+                    "fragment_q3": 298,
+                    "fragment_p90": 567,
+                    "fragments_total": 20896235,
+                    "peak_count": 21186,
+                    "frip": 0.103,
+                    "peak_genome_coverage": 0.0112
+                },
+                {
+                    "barcode": "18L000050",
+                    "reads_pf_sequenced": 44876659,
+                    "confident_reads": 96.44,
+                    "optical_duplicates": 1.3,
+                    "mapped_reads": 87.52,
+                    "dupped_reads": 18.87,
+                    "insert_size": 415,
+                    "fragment_p10": 82,
+                    "fragment_q1": 105,
+                    "fragment_median": 145,
+                    "fragment_q3": 235,
+                    "fragment_p90": 486,
+                    "fragments_total": 16895140,
+                    "peak_count": 32711,
+                    "frip": 0.435,
+                    "peak_genome_coverage": 0.071
+                },
+                {
+                    "barcode": "18L000051",
+                    "reads_pf_sequenced": 58731587,
+                    "confident_reads": 96.91,
+                    "optical_duplicates": 6.3,
+                    "mapped_reads": 90.61,
+                    "dupped_reads": 19.9,
+                    "insert_size": 233,
+                    "fragment_p10": 84,
+                    "fragment_q1": 139,
+                    "fragment_median": 171,
+                    "fragment_q3": 249,
+                    "fragment_p90": 440,
+                    "fragments_total": 27854873,
+                    "peak_count": 26314,
+                    "frip": 0.092,
+                    "peak_genome_coverage": 0.087
+                },
+                {
+                    "barcode": "18L000052",
+                    "reads_pf_sequenced": 45614374,
+                    "confident_reads": 99.53,
+                    "optical_duplicates": 2.27,
+                    "mapped_reads": 87.95,
+                    "dupped_reads": 17.91,
+                    "insert_size": 175,
+                    "fragment_p10": 130,
+                    "fragment_q1": 168,
+                    "fragment_median": 203,
+                    "fragment_q3": 311,
+                    "fragment_p90": 447,
+                    "fragments_total": 16040826,
+                    "peak_count": 13769,
+                    "frip": 0.219,
+                    "peak_genome_coverage": 0.0529
+                },
+                {
+                    "barcode": "18L000053",
+                    "reads_pf_sequenced": 46915294,
+                    "confident_reads": 98.29,
+                    "optical_duplicates": 3.43,
+                    "mapped_reads": 97.49,
+                    "dupped_reads": 11.47,
+                    "insert_size": 261,
+                    "fragment_p10": 64,
+                    "fragment_q1": 95,
+                    "fragment_median": 138,
+                    "fragment_q3": 245,
+                    "fragment_p90": 492,
+                    "fragments_total": 18060260,
+                    "peak_count": 30957,
+                    "frip": 0.152,
+                    "peak_genome_coverage": 0.0391
+                },
+                {
+                    "barcode": "18L000054",
+                    "reads_pf_sequenced": 62158918,
+                    "confident_reads": 99.15,
+                    "optical_duplicates": 3.35,
+                    "mapped_reads": 86.26,
+                    "dupped_reads": 27.36,
+                    "insert_size": 275,
+                    "fragment_p10": 196,
+                    "fragment_q1": 212,
+                    "fragment_median": 256,
+                    "fragment_q3": 362,
+                    "fragment_p90": 524,
+                    "fragments_total": 25221959,
+                    "peak_count": 54353,
+                    "frip": 0.258,
+                    "peak_genome_coverage": 0.0225
+                },
+                {
+                    "barcode": "18L000055",
+                    "reads_pf_sequenced": 43662406,
+                    "confident_reads": 97.92,
+                    "optical_duplicates": 3.26,
+                    "mapped_reads": 94.16,
+                    "dupped_reads": 18.93,
+                    "insert_size": 356,
+                    "fragment_p10": 140,
+                    "fragment_q1": 185,
+                    "fragment_median": 229,
+                    "fragment_q3": 302,
+                    "fragment_p90": 523,
+                    "fragments_total": 15400355,
+                    "peak_count": 39318,
+                    "frip": 0.226,
+                    "peak_genome_coverage": 0.0107
+                },
+                {
+                    "barcode": "18L000056",
+                    "reads_pf_sequenced": 55573179,
+                    "confident_reads": 98.62,
+                    "optical_duplicates": 6.11,
+                    "mapped_reads": 89.37,
+                    "dupped_reads": 16.25,
+                    "insert_size": 272,
+                    "fragment_p10": 89,
+                    "fragment_q1": 128,
+                    "fragment_median": 168,
+                    "fragment_q3": 265,
+                    "fragment_p90": 480,
+                    "fragments_total": 19473198,
+                    "peak_count": 54246,
+                    "frip": 0.2,
+                    "peak_genome_coverage": 0.0762
+                },
+                {
+                    "barcode": "18L000057",
+                    "reads_pf_sequenced": 45370090,
+                    "confident_reads": 96.71,
+                    "optical_duplicates": 5.65,
+                    "mapped_reads": 91.44,
+                    "dupped_reads": 15.72,
+                    "insert_size": 392,
+                    "fragment_p10": 55,
+                    "fragment_q1": 94,
+                    "fragment_median": 124,
+                    "fragment_q3": 181,
+                    "fragment_p90": 509,
+                    "fragments_total": 17504991,
+                    "peak_count": 47850,
+                    "frip": 0.261,
+                    "peak_genome_coverage": 0.0842
+                },
+                {
+                    "barcode": "18L000058",
+                    "reads_pf_sequenced": 43917179,
+                    "confident_reads": 97.96,
+                    "optical_duplicates": 5.43,
+                    "mapped_reads": 88.97,
+                    "dupped_reads": 13.82,
+                    "insert_size": 319,
+                    "fragment_p10": 184,
+                    "fragment_q1": 222,
+                    "fragment_median": 250,
+                    "fragment_q3": 354,
+                    "fragment_p90": 552,
+                    "fragments_total": 21565077,
+                    "peak_count": 19540,
+                    "frip": 0.39,
+                    "peak_genome_coverage": 0.0819
+                },
+                {
+                    "barcode": "18L000059",
+                    "reads_pf_sequenced": 51549188,
+                    "confident_reads": 97.05,
+                    "optical_duplicates": 1.89,
+                    "mapped_reads": 83.02,
+                    "dupped_reads": 10.67,
+                    "insert_size": 361,
+                    "fragment_p10": 85,
+                    "fragment_q1": 148,
+                    "fragment_median": 174,
+                    "fragment_q3": 230,
+                    "fragment_p90": 510,
+                    "fragments_total": 24988580,
+                    "peak_count": 17742,
+                    "frip": 0.371,
+                    "peak_genome_coverage": 0.0371
+                },
+                {
+                    "barcode": "18L000060",
+                    "reads_pf_sequenced": 64881370,
+                    "confident_reads": 96.73,
+                    "optical_duplicates": 4.29,
+                    "mapped_reads": 92.13,
+                    "dupped_reads": 14.23,
+                    "insert_size": 215,
+                    "fragment_p10": 125,
+                    "fragment_q1": 163,
+                    "fragment_median": 188,
+                    "fragment_q3": 290,
+                    "fragment_p90": 465,
+                    "fragments_total": 28114498,
+                    "peak_count": 21403,
+                    "frip": 0.483,
+                    "peak_genome_coverage": 0.0246
+                },
+                {
+                    "barcode": "18L000061",
+                    "reads_pf_sequenced": 59532982,
+                    "confident_reads": 98.15,
+                    "optical_duplicates": 3.08,
+                    "mapped_reads": 82.13,
+                    "dupped_reads": 13.32,
+                    "insert_size": 272,
+                    "fragment_p10": 78,
+                    "fragment_q1": 97,
+                    "fragment_median": 140,
+                    "fragment_q3": 252,
+                    "fragment_p90": 497,
+                    "fragments_total": 21417508,
+                    "peak_count": 54522,
+                    "frip": 0.168,
+                    "peak_genome_coverage": 0.0861
+                },
+                {
+                    "barcode": "18L000062",
+                    "reads_pf_sequenced": 54940452,
+                    "confident_reads": 97.3,
+                    "optical_duplicates": 3.8,
+                    "mapped_reads": 84.28,
+                    "dupped_reads": 12.98,
+                    "insert_size": 297,
+                    "fragment_p10": 122,
+                    "fragment_q1": 162,
+                    "fragment_median": 207,
+                    "fragment_q3": 262,
+                    "fragment_p90": 490,
+                    "fragments_total": 23348111,
+                    "peak_count": 14891,
+                    "frip": 0.479,
+                    "peak_genome_coverage": 0.0876
+                },
+                {
+                    "barcode": "18L000063",
+                    "reads_pf_sequenced": 55651386,
+                    "confident_reads": 99.16,
+                    "optical_duplicates": 2.81,
+                    "mapped_reads": 97.36,
+                    "dupped_reads": 26.84,
+                    "insert_size": 182,
+                    "fragment_p10": 52,
+                    "fragment_q1": 108,
+                    "fragment_median": 134,
+                    "fragment_q3": 201,
+                    "fragment_p90": 375,
+                    "fragments_total": 27097206,
+                    "peak_count": 24030,
+                    "frip": 0.101,
+                    "peak_genome_coverage": 0.0113
+                }
+            ],
             "archived": false,
             "lanes": [
                 1,
@@ -33,12 +1267,259 @@
         "model": "flowcell.flowcell",
         "pk": 2,
         "fields": {
-            "create_time": "2018-08-21T15:38:36.174Z",
-            "update_time": "2018-08-21T15:38:36.174Z",
+            "create_time": "2021-11-03T15:38:36.174Z",
+            "update_time": "2021-11-03T15:38:36.174Z",
             "flowcell_id": "C34RF",
             "sequencer": 1,
-            "matrix": null,
-            "sequences": null,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 21443930,
+                    "undetermined_indices": 702497,
+                    "read_1": 95.38,
+                    "read_2": 92.05,
+                    "cluster_pf": 23000451,
+                    "percent_pf": 91.93,
+                    "phix_alignment_rate": 1.17,
+                    "gb_yield": 6.43
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "18L000157",
+                    "reads_pf_sequenced": 913421,
+                    "confident_reads": 96.45,
+                    "optical_duplicates": 6.49,
+                    "mapped_reads": 97.87,
+                    "dupped_reads": 14.19,
+                    "insert_size": 285
+                },
+                {
+                    "barcode": "18L000158",
+                    "reads_pf_sequenced": 723304,
+                    "confident_reads": 99.39,
+                    "optical_duplicates": 1.97,
+                    "mapped_reads": 82.09,
+                    "dupped_reads": 24.11,
+                    "insert_size": 356
+                },
+                {
+                    "barcode": "18L000159",
+                    "reads_pf_sequenced": 890322,
+                    "confident_reads": 95.68,
+                    "optical_duplicates": 5.59,
+                    "mapped_reads": 95.58,
+                    "dupped_reads": 27.49,
+                    "insert_size": 285
+                },
+                {
+                    "barcode": "18L000160",
+                    "reads_pf_sequenced": 660624,
+                    "confident_reads": 97.05,
+                    "optical_duplicates": 6.27,
+                    "mapped_reads": 96.32,
+                    "dupped_reads": 15.29,
+                    "insert_size": 225
+                },
+                {
+                    "barcode": "18L000161",
+                    "reads_pf_sequenced": 846918,
+                    "confident_reads": 95.52,
+                    "optical_duplicates": 5.95,
+                    "mapped_reads": 84.91,
+                    "dupped_reads": 6.21,
+                    "insert_size": 394
+                },
+                {
+                    "barcode": "18L000162",
+                    "reads_pf_sequenced": 682645,
+                    "confident_reads": 95.37,
+                    "optical_duplicates": 2.43,
+                    "mapped_reads": 95.08,
+                    "dupped_reads": 26.41,
+                    "insert_size": 163
+                },
+                {
+                    "barcode": "18L000163",
+                    "reads_pf_sequenced": 761498,
+                    "confident_reads": 98.35,
+                    "optical_duplicates": 5.83,
+                    "mapped_reads": 83.35,
+                    "dupped_reads": 27.61,
+                    "insert_size": 206
+                },
+                {
+                    "barcode": "18L000164",
+                    "reads_pf_sequenced": 696506,
+                    "confident_reads": 97.96,
+                    "optical_duplicates": 6.0,
+                    "mapped_reads": 87.93,
+                    "dupped_reads": 7.19,
+                    "insert_size": 212
+                },
+                {
+                    "barcode": "18L000165",
+                    "reads_pf_sequenced": 951038,
+                    "confident_reads": 96.56,
+                    "optical_duplicates": 2.5,
+                    "mapped_reads": 84.6,
+                    "dupped_reads": 26.96,
+                    "insert_size": 407
+                },
+                {
+                    "barcode": "18L000166",
+                    "reads_pf_sequenced": 734928,
+                    "confident_reads": 96.31,
+                    "optical_duplicates": 5.18,
+                    "mapped_reads": 95.77,
+                    "dupped_reads": 9.47,
+                    "insert_size": 148
+                },
+                {
+                    "barcode": "18L000167",
+                    "reads_pf_sequenced": 658832,
+                    "confident_reads": 98.91,
+                    "optical_duplicates": 4.15,
+                    "mapped_reads": 93.73,
+                    "dupped_reads": 24.25,
+                    "insert_size": 297
+                },
+                {
+                    "barcode": "18L000142",
+                    "reads_pf_sequenced": 727173,
+                    "confident_reads": 98.79,
+                    "optical_duplicates": 2.62,
+                    "mapped_reads": 86.09,
+                    "dupped_reads": 21.71,
+                    "insert_size": 266
+                },
+                {
+                    "barcode": "18L000143",
+                    "reads_pf_sequenced": 701465,
+                    "confident_reads": 95.09,
+                    "optical_duplicates": 4.46,
+                    "mapped_reads": 86.82,
+                    "dupped_reads": 19.08,
+                    "insert_size": 251
+                },
+                {
+                    "barcode": "18L000144",
+                    "reads_pf_sequenced": 915422,
+                    "confident_reads": 97.78,
+                    "optical_duplicates": 5.87,
+                    "mapped_reads": 97.97,
+                    "dupped_reads": 16.93,
+                    "insert_size": 245
+                },
+                {
+                    "barcode": "18L000145",
+                    "reads_pf_sequenced": 789661,
+                    "confident_reads": 95.01,
+                    "optical_duplicates": 1.08,
+                    "mapped_reads": 92.3,
+                    "dupped_reads": 13.83,
+                    "insert_size": 351
+                },
+                {
+                    "barcode": "18L000146",
+                    "reads_pf_sequenced": 667376,
+                    "confident_reads": 97.81,
+                    "optical_duplicates": 2.86,
+                    "mapped_reads": 97.81,
+                    "dupped_reads": 23.49,
+                    "insert_size": 253
+                },
+                {
+                    "barcode": "18L000147",
+                    "reads_pf_sequenced": 931768,
+                    "confident_reads": 95.52,
+                    "optical_duplicates": 2.55,
+                    "mapped_reads": 88.18,
+                    "dupped_reads": 6.53,
+                    "insert_size": 156
+                },
+                {
+                    "barcode": "18L000148",
+                    "reads_pf_sequenced": 893373,
+                    "confident_reads": 95.61,
+                    "optical_duplicates": 5.63,
+                    "mapped_reads": 83.79,
+                    "dupped_reads": 4.21,
+                    "insert_size": 172
+                },
+                {
+                    "barcode": "18L000149",
+                    "reads_pf_sequenced": 681452,
+                    "confident_reads": 96.06,
+                    "optical_duplicates": 2.73,
+                    "mapped_reads": 96.98,
+                    "dupped_reads": 18.67,
+                    "insert_size": 254
+                },
+                {
+                    "barcode": "18L000150",
+                    "reads_pf_sequenced": 886985,
+                    "confident_reads": 96.48,
+                    "optical_duplicates": 3.33,
+                    "mapped_reads": 95.26,
+                    "dupped_reads": 22.88,
+                    "insert_size": 243
+                },
+                {
+                    "barcode": "18L000151",
+                    "reads_pf_sequenced": 774845,
+                    "confident_reads": 97.54,
+                    "optical_duplicates": 2.07,
+                    "mapped_reads": 97.78,
+                    "dupped_reads": 18.32,
+                    "insert_size": 397
+                },
+                {
+                    "barcode": "18L000152",
+                    "reads_pf_sequenced": 955291,
+                    "confident_reads": 96.26,
+                    "optical_duplicates": 6.03,
+                    "mapped_reads": 92.39,
+                    "dupped_reads": 7.57,
+                    "insert_size": 276
+                },
+                {
+                    "barcode": "18L000153",
+                    "reads_pf_sequenced": 743164,
+                    "confident_reads": 97.19,
+                    "optical_duplicates": 5.03,
+                    "mapped_reads": 92.26,
+                    "dupped_reads": 4.42,
+                    "insert_size": 159
+                },
+                {
+                    "barcode": "18L000154",
+                    "reads_pf_sequenced": 953437,
+                    "confident_reads": 96.82,
+                    "optical_duplicates": 3.76,
+                    "mapped_reads": 97.7,
+                    "dupped_reads": 18.67,
+                    "insert_size": 229
+                },
+                {
+                    "barcode": "18L000155",
+                    "reads_pf_sequenced": 889387,
+                    "confident_reads": 95.58,
+                    "optical_duplicates": 4.17,
+                    "mapped_reads": 90.14,
+                    "dupped_reads": 22.48,
+                    "insert_size": 168
+                },
+                {
+                    "barcode": "18L000156",
+                    "reads_pf_sequenced": 710598,
+                    "confident_reads": 98.74,
+                    "optical_duplicates": 4.59,
+                    "mapped_reads": 83.51,
+                    "dupped_reads": 13.29,
+                    "insert_size": 207
+                }
+            ],
             "archived": false,
             "lanes": [
                 9
@@ -52,12 +1533,95 @@
         "model": "flowcell.flowcell",
         "pk": 3,
         "fields": {
-            "create_time": "2018-08-21T15:41:06.380Z",
-            "update_time": "2018-08-21T15:41:06.380Z",
+            "create_time": "2021-11-04T15:41:06.380Z",
+            "update_time": "2021-11-04T15:41:06.380Z",
             "flowcell_id": "AH55FLAFXY",
             "sequencer": 3,
-            "matrix": null,
-            "sequences": null,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 444449724,
+                    "undetermined_indices": 7719522,
+                    "read_1": 96.16,
+                    "read_2": 89.99,
+                    "cluster_pf": 488585746,
+                    "percent_pf": 78.07,
+                    "phix_alignment_rate": 1.21,
+                    "gb_yield": 133.33
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "18L000187",
+                    "reads_pf_sequenced": 44699007,
+                    "confident_reads": 97.96,
+                    "optical_duplicates": 6.19,
+                    "mapped_reads": 86.39
+                },
+                {
+                    "barcode": "18L000188",
+                    "reads_pf_sequenced": 43241103,
+                    "confident_reads": 97.2,
+                    "optical_duplicates": 1.79,
+                    "mapped_reads": 91.52
+                },
+                {
+                    "barcode": "18L000189",
+                    "reads_pf_sequenced": 47186227,
+                    "confident_reads": 99.08,
+                    "optical_duplicates": 6.19,
+                    "mapped_reads": 71.01
+                },
+                {
+                    "barcode": "18L000190",
+                    "reads_pf_sequenced": 46311105,
+                    "confident_reads": 96.83,
+                    "optical_duplicates": 4.58,
+                    "mapped_reads": 73.49
+                },
+                {
+                    "barcode": "18L000191",
+                    "reads_pf_sequenced": 40118782,
+                    "confident_reads": 95.66,
+                    "optical_duplicates": 4.9,
+                    "mapped_reads": 77.75
+                },
+                {
+                    "barcode": "18L000192",
+                    "reads_pf_sequenced": 37586701,
+                    "confident_reads": 96.17,
+                    "optical_duplicates": 6.03,
+                    "mapped_reads": 96.36
+                },
+                {
+                    "barcode": "18L000193",
+                    "reads_pf_sequenced": 49988438,
+                    "confident_reads": 95.94,
+                    "optical_duplicates": 4.31,
+                    "mapped_reads": 91.83
+                },
+                {
+                    "barcode": "18L000194",
+                    "reads_pf_sequenced": 36222230,
+                    "confident_reads": 96.3,
+                    "optical_duplicates": 1.6,
+                    "mapped_reads": 95.05
+                },
+                {
+                    "barcode": "18L000195",
+                    "reads_pf_sequenced": 43721278,
+                    "confident_reads": 95.77,
+                    "optical_duplicates": 5.16,
+                    "mapped_reads": 96.57
+                },
+                {
+                    "barcode": "18L000196",
+                    "reads_pf_sequenced": 47655331,
+                    "confident_reads": 96.62,
+                    "optical_duplicates": 3.4,
+                    "mapped_reads": 81.74
+                }
+            ],
             "archived": false,
             "lanes": [
                 10
@@ -71,12 +1635,61 @@
         "model": "flowcell.flowcell",
         "pk": 4,
         "fields": {
-            "create_time": "2018-08-21T15:47:04.363Z",
-            "update_time": "2018-08-21T15:47:04.363Z",
+            "create_time": "2021-11-05T15:47:04.363Z",
+            "update_time": "2021-11-05T15:47:04.363Z",
             "flowcell_id": "BHLNCH3CX2",
             "sequencer": 6,
-            "matrix": null,
-            "sequences": null,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 703625401,
+                    "undetermined_indices": 38534213,
+                    "read_1": 93.05,
+                    "read_2": 89.46,
+                    "cluster_pf": 730003617,
+                    "percent_pf": 77.15,
+                    "phix_alignment_rate": 1.32,
+                    "gb_yield": 211.09
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "18L000170",
+                    "reads_pf_sequenced": 174507768,
+                    "confident_reads": 99.14,
+                    "optical_duplicates": 0.69,
+                    "mapped_reads": 92.31,
+                    "dupped_reads": 13.52,
+                    "insert_size": 290
+                },
+                {
+                    "barcode": "18L000171",
+                    "reads_pf_sequenced": 154438982,
+                    "confident_reads": 97.19,
+                    "optical_duplicates": 3.92,
+                    "mapped_reads": 97.2,
+                    "dupped_reads": 19.34,
+                    "insert_size": 147
+                },
+                {
+                    "barcode": "18L000168",
+                    "reads_pf_sequenced": 176580500,
+                    "confident_reads": 95.77,
+                    "optical_duplicates": 4.9,
+                    "mapped_reads": 90.91,
+                    "dupped_reads": 22.73,
+                    "insert_size": 158
+                },
+                {
+                    "barcode": "18L000169",
+                    "reads_pf_sequenced": 159563938,
+                    "confident_reads": 98.55,
+                    "optical_duplicates": 4.67,
+                    "mapped_reads": 83.36,
+                    "dupped_reads": 14.65,
+                    "insert_size": 159
+                }
+            ],
             "archived": false,
             "lanes": [
                 11
@@ -90,8 +1703,8 @@
         "model": "flowcell.flowcell",
         "pk": 5,
         "fields": {
-            "create_time": "2023-03-17T16:51:17.091Z",
-            "update_time": "2023-03-17T16:51:17.091Z",
+            "create_time": "2021-11-06T16:51:17.091Z",
+            "update_time": "2021-11-06T16:51:17.091Z",
             "flowcell_id": "bxbxbxbx",
             "sequencer": 3,
             "matrix": null,
@@ -109,8 +1722,8 @@
         "model": "flowcell.flowcell",
         "pk": 6,
         "fields": {
-            "create_time": "2023-07-17T16:06:28.778Z",
-            "update_time": "2023-07-17T16:06:28.778Z",
+            "create_time": "2021-11-07T16:06:28.778Z",
+            "update_time": "2021-11-07T16:06:28.778Z",
             "flowcell_id": "e5yethethe",
             "sequencer": 3,
             "matrix": null,
@@ -128,8 +1741,8 @@
         "model": "flowcell.flowcell",
         "pk": 25,
         "fields": {
-            "create_time": "2026-08-21T10:00:00.000Z",
-            "update_time": "2026-08-21T10:00:00.000Z",
+            "create_time": "2021-11-10T10:00:00.000Z",
+            "update_time": "2021-11-10T10:00:00.000Z",
             "flowcell_id": "TESTRUNSTATS1",
             "sequencer": 3,
             "matrix": [
@@ -156,8 +1769,8 @@
         "model": "flowcell.flowcell",
         "pk": 26,
         "fields": {
-            "create_time": "2026-08-22T10:00:00.000Z",
-            "update_time": "2026-08-22T10:00:00.000Z",
+            "create_time": "2021-11-11T10:00:00.000Z",
+            "update_time": "2021-11-11T10:00:00.000Z",
             "flowcell_id": "TESTSEQSTATS1",
             "sequencer": 5,
             "matrix": null,
@@ -174,6 +1787,320 @@
             ],
             "requests": [
                 26
+            ]
+        }
+    },
+    {
+        "model": "flowcell.flowcell",
+        "pk": 27,
+        "fields": {
+            "create_time": "2021-11-08T09:30:00.000Z",
+            "update_time": "2021-11-08T09:30:00.000Z",
+            "flowcell_id": "2605200027",
+            "sequencer": 49,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 54231243,
+                    "undetermined_indices": 2801681,
+                    "read_1": 95.49,
+                    "read_2": 92.3,
+                    "cluster_pf": 57991857,
+                    "percent_pf": 77.6,
+                    "phix_alignment_rate": 1.59,
+                    "gb_yield": 16.27,
+                    "aligned_spike_in": 0.98,
+                    "polony_density": "Medium",
+                    "pmg_shift": 0,
+                    "custom_recipe": "",
+                    "sequencer_side": "A",
+                    "lane_loading_format": "2 pools",
+                    "run_outcome": "OutcomeCompleted"
+                },
+                {
+                    "name": "Lane 2",
+                    "reads_pf": 92926547,
+                    "undetermined_indices": 3371774,
+                    "read_1": 94.29,
+                    "read_2": 91.83,
+                    "cluster_pf": 101456786,
+                    "percent_pf": 91.08,
+                    "phix_alignment_rate": 1.44,
+                    "gb_yield": 27.88,
+                    "aligned_spike_in": 0.68,
+                    "polony_density": "Medium",
+                    "pmg_shift": 1,
+                    "custom_recipe": "",
+                    "sequencer_side": "A",
+                    "lane_loading_format": "2 pools",
+                    "run_outcome": "OutcomeCompleted"
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "26L000157",
+                    "reads_pf_sequenced": 51429562,
+                    "confident_reads": 97.57,
+                    "optical_duplicates": 2.23,
+                    "mapped_reads": 97.13,
+                    "dupped_reads": 8.84,
+                    "insert_size": 420,
+                    "uniq_mapped": 44.98
+                },
+                {
+                    "barcode": "26L000148",
+                    "reads_pf_sequenced": 50119708,
+                    "confident_reads": 95.23,
+                    "optical_duplicates": 2.33,
+                    "mapped_reads": 83.85
+                },
+                {
+                    "barcode": "26L000149",
+                    "reads_pf_sequenced": 39435065,
+                    "confident_reads": 95.08,
+                    "optical_duplicates": 0.93,
+                    "mapped_reads": 80.45
+                }
+            ],
+            "archived": false,
+            "lanes": [
+                27,
+                28
+            ],
+            "requests": [
+                31,
+                23
+            ]
+        }
+    },
+    {
+        "model": "flowcell.flowcell",
+        "pk": 28,
+        "fields": {
+            "create_time": "2021-11-09T14:05:00.000Z",
+            "update_time": "2021-11-09T14:05:00.000Z",
+            "flowcell_id": "2607300028",
+            "sequencer": 44,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 92683511,
+                    "undetermined_indices": 1228814,
+                    "read_1": 91.3,
+                    "read_2": 90.18,
+                    "cluster_pf": 100412464,
+                    "percent_pf": 93.51,
+                    "phix_alignment_rate": 0.83,
+                    "gb_yield": 27.81,
+                    "aligned_spike_in": 1.27,
+                    "polony_density": "Low",
+                    "pmg_shift": 0,
+                    "custom_recipe": "",
+                    "sequencer_side": "A",
+                    "lane_loading_format": "2 pools",
+                    "run_outcome": "OutcomeCompleted"
+                },
+                {
+                    "name": "Lane 2",
+                    "reads_pf": 61104059,
+                    "undetermined_indices": 1528170,
+                    "read_1": 94.77,
+                    "read_2": 91.26,
+                    "cluster_pf": 65263481,
+                    "percent_pf": 76.75,
+                    "phix_alignment_rate": 1.09,
+                    "gb_yield": 18.33,
+                    "aligned_spike_in": 2.06,
+                    "polony_density": "Medium",
+                    "pmg_shift": 1,
+                    "custom_recipe": "",
+                    "sequencer_side": "A",
+                    "lane_loading_format": "2 pools",
+                    "run_outcome": "OutcomeCompleted"
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "26S000188",
+                    "reads_pf_sequenced": 48552129,
+                    "confident_reads": 98.43,
+                    "optical_duplicates": 5.93,
+                    "mapped_reads": 80.27
+                },
+                {
+                    "barcode": "26S000189",
+                    "reads_pf_sequenced": 42902568,
+                    "confident_reads": 96.06,
+                    "optical_duplicates": 1.22,
+                    "mapped_reads": 72.48
+                },
+                {
+                    "barcode": "26L000158",
+                    "reads_pf_sequenced": 59575889,
+                    "confident_reads": 97.57,
+                    "optical_duplicates": 2.42,
+                    "mapped_reads": 83.93,
+                    "dupped_reads": 21.22,
+                    "insert_size": 310,
+                    "uniq_mapped": 36.98
+                }
+            ],
+            "archived": false,
+            "lanes": [
+                29,
+                30
+            ],
+            "requests": [
+                30,
+                32
+            ]
+        }
+    },
+    {
+        "model": "flowcell.flowcell",
+        "pk": 29,
+        "fields": {
+            "create_time": "2021-11-12T11:20:00.000Z",
+            "update_time": "2021-11-12T11:20:00.000Z",
+            "flowcell_id": "2610060029",
+            "sequencer": 45,
+            "matrix": [
+                {
+                    "name": "Lane 1",
+                    "reads_pf": 129467841,
+                    "undetermined_indices": 1540138,
+                    "read_1": 93.18,
+                    "read_2": 93.88,
+                    "cluster_pf": 141622382,
+                    "percent_pf": 83.58,
+                    "phix_alignment_rate": 1.13,
+                    "gb_yield": 38.84,
+                    "aligned_spike_in": 1.98,
+                    "polony_density": "High",
+                    "pmg_shift": 1,
+                    "custom_recipe": "",
+                    "sequencer_side": "B",
+                    "lane_loading_format": "2 pools",
+                    "run_outcome": "OutcomeCompleted"
+                },
+                {
+                    "name": "Lane 2",
+                    "reads_pf": 102678864,
+                    "undetermined_indices": 3646070,
+                    "read_1": 92.36,
+                    "read_2": 91.42,
+                    "cluster_pf": 111038010,
+                    "percent_pf": 88.42,
+                    "phix_alignment_rate": 0.43,
+                    "gb_yield": 30.8,
+                    "aligned_spike_in": 1.81,
+                    "polony_density": "Medium",
+                    "pmg_shift": 2,
+                    "custom_recipe": "",
+                    "sequencer_side": "B",
+                    "lane_loading_format": "2 pools",
+                    "run_outcome": "OutcomeCompleted"
+                }
+            ],
+            "sequences": [
+                {
+                    "barcode": "26L000145",
+                    "reads_pf_sequenced": 37079781,
+                    "confident_reads": 96.15,
+                    "optical_duplicates": 4.57,
+                    "mapped_reads": 96.48,
+                    "dupped_reads": 4.74,
+                    "insert_size": 297,
+                    "fragment_p10": 91,
+                    "fragment_q1": 140,
+                    "fragment_median": 169,
+                    "fragment_q3": 219,
+                    "fragment_p90": 551,
+                    "fragments_total": 18166430,
+                    "peak_count": 59039,
+                    "frip": 0.251,
+                    "peak_genome_coverage": 0.0185
+                },
+                {
+                    "barcode": "26L000146",
+                    "reads_pf_sequenced": 51799559,
+                    "confident_reads": 95.27,
+                    "optical_duplicates": 1.5,
+                    "mapped_reads": 92.2,
+                    "dupped_reads": 15.09,
+                    "insert_size": 155,
+                    "fragment_p10": 34,
+                    "fragment_q1": 95,
+                    "fragment_median": 120,
+                    "fragment_q3": 207,
+                    "fragment_p90": 384,
+                    "fragments_total": 19938471,
+                    "peak_count": 42929,
+                    "frip": 0.154,
+                    "peak_genome_coverage": 0.0862
+                },
+                {
+                    "barcode": "26L000147",
+                    "reads_pf_sequenced": 39048363,
+                    "confident_reads": 98.79,
+                    "optical_duplicates": 5.31,
+                    "mapped_reads": 96.33,
+                    "dupped_reads": 7.15,
+                    "insert_size": 393,
+                    "fragment_p10": 144,
+                    "fragment_q1": 186,
+                    "fragment_median": 213,
+                    "fragment_q3": 296,
+                    "fragment_p90": 590,
+                    "fragments_total": 14088392,
+                    "peak_count": 56495,
+                    "frip": 0.259,
+                    "peak_genome_coverage": 0.0115
+                },
+                {
+                    "barcode": "26L000143",
+                    "reads_pf_sequenced": 49099997,
+                    "confident_reads": 97.79,
+                    "optical_duplicates": 5.47,
+                    "mapped_reads": 87.62
+                },
+                {
+                    "barcode": "26L000144",
+                    "reads_pf_sequenced": 49932797,
+                    "confident_reads": 98.83,
+                    "optical_duplicates": 1.34,
+                    "mapped_reads": 78.3
+                }
+            ],
+            "archived": false,
+            "lanes": [
+                31,
+                32
+            ],
+            "requests": [
+                21,
+                20
+            ]
+        }
+    },
+    {
+        "model": "flowcell.flowcell",
+        "pk": 30,
+        "fields": {
+            "create_time": "2021-11-13T08:45:00.000Z",
+            "update_time": "2021-11-13T08:45:00.000Z",
+            "flowcell_id": "2611120030",
+            "sequencer": 48,
+            "matrix": null,
+            "sequences": null,
+            "archived": false,
+            "lanes": [
+                33,
+                34
+            ],
+            "requests": [
+                9,
+                16
             ]
         }
     }

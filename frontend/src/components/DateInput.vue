@@ -78,7 +78,11 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { formatDisplayDate, parseDisplayDate } from "../utilities/dateUtils";
+import {
+  formatDisplayDate,
+  getToday,
+  parseDisplayDate
+} from "../utilities/dateUtils";
 import { focusFirstElement, trapFocus } from "../utilities/utilityFunctions";
 
 const WEEKDAY_LABELS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -110,7 +114,7 @@ const rootEl = ref(null);
 const panelEl = ref(null);
 const previouslyFocusedElement = ref(null);
 
-const today = new Date();
+const today = getToday();
 const viewYear = ref((isoToLocalDate(props.modelValue) || today).getFullYear());
 const viewMonth = ref((isoToLocalDate(props.modelValue) || today).getMonth());
 

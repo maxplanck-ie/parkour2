@@ -58,6 +58,9 @@ kill_timeout = '5s'
 
   [build.args]
     VITE_GOATCOUNTER_URL = 'https://pk2demo.stats.omics.dev/count'
+    # Keep in sync with DEMO_TODAY in backend/config/settings/demo.py: pins the
+    # SPA's "today" to the day the demo fixtures are dated around.
+    VITE_DEMO_TODAY = '2021-11-15'
 
 [deploy]
   release_command = 'python manage.py migrate'

@@ -13,6 +13,8 @@ WORKDIR /usr/src/app
 ## runs `vite build` itself (no docker-compose env_file at this point).
 ARG VITE_GOATCOUNTER_URL=""
 ENV VITE_GOATCOUNTER_URL=$VITE_GOATCOUNTER_URL
+ARG VITE_DEMO_TODAY=""
+ENV VITE_DEMO_TODAY=$VITE_DEMO_TODAY
 COPY ./frontend/package.json ./frontend/package-lock.json* ./
 RUN npm install
 ## docker-compose normally bind-mounts this at runtime (`./shared:/usr/src/shared:ro`)

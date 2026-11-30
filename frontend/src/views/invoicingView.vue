@@ -497,7 +497,11 @@ import {
   INVOICING_PRICES_SHEET_NAME,
   formatInvoicingCurrency
 } from "../constants/invoicingConsts";
-import { isValidMonth, formatDateForInput } from "../utilities/dateUtils";
+import {
+  isValidMonth,
+  formatDateForInput,
+  getToday
+} from "../utilities/dateUtils";
 import { useLocalStorage, useEventListener, onKeyStroke } from "@vueuse/core";
 import { getCurrentInstance } from "vue";
 import iconHeader from "../assets/icons/header_invoicing.svg";
@@ -547,7 +551,7 @@ function pad2(value) {
 }
 
 function todayString() {
-  return formatDateForInput(new Date());
+  return formatDateForInput(getToday());
 }
 
 function monthOf(dateString) {
@@ -640,10 +644,10 @@ export default {
         : this.invoicingList;
     },
     monthPickerYear() {
-      return Number(this.billingMonth.slice(0, 4)) || new Date().getFullYear();
+      return Number(this.billingMonth.slice(0, 4)) || getToday().getFullYear();
     },
     monthPickerMonth() {
-      return this.billingMonth.slice(5, 7) || pad2(new Date().getMonth() + 1);
+      return this.billingMonth.slice(5, 7) || pad2(getToday().getMonth() + 1);
     },
     maxBillingYear() {
       return Number(this.maxMonth.slice(0, 4));
