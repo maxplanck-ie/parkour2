@@ -552,7 +552,7 @@ def dirAnalysisType(adir_name):
     return adir_name.split("_", 1)[0] if "_" in adir_name else None
 
 
-def dirMatchesMetadata(label, analysis_type, protocol, adir_name):
+def dirMatchesMetadata(label, analysis_type, adir_name):
     """False only when Parkour's organism label or analysis type is known and
     contradicts the Analysis dir name (<analysisType>_<organism>). A component
     Parkour does not have is unknown and never excludes a dir."""
@@ -564,8 +564,8 @@ def dirMatchesMetadata(label, analysis_type, protocol, adir_name):
 
 
 def orgLabels(s, args, fcid):
-    """{barcode: (Organism.label, analysis_type, library_protocol)} of one flowcell,
-    from the analysis_list endpoint BRB and dissectBCL use (GET only). {} when
+    """{barcode: (Organism.label, analysis_type)} of one flowcell, from the
+    analysis_list endpoint BRB and dissectBCL use (GET only). {} when
     Parkour has no answer."""
     r = s.get(
         args.url.rstrip("/") + "/api/analysis_list/analysis_list/",
@@ -578,7 +578,7 @@ def orgLabels(s, args, fcid):
         )
         return {}
     return {
-        bc: (info[3][1], info[1], info[2])
+        bc: (info[3][1], info[1])
         for reqs in r.json().values()
         for bc, info in reqs.items()
     }
@@ -587,7 +587,7 @@ def orgLabels(s, args, fcid):
 def seqStats(runDir, roots, labels=None):
     """{(barcode, field): {values}}; mirrors BRB ET.getNReads / DNA / RNA.
 
-    labels: {barcode: (Organism.label, analysis_type, protocol)}, for confident_reads
+    labels: {barcode: (Organism.label, analysis_type)}, for confident_reads
     and the metadata rule."""
     import pandas as pd
 
@@ -647,8 +647,7 @@ def seqStats(runDir, roots, labels=None):
     )
     for adir in map(Path, adirs):
         s2l = s2lAll.get(adir.parent.name[len("Analysis_") :], {})
-
-        # Rule 1: Parkour knows organism, analysis type and protocol of each
+        # Rule 1: Parkour knows organism and analysis type of each
         # library. A library takes its values only from Analysis dirs that match
         # its own metadata, so a second-genome rerun or a mismatched analysis
         # type creates no conflict, also in projects that mix organisms.
