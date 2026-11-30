@@ -354,3 +354,10 @@ class InvoicingTemplate(models.Model):
     class Meta:
         verbose_name = "Invoicing Template"
         verbose_name_plural = "Templates -> Invoicing"
+
+
+class BgSmokeTest(models.Model):
+    """Throwaway model for blue/green migration testing; never referenced by code."""
+
+    note = models.CharField(max_length=100, default="")
+    created = models.DateTimeField(auto_now_add=True)
