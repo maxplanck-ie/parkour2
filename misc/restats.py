@@ -647,6 +647,7 @@ def seqStats(runDir, roots, labels=None):
     )
     for adir in map(Path, adirs):
         s2l = s2lAll.get(adir.parent.name[len("Analysis_") :], {})
+
         # Rule 1: Parkour knows organism and analysis type of each
         # library. A library takes its values only from Analysis dirs that match
         # its own metadata, so a second-genome rerun or a mismatched analysis
