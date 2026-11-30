@@ -9,6 +9,7 @@
 <script>
 import { TabulatorFull as Tabulator } from "tabulator-tables";
 import * as XLSX from "xlsx";
+import { withFilterTooltipTitles } from "../utilities/headerFilterTooltips";
 import "tabulator-tables/dist/css/tabulator_bootstrap5.min.css";
 import { markRaw } from "vue";
 
@@ -112,7 +113,7 @@ export default {
       if (this.rowData && this.columnDefs) {
         let options = {
           data: this.rowData,
-          columns: this.columnDefs,
+          columns: withFilterTooltipTitles(this.columnDefs),
           layout: TABULATOR_OPTIONS.layout,
           columnDefaults: {
             headerSort: false,
@@ -277,7 +278,9 @@ export default {
 
     updateTableColumns() {
       if (this.tabulatorInstance) {
-        this.tabulatorInstance.setColumns(this.columnDefs);
+        this.tabulatorInstance.setColumns(
+          withFilterTooltipTitles(this.columnDefs)
+        );
         this.tabulatorInstance.setGroupBy(this.groupBy || false);
         this.refreshTable();
       }

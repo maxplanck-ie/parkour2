@@ -236,6 +236,17 @@ export function sequencesStatisticsColumnDefs(onSelectionChanged) {
       hozAlign: "right"
     },
     {
+      title: "Fragment P10",
+      field: "fragment_p10",
+      minWidth: 75,
+      visible: true,
+      ...numericFilterConfig(
+        (v) => Number(v),
+        numericFilterExamples(100, 50, 50, 150)
+      ),
+      hozAlign: "right"
+    },
+    {
       title: "Fragment Q1",
       field: "fragment_q1",
       minWidth: 70,
@@ -265,17 +276,6 @@ export function sequencesStatisticsColumnDefs(onSelectionChanged) {
       ...numericFilterConfig(
         (v) => Number(v),
         numericFilterExamples(300, 150, 200, 400)
-      ),
-      hozAlign: "right"
-    },
-    {
-      title: "Fragment P10",
-      field: "fragment_p10",
-      minWidth: 75,
-      visible: true,
-      ...numericFilterConfig(
-        (v) => Number(v),
-        numericFilterExamples(100, 50, 50, 150)
       ),
       hozAlign: "right"
     },
@@ -490,6 +490,12 @@ export function sequencesStatisticsExportColumns() {
       excelType: "number"
     },
     {
+      header: "Fragment P10",
+      key: "fragment_p10",
+      width: 14,
+      excelType: "number"
+    },
+    {
       header: "Fragment Q1",
       key: "fragment_q1",
       width: 14,
@@ -504,12 +510,6 @@ export function sequencesStatisticsExportColumns() {
     {
       header: "Fragment Q3",
       key: "fragment_q3",
-      width: 14,
-      excelType: "number"
-    },
-    {
-      header: "Fragment P10",
-      key: "fragment_p10",
       width: 14,
       excelType: "number"
     },

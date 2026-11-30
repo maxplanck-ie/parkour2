@@ -3,6 +3,12 @@
 Unreleased
 ==========
 - Deployments: production releases of the backend can now be swapped without downtime and without logging anyone out: the new version starts next to the old one, is migrated and checked, and only then receives traffic; the old one finishes its running requests and is stopped. Releases with schema-breaking migrations are refused unless a maintenance window is requested, and the previous version can be restored with one command. Admins find the steps in the wiki ("Blue/green deployment").
+- Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PRs #408, #410.)
+- Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export. (PR #409)
+
+
+26.11.26
+========
 - Request editor: the "Sample Forms" buttons in the Add Request dialog are now a "Submission forms" checklist with a Download button; tick one form to download it, or several to get them in one zip. Every form shows its version date (also part of the file name) so outdated templates are easy to spot, and forms from the last 15 days are marked "New!". In Libraries mode the dialog offers the submission guidelines. New in the list: the 2026 submission guidelines (PDF), and the Cut&Tag and GEM-X Universal 3' v4 4-plex OCM submission forms. (PR #404)
 - Top navigation bar: it now switches between full-text buttons and icon-only buttons as the window is resized, instead of only when the page loads. Icon-only buttons show a tooltip and have an accessible name. New browser tests cover wide, narrow, resize and reload cases. (PR #402)
 - Request approval: the approval link no longer approves a request that was never sent to the PI for approval, or when the token is missing from the link. (PR #396)
@@ -10,7 +16,6 @@ Unreleased
 - Request approval: admins can pick "Approval delegates" on a Principal Investigator in the admin panel (master accounts of that PI only). Approval emails are then sent to the PI and to these delegates; the PI always stays a recipient. (PR #400, direct commit `5466645f`.)
 - Invoicing: costs on an invoice are now calculated with the prices that were in force on each flowcell's date, tracked via the change history of the cost tables, instead of always the current prices; staff can edit prices directly and past months keep their old totals, so archiving prices in the admin is no longer offered. (PR #390)
 - Run Statistics and Sequences Statistics: the tables and their Excel exports now show the values the pipelines newly send. Run Statistics adds PhiX Alignment Rate, Yield, PF, Occupied, PMG Shift, Polony Density, Custom Recipe, Sequencer Side, Lane Loading Format and Run Outcome. Sequences Statistics adds the Fragment size quartiles and 10th/90th percentiles, Fragments Counted, Peaks, FRiP, Peak Genome Coverage and the Hi-C Unique Pairs (%). (PR #398)
-
 - Request editor: the Analysis Type of a library or sample is shown by name, and stays in its dropdown, even when that type is not linked to the item's Protocol or is archived; archived Protocols are also shown by name, instead of the raw id. (PR #387)
 - Request form: the "Formblatt S1" download offers the updated template. (Direct commit `89f21068`)
 - Usage: two new density plots on top of the page compare Library Concentration (ng/µl) and Optical Duplicate Rate (%) for a chosen Library Protocol (green), or two protocols side by side (purple and orange), with one tick per library. They follow the page's date range and Show filter. The "Protocol statistics" selector sits in the header; the 2nd Protocol, From/To, Show and a new "Min. data points" setting are in the new Filters popup. "Min. data points" (default 3) now applies to every chart on the page: Principal Investigators, Analysis Types and Turnaround Time categories with fewer data points are hidden, so a protocol or sequencer with one or two requests no longer shows up as a misleading box. (PR #384)
