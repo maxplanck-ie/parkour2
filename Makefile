@@ -140,7 +140,7 @@ check-not-bluegreen:  ## Refuse the stop-everything deploy on a host that alread
 	test "$$live" = parkour2-django || { \
 		echo "ERROR: this host is in blue/green mode (nginx serves '$$live'); 'make prod' would leave nginx on the old code."; \
 		echo "  Release with: make bg-deploy"; \
-		echo "  To go back to 'make prod': docker compose -f misc/bluegreen.yml --project-name=parkour2-bg down; rm misc/active/backend.conf"; \
+		echo "  To go back to 'make prod' ('make prod' deletes the database volume: run 'make save-postgres' first and restore after, see wiki Blue-Green-Deployment): docker compose -f misc/bluegreen.yml --project-name=parkour2-bg down; rm misc/active/backend.conf"; \
 		exit 1; }
 
 check-prod-tls:
