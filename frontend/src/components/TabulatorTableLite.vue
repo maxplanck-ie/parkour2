@@ -12,6 +12,7 @@ import * as XLSX from "xlsx";
 import { withFilterTooltipTitles } from "../utilities/headerFilterTooltips";
 import "tabulator-tables/dist/css/tabulator_bootstrap5.min.css";
 import { markRaw } from "vue";
+import { groupToggleMixin } from "../utilities/groupToggleMixin";
 
 const TABULATOR_TABLE_DEFAULT_ID = "tabulatorTable";
 const TABULATOR_SELECTOR_PREFIX = "#";
@@ -49,6 +50,7 @@ const TABULATOR_CLASSES = {
 
 export default {
   name: "LiteTabulatorTable",
+  mixins: [groupToggleMixin],
   props: {
     rowData: {
       type: Array
@@ -81,7 +83,6 @@ export default {
       default: () => ({})
     }
   },
-  emits: ["groups-open-change"],
   data() {
     return {
       tabulatorInstance: null,
@@ -91,8 +92,7 @@ export default {
       },
       scrollPosition: 0,
       scrollLeftPosition: 0,
-      lastGroupValues: [],
-      allGroupsOpen: false
+      lastGroupValues: []
     };
   },
   watch: {
@@ -298,25 +298,6 @@ export default {
 
     getTable() {
       return this.tabulatorInstance;
-    },
-
-    toggleAllGroups() {
-      const table = this.tabulatorInstance;
-      if (!table) return;
-      const open = !this.allGroupsOpen;
-      table.blockRedraw();
-      table
-        .getGroups()
-        .forEach((group) => (open ? group.show() : group.hide()));
-      table.restoreRedraw();
-      this.syncGroupsOpen();
-    },
-
-    syncGroupsOpen() {
-      const groups = this.tabulatorInstance?.getGroups?.() || [];
-      this.allGroupsOpen =
-        groups.length > 0 && groups.every((group) => group._group.visible);
-      this.$emit("groups-open-change", this.allGroupsOpen);
     }
   }
 };

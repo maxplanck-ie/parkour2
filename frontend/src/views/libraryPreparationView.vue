@@ -135,15 +135,10 @@
             </div>
           </div>
         </div>
-        <div class="button-popup-wrapper">
-          <button class="header-button" @click="toggleGroups">
-            <font-awesome-icon
-              icon="fa-solid fa-layer-group"
-              style="color: white"
-            />
-            <span> Toggle Views </span>
-          </button>
-        </div>
+        <GroupToggleButton
+          :open="allGroupsOpen"
+          @click="tabulatorInstance.toggleAllGroups()"
+        />
         <button
           class="header-button"
           id="openExportPopupButton"
@@ -177,6 +172,7 @@
           handleColumnResized,
           handleColumnVisibilityChanged
         }"
+        @groups-open-change="allGroupsOpen = $event"
       />
     </div>
 
@@ -470,6 +466,7 @@
 
 <script lang="jsx">
 import TabulatorTable from "../components/TabulatorTableFull.vue";
+import GroupToggleButton from "../components/GroupToggleButton.vue";
 import { saveAs } from "file-saver";
 import { getCurrentInstance } from "vue";
 import { useLocalStorage, useEventListener, onKeyStroke } from "@vueuse/core";
@@ -504,7 +501,8 @@ const urlStringStart = urlStringStartsWith();
 export default {
   name: "LibraryPreparation",
   components: {
-    TabulatorTable
+    TabulatorTable,
+    GroupToggleButton
   },
   setup() {
     const columnWidths = useLocalStorage("libraryPreparationColumnWidths", {});
@@ -532,6 +530,7 @@ export default {
       iconExportRemove,
       iconExportUpload,
       tabulatorInstance: null,
+      allGroupsOpen: false,
       loading: true,
       fakeLoading: false,
       isDragOver: false,
@@ -779,11 +778,6 @@ export default {
       setTimeout(() => {
         this.fakeLoading = false;
       }, 300);
-    },
-    toggleGroups(goToInitial) {
-      this.fakeLoadingStart();
-      this.tabulatorInstance.toggleGroups(goToInitial);
-      this.fakeLoadingStop();
     },
     toggleSelectColumns() {
       this.showSelectColumns = !this.showSelectColumns;

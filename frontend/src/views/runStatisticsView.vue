@@ -98,16 +98,11 @@
           </div>
         </div>
 
-        <div class="button-popup-wrapper">
-          <button
-            id="toggleAllFlowcellsButton"
-            class="header-button"
-            @click="toggleAllFlowcells"
-          >
-            <font-awesome-icon icon="fa-solid fa-folder-open" />
-            <span>{{ allFlowcellsOpen ? "Collapse all" : "Expand all" }}</span>
-          </button>
-        </div>
+        <GroupToggleButton
+          id="toggleAllFlowcellsButton"
+          :open="allFlowcellsOpen"
+          @click="toggleAllFlowcells"
+        />
 
         <div class="button-popup-wrapper">
           <button
@@ -489,6 +484,7 @@ import {
 } from "@vueuse/core";
 import { saveAs } from "file-saver";
 import LiteTabulatorTable from "../components/TabulatorTableLite.vue";
+import GroupToggleButton from "../components/GroupToggleButton.vue";
 import DateInput from "../components/DateInput.vue";
 import {
   formatRunStatisticsDate,
@@ -534,6 +530,7 @@ export default {
   name: "RunStatistics",
   components: {
     LiteTabulatorTable,
+    GroupToggleButton,
     DateInput
   },
   setup() {

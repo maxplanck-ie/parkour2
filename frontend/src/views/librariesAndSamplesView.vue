@@ -220,17 +220,11 @@
             </button>
           </div>
         </div>
-        <button
+        <GroupToggleButton
           id="toggleAllGroupsButton"
-          class="header-button"
+          :open="allGroupsOpen"
           @click="toggleAllGroups"
-        >
-          <font-awesome-icon
-            icon="fa-solid fa-folder-open"
-            style="color: white"
-          />
-          <span> {{ allGroupsOpen ? "Collapse all" : "Expand all" }} </span>
-        </button>
+        />
         <div class="button-popup-wrapper">
           <button
             class="header-button"
@@ -1345,6 +1339,7 @@
 
 <script lang="jsx">
 import LiteTabulatorTable from "../components/TabulatorTableLite.vue";
+import GroupToggleButton from "../components/GroupToggleButton.vue";
 import DateInput from "../components/DateInput.vue";
 import { saveAs } from "file-saver";
 import {
@@ -1423,6 +1418,7 @@ export default {
   name: "LibrariesAndSamples",
   components: {
     LiteTabulatorTable,
+    GroupToggleButton,
     DateInput,
     RequestEditorView,
     ROCratePreviewView,
