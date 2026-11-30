@@ -4,7 +4,7 @@ Unreleased
 ==========
 - Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PRs #408, #410.)
 - Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export. (PR #409)
-- Demo data: the demo's "today" is pinned to 15 Nov 2021 and the fixture dates are compressed around it, so every page's default date range shows the demo data no matter how long the demo stays deployed; one flowcell (dated 12 Nov 2021, still running) keeps the Load Flowcells page live. (PR #412)
+- Demo data: the demo now has Run Statistics, Sequences Statistics and a running flowcell on Load Flowcells, and its "today" is pinned to 15 Nov 2021 with fixture dates compressed around it, so every page's default date range shows data however long the demo stays deployed. (PR #412)
 
 
 26.11.26
