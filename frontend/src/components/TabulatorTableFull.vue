@@ -54,10 +54,7 @@
                   {{ item.barcode + " ➜ " }}
                 </span>
                 <span style="font-weight: bold">{{ item.message }}</span>
-                <span
-                  v-if="item.pastedValue !== undefined"
-                  class="text-muted"
-                >
+                <span v-if="item.pastedValue !== undefined" class="text-muted">
                   (pasted: "{{ item.pastedValue }}")
                 </span>
               </li>
