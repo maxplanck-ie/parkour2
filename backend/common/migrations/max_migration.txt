@@ -1,1 +1,1 @@
-0027_bg_smoke_test
+0028_bg_smoke_remove_note
