@@ -852,6 +852,7 @@ import {
   trackModalOpen,
   trackModalSave
 } from "../utilities/utilityFunctions";
+import { getToday } from "../utilities/dateUtils";
 import {
   loadFlowcellsGroupHeader,
   loadFlowcellsColumnDefs,
@@ -900,7 +901,7 @@ export default {
     };
   },
   data() {
-    const now = new Date();
+    const now = getToday();
     const currentDate = `${now.getFullYear()}-${String(
       now.getMonth() + 1
     ).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;

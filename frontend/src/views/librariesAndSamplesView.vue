@@ -1350,6 +1350,7 @@ import {
   trackModalOpen,
   trackModalSave
 } from "../utilities/utilityFunctions";
+import { getToday } from "../utilities/dateUtils";
 import {
   useLocalStorage,
   useEventListener,
@@ -1456,8 +1457,8 @@ export default {
     };
   },
   data() {
-    const today = new Date();
-    const initialStartDate = new Date();
+    const today = getToday();
+    const initialStartDate = getToday();
     initialStartDate.setFullYear(today.getFullYear() - 10);
     return {
       iconLibrariesHeader,

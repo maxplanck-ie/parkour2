@@ -48,3 +48,14 @@ export function parseDisplayDate(displayString) {
   const isoString = displayString.replaceAll(".", "-");
   return isValidDate(isoString) ? isoString : "";
 }
+
+// "Today" for the app. The demo build pins it with VITE_DEMO_TODAY=YYYY-MM-DD
+// (set in misc/fly.toml); the time of day stays real.
+export function getToday() {
+  const now = new Date();
+  const pinned = import.meta.env.VITE_DEMO_TODAY;
+  if (!pinned) return now;
+  const [year, month, day] = pinned.split("-").map(Number);
+  now.setFullYear(year, month - 1, day);
+  return now;
+}

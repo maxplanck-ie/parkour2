@@ -5,7 +5,7 @@ from playwright.sync_api import Page, expect
 
 from . import utilities
 
-# Flowcell pk=6 ("e5yethethe", created 2023-07-17) ships with the fixtures:
+# Flowcell pk=6 ("e5yethethe", created 2021-11-07) ships with the fixtures:
 # its one lane (pk=13) is not completed, its pool (Pool_7, 21 samples) has no
 # delivered (status 6) records, and nothing else references it or its lane
 # -- exactly what LoadFlowcellsView needs to show a destroyable flowcell,
@@ -13,8 +13,8 @@ from . import utilities
 # date range is used instead of the default "this month" so the test doesn't
 # depend on "today".
 FLOWCELL_ID = "e5yethethe"
-START_DATE = "2023.07.01"
-END_DATE = "2023.07.31"
+START_DATE = "2021.11.01"
+END_DATE = "2021.11.30"
 
 # LoadFlowcell_Fixture_1 (sample.Sample pk=187) from request
 # "29_User_LoadFlowcell_Fixture" (request.Request pk=29), and

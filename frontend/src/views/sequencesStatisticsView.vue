@@ -494,6 +494,7 @@ import {
   trackModalOpen,
   trackModalSave
 } from "../utilities/utilityFunctions";
+import { getToday } from "../utilities/dateUtils";
 import iconExportTemplateFile from "../assets/icons/export_template.svg";
 import iconExportTemplateFileLines from "../assets/icons/export_template_lines.svg";
 import iconExportDownload from "../assets/icons/export_download.svg";
@@ -508,7 +509,7 @@ const axiosRef = createAxiosObject();
 const urlStringStart = urlStringStartsWith();
 const TEMPLATE_API_URL = `${urlStringStart}/api/sequences-statistics-templates`;
 const DEFAULT_EXPORT_TEMPLATE_SELECTION = "without-file";
-const today = new Date();
+const today = getToday();
 const twoMonthsAgo = new Date(today);
 twoMonthsAgo.setMonth(today.getMonth() - 2);
 

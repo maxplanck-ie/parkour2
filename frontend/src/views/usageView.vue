@@ -186,6 +186,7 @@ import {
   isValidDate,
   urlStringStartsWith
 } from "../utilities/utilityFunctions";
+import { getToday } from "../utilities/dateUtils";
 import {
   USAGE_CHARTS,
   USAGE_RECORD_TYPES,
@@ -211,7 +212,7 @@ const urlStringStart = urlStringStartsWith();
 const DATE_FILTER_DEBOUNCE_MS = 500;
 const DEFAULT_MIN_COUNT = 3;
 
-const today = new Date();
+const today = getToday();
 const sixMonthsAgo = new Date(today);
 sixMonthsAgo.setMonth(today.getMonth() - 6);
 

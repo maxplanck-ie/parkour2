@@ -3,8 +3,8 @@
         "model": "flowcell.flowcell",
         "pk": 1,
         "fields": {
-            "create_time": "2018-08-21T15:34:08.002Z",
-            "update_time": "2018-08-21T15:34:08.002Z",
+            "create_time": "2021-11-02T15:34:08.002Z",
+            "update_time": "2021-11-02T15:34:08.002Z",
             "flowcell_id": "HWVGFBBXX",
             "sequencer": 5,
             "matrix": [
@@ -1267,8 +1267,8 @@
         "model": "flowcell.flowcell",
         "pk": 2,
         "fields": {
-            "create_time": "2018-08-21T15:38:36.174Z",
-            "update_time": "2018-08-21T15:38:36.174Z",
+            "create_time": "2021-11-03T15:38:36.174Z",
+            "update_time": "2021-11-03T15:38:36.174Z",
             "flowcell_id": "C34RF",
             "sequencer": 1,
             "matrix": [
@@ -1533,8 +1533,8 @@
         "model": "flowcell.flowcell",
         "pk": 3,
         "fields": {
-            "create_time": "2018-08-21T15:41:06.380Z",
-            "update_time": "2018-08-21T15:41:06.380Z",
+            "create_time": "2021-11-04T15:41:06.380Z",
+            "update_time": "2021-11-04T15:41:06.380Z",
             "flowcell_id": "AH55FLAFXY",
             "sequencer": 3,
             "matrix": [
@@ -1635,8 +1635,8 @@
         "model": "flowcell.flowcell",
         "pk": 4,
         "fields": {
-            "create_time": "2018-08-21T15:47:04.363Z",
-            "update_time": "2018-08-21T15:47:04.363Z",
+            "create_time": "2021-11-05T15:47:04.363Z",
+            "update_time": "2021-11-05T15:47:04.363Z",
             "flowcell_id": "BHLNCH3CX2",
             "sequencer": 6,
             "matrix": [
@@ -1703,8 +1703,8 @@
         "model": "flowcell.flowcell",
         "pk": 5,
         "fields": {
-            "create_time": "2023-03-17T16:51:17.091Z",
-            "update_time": "2023-03-17T16:51:17.091Z",
+            "create_time": "2021-11-06T16:51:17.091Z",
+            "update_time": "2021-11-06T16:51:17.091Z",
             "flowcell_id": "bxbxbxbx",
             "sequencer": 3,
             "matrix": null,
@@ -1722,8 +1722,8 @@
         "model": "flowcell.flowcell",
         "pk": 6,
         "fields": {
-            "create_time": "2023-07-17T16:06:28.778Z",
-            "update_time": "2023-07-17T16:06:28.778Z",
+            "create_time": "2021-11-07T16:06:28.778Z",
+            "update_time": "2021-11-07T16:06:28.778Z",
             "flowcell_id": "e5yethethe",
             "sequencer": 3,
             "matrix": null,
@@ -1741,8 +1741,8 @@
         "model": "flowcell.flowcell",
         "pk": 25,
         "fields": {
-            "create_time": "2026-08-21T10:00:00.000Z",
-            "update_time": "2026-08-21T10:00:00.000Z",
+            "create_time": "2021-11-10T10:00:00.000Z",
+            "update_time": "2021-11-10T10:00:00.000Z",
             "flowcell_id": "TESTRUNSTATS1",
             "sequencer": 3,
             "matrix": [
@@ -1769,8 +1769,8 @@
         "model": "flowcell.flowcell",
         "pk": 26,
         "fields": {
-            "create_time": "2026-08-22T10:00:00.000Z",
-            "update_time": "2026-08-22T10:00:00.000Z",
+            "create_time": "2021-11-11T10:00:00.000Z",
+            "update_time": "2021-11-11T10:00:00.000Z",
             "flowcell_id": "TESTSEQSTATS1",
             "sequencer": 5,
             "matrix": null,
@@ -1794,8 +1794,8 @@
         "model": "flowcell.flowcell",
         "pk": 27,
         "fields": {
-            "create_time": "2026-06-12T09:30:00.000Z",
-            "update_time": "2026-06-12T09:30:00.000Z",
+            "create_time": "2021-11-08T09:30:00.000Z",
+            "update_time": "2021-11-08T09:30:00.000Z",
             "flowcell_id": "2605200027",
             "sequencer": 49,
             "matrix": [
@@ -1877,8 +1877,8 @@
         "model": "flowcell.flowcell",
         "pk": 28,
         "fields": {
-            "create_time": "2026-07-30T14:05:00.000Z",
-            "update_time": "2026-07-30T14:05:00.000Z",
+            "create_time": "2021-11-09T14:05:00.000Z",
+            "update_time": "2021-11-09T14:05:00.000Z",
             "flowcell_id": "2607300028",
             "sequencer": 44,
             "matrix": [
@@ -1960,8 +1960,8 @@
         "model": "flowcell.flowcell",
         "pk": 29,
         "fields": {
-            "create_time": "2026-10-06T11:20:00.000Z",
-            "update_time": "2026-10-06T11:20:00.000Z",
+            "create_time": "2021-11-12T11:20:00.000Z",
+            "update_time": "2021-11-12T11:20:00.000Z",
             "flowcell_id": "2610060029",
             "sequencer": 45,
             "matrix": [
@@ -2087,8 +2087,8 @@
         "model": "flowcell.flowcell",
         "pk": 30,
         "fields": {
-            "create_time": "2026-11-12T08:45:00.000Z",
-            "update_time": "2026-11-12T08:45:00.000Z",
+            "create_time": "2021-11-13T08:45:00.000Z",
+            "update_time": "2021-11-13T08:45:00.000Z",
             "flowcell_id": "2611120030",
             "sequencer": 48,
             "matrix": null,

@@ -1,6 +1,14 @@
 from .prod import *
+from config.demo_clock import freeze_today
 
 DEMO_MODE = True
+
+# The fixtures are dated around this day, so freeze "today" here: the demo then
+# shows them in every default date range however long it stays deployed. Patched
+# at settings import, before models bind `timezone.now`, so auto_now_add and
+# field defaults follow. Keep in sync with VITE_DEMO_TODAY in misc/fly.toml.
+DEMO_TODAY = os.environ.get("DEMO_TODAY", "2021-11-15")
+freeze_today(DEMO_TODAY)
 
 # A bare Fly Machine has no fronting Caddy/nginx (misc/nginx-server.conf) or
 # separate parkour2-vite container, so gunicorn serves both Django's own
