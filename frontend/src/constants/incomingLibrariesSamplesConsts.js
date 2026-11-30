@@ -149,11 +149,7 @@ export function incomingLibrariesSamplesColumnDefs(getTabulatorInstance) {
         }),
       formatter: (cell) => {
         const type = cell.getRow().getData().type;
-        const request_name = cell.getRow().getData().request_name;
         const name = cell.getValue();
-        const tabulatorInstance = getTabulatorInstance();
-        const tableGroupsToggleState =
-          tabulatorInstance.getTableGroupsToggleState();
         return `
                         <div style="padding: 4px 8px; display: flex; align-items: center;">
                           <span title="${type === "S" ? "Sample" : "Library"}" 
@@ -168,11 +164,7 @@ export function incomingLibrariesSamplesColumnDefs(getTabulatorInstance) {
                             ">
                             ${type}
                           </span>
-                          <span title="${name}" style="padding: 8px 0px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${
-                            (tableGroupsToggleState == 2
-                              ? request_name + " ➜ "
-                              : "") + name
-                          }</span>
+                          <span title="${name}" style="padding: 8px 0px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${name}</span>
                         </div>
                       `;
       },

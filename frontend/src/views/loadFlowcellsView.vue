@@ -126,15 +126,10 @@
             </div>
           </div>
         </div>
-        <div class="button-popup-wrapper">
-          <button class="header-button" @click="toggleGroups">
-            <font-awesome-icon
-              icon="fa-solid fa-layer-group"
-              style="color: white"
-            />
-            <span> Toggle Views </span>
-          </button>
-        </div>
+        <GroupToggleButton
+          :open="allGroupsOpen"
+          @click="tabulatorInstance?.toggleAllGroups()"
+        />
         <button class="header-button" @click="handleExportClick">
           <font-awesome-icon
             icon="fa-solid fa-file-excel"
@@ -170,6 +165,7 @@
           handleColumnResized,
           handleColumnVisibilityChanged
         }"
+        @groups-open-change="allGroupsOpen = $event"
       />
     </div>
 
@@ -837,6 +833,7 @@ import { saveAs } from "file-saver";
 import { getCurrentInstance } from "vue";
 import { useLocalStorage, useEventListener, onKeyStroke } from "@vueuse/core";
 import TabulatorTable from "../components/TabulatorTableFull.vue";
+import GroupToggleButton from "../components/GroupToggleButton.vue";
 import DateInput from "../components/DateInput.vue";
 import {
   showNotification,
@@ -882,6 +879,7 @@ export default {
   name: "LoadFlowcells",
   components: {
     TabulatorTable,
+    GroupToggleButton,
     DateInput
   },
   setup() {
@@ -916,6 +914,7 @@ export default {
       loading: true,
       fakeLoading: false,
       tabulatorInstance: null,
+      allGroupsOpen: false,
       tableRenderKey: 0,
       flowcellsList: [],
       columnsList: [],
@@ -1234,10 +1233,6 @@ export default {
       } finally {
         this.loading = false;
       }
-    },
-    toggleGroups(goToInitial) {
-      if (!this.tabulatorInstance) return;
-      this.tabulatorInstance.toggleGroups(goToInitial);
     },
     toggleSelectColumns() {
       this.showSelectColumns = !this.showSelectColumns;

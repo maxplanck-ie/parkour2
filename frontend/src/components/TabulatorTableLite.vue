@@ -12,6 +12,7 @@ import * as XLSX from "xlsx";
 import { withFilterTooltipTitles } from "../utilities/headerFilterTooltips";
 import "tabulator-tables/dist/css/tabulator_bootstrap5.min.css";
 import { markRaw } from "vue";
+import { groupToggleMixin } from "../utilities/groupToggleMixin";
 
 const TABULATOR_TABLE_DEFAULT_ID = "tabulatorTable";
 const TABULATOR_SELECTOR_PREFIX = "#";
@@ -49,6 +50,7 @@ const TABULATOR_CLASSES = {
 
 export default {
   name: "LiteTabulatorTable",
+  mixins: [groupToggleMixin],
   props: {
     rowData: {
       type: Array
@@ -195,6 +197,7 @@ export default {
           if (scrollElement.scrollLeft !== this.scrollLeftPosition) {
             scrollElement.scrollLeft = this.scrollLeftPosition;
           }
+          this.syncGroupsOpen();
           if (this.tableOptions.handleRenderComplete) {
             this.tableOptions.handleRenderComplete();
           }
@@ -232,6 +235,7 @@ export default {
         this.tabulatorInstance.on(
           TABULATOR_EVENTS.groupVisibilityChanged,
           (group, visible) => {
+            this.syncGroupsOpen();
             requestAnimationFrame(() => {
               const scrollElement = this.tabulatorInstance.rowManager.element;
               scrollElement.scrollTop = this.scrollPosition;

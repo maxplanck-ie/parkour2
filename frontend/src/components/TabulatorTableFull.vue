@@ -86,6 +86,7 @@ import {
 } from "../utilities/utilityFunctions";
 import { markRaw } from "vue";
 import iconPasteError from "../assets/icons/alert_confirmation.svg";
+import { groupToggleMixin } from "../utilities/groupToggleMixin";
 
 const TABULATOR_TABLE_DEFAULT_ID = "tabulatorTable";
 const TABULATOR_SELECTOR_PREFIX = "#";
@@ -112,6 +113,7 @@ const TABULATOR_EVENTS = {
   tableBuilt: "tableBuilt",
   dataChanged: "dataChanged",
   renderComplete: "renderComplete",
+  groupVisibilityChanged: "groupVisibilityChanged",
   cellEdited: "cellEdited",
   cellClick: "cellClick",
   cellFocused: "cellFocused",
@@ -241,6 +243,7 @@ const IGNORED_FROZEN_COLUMN_WARNING =
 
 export default {
   name: "TabulatorTable",
+  mixins: [groupToggleMixin],
   props: {
     rowData: {
       type: Array
@@ -302,12 +305,10 @@ export default {
         ],
         typesNotIn: []
       },
-      tableGroupsToggleState: 0,
       tableGroupsConfig: {
         groupBy: this.groupBy,
         noGroupByClass: false
       },
-      tableEachGroupsToggleState: [],
       lastGroupValues: [],
       tableColumnWidths: {},
       lastFocusedCell: null,
@@ -948,9 +949,14 @@ export default {
           }
         );
 
+        this.tabulatorInstance.on(TABULATOR_EVENTS.groupVisibilityChanged, () =>
+          this.syncGroupsOpen()
+        );
+
         this.tabulatorInstance.on(TABULATOR_EVENTS.renderComplete, () => {
           const rows = this.tabulatorInstance?.rowManager?.activeRows || [];
           this.updateGroupValuesFromRows(rows);
+          this.syncGroupsOpen();
           if (this.tableOptions.handleRenderComplete) {
             this.tableOptions.handleRenderComplete();
           }
@@ -1098,7 +1104,7 @@ export default {
         withFilterTooltipTitles(this.columnDefs)
       );
       this.getTabulatorElement().classList.remove(TABULATOR_CLASSES.noGroupBy);
-      this.showAllGroups();
+      this.setAllGroupsOpen(true);
       if (this.groupBy) this.tabulatorInstance.setGroupBy(this.groupBy);
       this.tabulatorInstance.restoreRedraw();
     },
@@ -1382,51 +1388,6 @@ export default {
         flatFilters.push(...typesNotIn);
       }
       this.tabulatorInstance.setFilter(flatFilters);
-    },
-
-    showAllGroups() {
-      if (this.tabulatorInstance) {
-        this.tabulatorInstance.blockRedraw();
-        this.tabulatorInstance.getGroups().forEach((group) => group.show());
-        this.tabulatorInstance.restoreRedraw();
-      }
-    },
-
-    hideAllGroups() {
-      if (this.tabulatorInstance) {
-        this.tabulatorInstance.blockRedraw();
-        this.tabulatorInstance.getGroups().forEach((group) => group.hide());
-        this.tabulatorInstance.restoreRedraw();
-      }
-    },
-
-    getTableGroupsToggleState() {
-      return this.tableGroupsToggleState;
-    },
-
-    toggleGroups(goToInitial) {
-      if (goToInitial === true) {
-        this.tableGroupsToggleState = 0;
-        this.showAllGroups();
-        this.tableGroupsConfig.groupBy = this.groupBy;
-        this.tableGroupsConfig.noGroupByClass = false;
-        return;
-      }
-
-      const allGroups = this.tabulatorInstance?.getGroups?.() || [];
-      if (allGroups.length === 0) return;
-
-      const closedCount = allGroups.filter((g) => !g._group.visible).length;
-      if (closedCount === allGroups.length) {
-        this.tableGroupsToggleState = 0;
-        this.showAllGroups();
-      } else {
-        this.tableGroupsToggleState = 1;
-        this.hideAllGroups();
-      }
-
-      this.tableGroupsConfig.groupBy = this.groupBy;
-      this.tableGroupsConfig.noGroupByClass = false;
     },
 
     refreshTable(hard) {
