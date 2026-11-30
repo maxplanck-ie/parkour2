@@ -4,7 +4,7 @@ Unreleased
 ==========
 - Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PRs #408, #410.)
 - Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export. (PR #409)
-- Demo data: the fixtures now include run and sequence statistics for four older flowcells and three new 2026 flowcells, all linked to existing requests, so Run Statistics and Sequences Statistics are no longer empty. A fourth new flowcell, dated 12 Nov 2026 and still running, appears on the Load Flowcells page for November 2026.
+- Demo data: the fixtures now include run and sequence statistics for four older flowcells and three new 2026 flowcells, all linked to existing requests, so Run Statistics and Sequences Statistics are no longer empty. A fourth new flowcell, dated 12 Nov 2026 and still running, appears on the Load Flowcells page for November 2026. (PR #412)
 
 
 26.11.26
