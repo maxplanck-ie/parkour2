@@ -90,6 +90,12 @@
           </div>
         </div>
 
+        <GroupToggleButton
+          id="toggleAllSequencesFlowcellsButton"
+          :open="allFlowcellsOpen"
+          @click="toggleAllFlowcells"
+        />
+
         <div class="button-popup-wrapper">
           <button
             id="toggleSequencesSelectColumnsButton"
@@ -185,6 +191,7 @@
         :group-sort="{ field: 'flowcell_group', order: 'desc' }"
         :group-start-open="false"
         :table-options="tableOptions"
+        @groups-open-change="allFlowcellsOpen = $event"
       />
     </div>
 
@@ -471,6 +478,7 @@ import {
 } from "@vueuse/core";
 import { saveAs } from "file-saver";
 import LiteTabulatorTable from "../components/TabulatorTableLite.vue";
+import GroupToggleButton from "../components/GroupToggleButton.vue";
 import DateInput from "../components/DateInput.vue";
 import {
   formatSequencesStatisticsDate,
@@ -516,11 +524,13 @@ export default {
   name: "SequencesStatistics",
   components: {
     LiteTabulatorTable,
+    GroupToggleButton,
     DateInput
   },
   setup() {
     const instance = getCurrentInstance();
     const tableRef = ref(null);
+    const allFlowcellsOpen = ref(false);
     const loading = ref(true);
     const fakeLoading = ref(false);
     const rows = ref([]);
@@ -767,6 +777,10 @@ export default {
     function toggleAdvancedFilters() {
       showAdvancedFilters.value = !showAdvancedFilters.value;
       if (showAdvancedFilters.value) showSelectColumns.value = false;
+    }
+
+    function toggleAllFlowcells() {
+      tableRef.value?.toggleAllGroups();
     }
 
     function toggleSelectColumns() {
@@ -1091,6 +1105,8 @@ export default {
       analysisTypeOptions,
       filteredRows,
       toggleAdvancedFilters,
+      allFlowcellsOpen,
+      toggleAllFlowcells,
       toggleSelectColumns,
       resetAdvancedFilters,
       handleDateChange,

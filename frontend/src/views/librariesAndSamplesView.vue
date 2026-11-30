@@ -220,6 +220,11 @@
             </button>
           </div>
         </div>
+        <GroupToggleButton
+          id="toggleAllGroupsButton"
+          :open="allGroupsOpen"
+          @click="toggleAllGroups"
+        />
         <div class="button-popup-wrapper">
           <button
             class="header-button"
@@ -722,6 +727,7 @@
           handleColumnResized,
           handleColumnVisibilityChanged
         }"
+        @groups-open-change="allGroupsOpen = $event"
       />
     </div>
 
@@ -1333,6 +1339,7 @@
 
 <script lang="jsx">
 import LiteTabulatorTable from "../components/TabulatorTableLite.vue";
+import GroupToggleButton from "../components/GroupToggleButton.vue";
 import DateInput from "../components/DateInput.vue";
 import { saveAs } from "file-saver";
 import {
@@ -1411,6 +1418,7 @@ export default {
   name: "LibrariesAndSamples",
   components: {
     LiteTabulatorTable,
+    GroupToggleButton,
     DateInput,
     RequestEditorView,
     ROCratePreviewView,
@@ -1460,6 +1468,7 @@ export default {
     const initialStartDate = new Date();
     initialStartDate.setFullYear(today.getFullYear() - 10);
     return {
+      allGroupsOpen: false,
       iconLibrariesHeader,
       iconExportTemplateFile,
       iconExportTemplateFileLines,
@@ -2242,6 +2251,9 @@ export default {
         this.showExportPopup = false;
         this.showPageHelp = false;
       }
+    },
+    toggleAllGroups() {
+      this.tabulatorInstance?.toggleAllGroups();
     },
     toggleSelectColumns() {
       this.showSelectColumns = !this.showSelectColumns;

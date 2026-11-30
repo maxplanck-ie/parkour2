@@ -116,16 +116,10 @@ export function poolingColumnDefs(getTabulatorInstance) {
       contextMenu: () =>
         cellContextMenu(true, false, false, getTabulatorInstance),
       formatter: (cell) => {
-        const pool_name = cell.getRow().getData().pool_name;
         const name = cell.getValue();
-        const tabulatorInstance = getTabulatorInstance();
-        const tableGroupsToggleState =
-          tabulatorInstance.getTableGroupsToggleState();
         return `
               <div style="padding: 4px 12px; display: flex; align-items: center;">
-                <span title="${name}" style="padding: 8px 0px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${
-                  (tableGroupsToggleState == 2 ? pool_name + " ➜ " : "") + name
-                }</span>
+                <span title="${name}" style="padding: 8px 0px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">${name}</span>
               </div>`;
       }
     },
