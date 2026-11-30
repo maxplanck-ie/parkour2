@@ -54,6 +54,12 @@
                   {{ item.barcode + " ➜ " }}
                 </span>
                 <span style="font-weight: bold">{{ item.message }}</span>
+                <span
+                  v-if="item.pastedValue !== undefined"
+                  class="text-muted"
+                >
+                  (pasted: "{{ item.pastedValue }}")
+                </span>
               </li>
             </ol>
           </div>
@@ -606,7 +612,8 @@ export default {
                   errors.push({
                     barcode: rowData[TABLE_FIELDS.barcode],
                     rowNumber,
-                    message: `${columnTitle}: Editing is not allowed in this cell.`
+                    message: `${columnTitle}: Editing is not allowed in this cell.`,
+                    pastedValue: String(cellValue ?? "").slice(0, 80)
                   });
                   return;
                 }
@@ -624,7 +631,8 @@ export default {
                   errors.push({
                     barcode: rowData[TABLE_FIELDS.barcode],
                     rowNumber,
-                    message: `${columnTitle}: ${error.message}`
+                    message: `${columnTitle}: ${error.message}`,
+                    pastedValue: String(cellValue ?? "").slice(0, 80)
                   });
                 }
               });
