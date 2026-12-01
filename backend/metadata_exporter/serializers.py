@@ -15,6 +15,8 @@ class BaseSerializer(ModelSerializer):
     library_construction_protocol = SerializerMethodField()
     scientific_name = SerializerMethodField()
     taxon_id = SerializerMethodField()
+    secondary_scientific_name = SerializerMethodField()
+    secondary_taxon_id = SerializerMethodField()
     sample_description = SerializerMethodField()
     file_name = SerializerMethodField()
     file_format = SerializerMethodField()
@@ -30,6 +32,8 @@ class BaseSerializer(ModelSerializer):
             "library_construction_protocol",
             "scientific_name",
             "taxon_id",
+            "secondary_scientific_name",
+            "secondary_taxon_id",
             "sample_description",
             "file_name",
             "file_format",
@@ -56,6 +60,16 @@ class BaseSerializer(ModelSerializer):
 
     def get_taxon_id(self, obj):
         return obj.organism.taxon_id if obj.organism_id else None
+
+    def get_secondary_scientific_name(self, obj):
+        return (
+            obj.secondary_organism.scientific_name
+            if obj.secondary_organism_id
+            else None
+        )
+
+    def get_secondary_taxon_id(self, obj):
+        return obj.secondary_organism.taxon_id if obj.secondary_organism_id else None
 
     def get_sample_description(self, obj):
         return obj.comments

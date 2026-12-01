@@ -33,6 +33,7 @@ class MetadataExporterViewSet(viewsets.ViewSet):
         libraries_qs = (
             Library.objects.select_related(
                 "organism",
+                "secondary_organism",
                 "read_length",
                 "library_protocol",
                 "analysis_type",
@@ -44,6 +45,8 @@ class MetadataExporterViewSet(viewsets.ViewSet):
                 "comments",
                 "organism__taxon_id",
                 "organism__scientific_name",
+                "secondary_organism__taxon_id",
+                "secondary_organism__scientific_name",
                 "read_length__name",
                 "mean_fragment_size",
                 "library_protocol__name",
@@ -55,6 +58,7 @@ class MetadataExporterViewSet(viewsets.ViewSet):
         samples_qs = (
             Sample.objects.select_related(
                 "organism",
+                "secondary_organism",
                 "read_length",
                 "library_protocol",
                 "analysis_type",
@@ -67,6 +71,8 @@ class MetadataExporterViewSet(viewsets.ViewSet):
                 "comments",
                 "organism__taxon_id",
                 "organism__scientific_name",
+                "secondary_organism__taxon_id",
+                "secondary_organism__scientific_name",
                 "read_length__name",
                 "library_protocol__name",
                 "analysis_type__name",

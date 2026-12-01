@@ -1,10 +1,10 @@
 import django.contrib.postgres.fields
 from django.db import migrations, models
 
-from common.sql import sample_insert_sql_from_select, sample_select_sql
+from common.sql import sample_insert_sql_from_select, sample_select_sql_pre_secondary
 
 
-POPULATE_SQL = sample_insert_sql_from_select(sample_select_sql())
+POPULATE_SQL = sample_insert_sql_from_select(sample_select_sql_pre_secondary())
 
 
 class Migration(migrations.Migration):

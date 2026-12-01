@@ -699,6 +699,7 @@ class SimpleROCrateBuilder:
                 "library_protocol",
                 "analysis_type",
                 "organism",
+                "secondary_organism",
                 "read_length",
                 "index_type",
             )
@@ -720,6 +721,7 @@ class SimpleROCrateBuilder:
                 "library_protocol",
                 "analysis_type",
                 "organism",
+                "secondary_organism",
                 "read_length",
                 "index_type",
             )
@@ -1445,6 +1447,12 @@ class SimpleROCrateBuilder:
             return
         links = (
             ("organism", "organism", "organisms", ISA_ORGANISM_URI),
+            (
+                "secondaryOrganism",
+                "secondary_organism",
+                "organisms",
+                ISA_ORGANISM_URI,
+            ),
             ("analysisType", "analysis_type", "analysis_types", ISA_MATERIAL_URI),
             ("readLength", "read_length", "read_lengths", None),
             ("indexType", "index_type", "index_types", None),
@@ -1459,17 +1467,20 @@ class SimpleROCrateBuilder:
             value = getattr(model, attr_name, None)
             if not value:
                 continue
-            entity_id = f"#{attr_name.replace('_', '-')}-{value.id}"
+            # A secondary organism is an Organism row: it shares the organism
+            # entity (and its "#organism-<id>" id) with the primary one.
+            term_name = "organism" if attr_name == "secondary_organism" else attr_name
+            entity_id = f"#{term_name.replace('_', '-')}-{value.id}"
             term = self._add(
                 {
                     "@id": entity_id,
                     "@type": "Thing",
                     "name": getattr(value, "name", None) or str(value),
                     "identifier": _parkour_identifier(
-                        attr_name.replace("_", "-"), value.id
+                        term_name.replace("_", "-"), value.id
                     ),
                     "comments": _comments_from_mapping(
-                        _extract_model_fields(value, f"{attr_name}_"), section
+                        _extract_model_fields(value, f"{term_name}_"), section
                     ),
                 },
                 section,
@@ -2007,6 +2018,10 @@ class SimpleROCrateBuilder:
             "hasLane": {"@id": "https://w3id.org/isa/hasPart", "@type": "@id"},
             "softwareVersion": "http://schema.org/softwareVersion",
             "organism": {"@id": "http://schema.org/taxonomicRange", "@type": "@id"},
+            "secondaryOrganism": {
+                "@id": "http://schema.org/taxonomicRange",
+                "@type": "@id",
+            },
             "analysisType": {"@id": "http://schema.org/additionalType", "@type": "@id"},
             "readLength": {
                 "@id": "http://schema.org/measurementTechnique",

@@ -137,6 +137,7 @@ class CompleteSampleData(models.Model):
     name = models.CharField(max_length=255)
     comment_input = models.TextField(null=True)
     organism_name = models.CharField(max_length=100, null=True)
+    secondary_organism_name = models.CharField(max_length=100, null=True)
     status = models.IntegerField()
     sequencing_depth = models.FloatField()
     nucleic_acid_type_id = models.IntegerField()

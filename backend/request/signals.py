@@ -211,8 +211,16 @@ def _collect_read_length(instance: ReadLength) -> tuple[Sequence[int], Sequence[
 
 
 def _collect_organism(instance: Organism) -> tuple[Sequence[int], Sequence[int]]:
-    libs = _query_ids(Library.objects.filter(organism_id=instance.pk))
-    samples = _query_ids(Sample.objects.filter(organism_id=instance.pk))
+    libs = _query_ids(
+        Library.objects.filter(
+            Q(organism_id=instance.pk) | Q(secondary_organism_id=instance.pk)
+        )
+    )
+    samples = _query_ids(
+        Sample.objects.filter(
+            Q(organism_id=instance.pk) | Q(secondary_organism_id=instance.pk)
+        )
+    )
     return libs, samples
 
 
