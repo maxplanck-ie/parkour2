@@ -340,6 +340,15 @@ class GenericLibrarySample(DateTimeMixin):
         Organism, verbose_name="Organism", on_delete=models.SET_NULL, null=True
     )
 
+    secondary_organism = models.ForeignKey(
+        Organism,
+        verbose_name="Secondary Organism",
+        related_name="+",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+
     measured_value = models.FloatField(
         "Measured Value", validators=[MinValueValidator(-1)], null=True, blank=True
     )

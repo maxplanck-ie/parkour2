@@ -35,6 +35,7 @@ class LibraryAdmin(SimpleHistoryAdmin):
         ("library_protocol", RelatedDropdownFilter),
         ("analysis_type", RelatedDropdownFilter),
         ("organism", RelatedDropdownFilter),
+        ("secondary_organism", RelatedDropdownFilter),
         ("read_length", RelatedDropdownFilter),
         ("index_type", RelatedDropdownFilter),
     )
@@ -68,6 +69,7 @@ class LibraryAdmin(SimpleHistoryAdmin):
                     "index_i7",
                     "index_i5",
                     "organism",
+                    "secondary_organism",
                     "comments",
                 ),
             },
