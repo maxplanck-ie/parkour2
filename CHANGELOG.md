@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date.
 - Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PRs #408, #410.)
 - Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export. (PR #409)
 - Tables: pasting copied cells (for example a column of concentrations from Excel) into Library Preparation, Incoming Libraries/Samples and the other editable tables works again; it silently did nothing before. The paste error list now shows the value that was pasted into each rejected cell. It regressed in the Tabulator 6.6.1 → 6.7.1 update (2026-11-09). (PR #413)
