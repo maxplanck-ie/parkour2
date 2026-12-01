@@ -460,6 +460,37 @@ class TestCompleteDataDate(BaseTestCase):
         self.assertEqual(date, request.create_time)
 
 
+class TestCompleteDataSecondaryOrganism(BaseTestCase):
+    """complete_*_data_mv carries the secondary organism's name."""
+
+    def test_secondary_organism_name_in_summary_tables(self):
+        user = self.create_user("secondary@bar.io", "foo-foo")
+        request = Request(user=user)
+        request.save()
+        spike_in = Organism.objects.create(name="Spike-in organism")
+        library = create_library(self._get_random_name(), save=False)
+        library.secondary_organism = spike_in
+        library.save()
+        sample = create_sample(self._get_random_name(), save=False)
+        sample.secondary_organism = spike_in
+        sample.save()
+        plain_library = create_library(self._get_random_name())
+        request.libraries.add(library, plain_library)
+        request.samples.add(sample)
+        refresh_now_blocking()
+
+        lib_row = CompleteLibraryData.objects.get(library_id=library.pk)
+        self.assertEqual(lib_row.organism_name, "Organism")
+        self.assertEqual(lib_row.secondary_organism_name, "Spike-in organism")
+        self.assertIsNone(
+            CompleteLibraryData.objects.get(
+                library_id=plain_library.pk
+            ).secondary_organism_name
+        )
+        sample_row = CompleteSampleData.objects.get(sample_id=sample.pk)
+        self.assertEqual(sample_row.secondary_organism_name, "Spike-in organism")
+
+
 class TestLibraries(BaseTestCase):
     """Tests for libraries."""
 

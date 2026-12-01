@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS complete_library_data_mv (
     name VARCHAR(255) NOT NULL,
     comment_input TEXT,
     organism_name VARCHAR(100),
+    secondary_organism_name VARCHAR(100),
     status INTEGER NOT NULL,
     sequencing_depth DOUBLE PRECISION,
     measuring_unit VARCHAR(50),
@@ -58,6 +59,7 @@ CREATE TABLE IF NOT EXISTS complete_sample_data_mv (
     name VARCHAR(255) NOT NULL,
     comment_input TEXT,
     organism_name VARCHAR(100),
+    secondary_organism_name VARCHAR(100),
     status INTEGER NOT NULL,
     sequencing_depth DOUBLE PRECISION,
     nucleic_acid_type_id INTEGER,
@@ -102,6 +104,7 @@ SELECT DISTINCT ON (l.id, r.id)
     l.name,
     l.comments AS comment_input,
     org.name AS organism_name,
+    sorg.name AS secondary_organism_name,
     l.status,
     l.sequencing_depth,
     l.measuring_unit,
@@ -144,6 +147,7 @@ SELECT DISTINCT ON (l.id, r.id)
         COALESCE(l.name,'') || ' ' ||
         COALESCE(l.comments,'') || ' ' ||
         COALESCE(org.name,'') || ' ' ||
+        COALESCE(sorg.name,'') || ' ' ||
         COALESCE(l.barcode,'') || ' ' ||
         COALESCE(r.name,'') || ' ' ||
         COALESCE(array_to_string(pools.pool_names,' '),'') || ' ' ||
@@ -153,6 +157,7 @@ FROM library_library AS l
 JOIN request_request_libraries AS rrl ON l.id = rrl.library_id
 JOIN request_request AS r ON rrl.request_id = r.id
 LEFT JOIN library_sample_shared_organism AS org ON l.organism_id = org.id
+LEFT JOIN library_sample_shared_organism AS sorg ON l.secondary_organism_id = sorg.id
 LEFT JOIN library_sample_shared_libraryprotocol AS lp ON l.library_protocol_id = lp.id
 LEFT JOIN library_sample_shared_analysistype AS lt ON l.analysis_type_id = lt.id
 LEFT JOIN library_sample_shared_indextype AS it ON l.index_type_id = it.id
@@ -213,6 +218,7 @@ SELECT DISTINCT ON (s.id, r.id)
     s.name,
     s.comments AS comment_input,
     org.name AS organism_name,
+    sorg.name AS secondary_organism_name,
     s.status,
     s.sequencing_depth,
     nat.id AS nucleic_acid_type_id,
@@ -259,6 +265,7 @@ SELECT DISTINCT ON (s.id, r.id)
         COALESCE(s.name,'') || ' ' ||
         COALESCE(s.comments,'') || ' ' ||
         COALESCE(org.name,'') || ' ' ||
+        COALESCE(sorg.name,'') || ' ' ||
         COALESCE(s.barcode,'') || ' ' ||
         COALESCE(r.name,'') || ' ' ||
         COALESCE(array_to_string(pools.pool_names,' '),'') || ' ' ||
@@ -268,6 +275,7 @@ FROM sample_sample AS s
 JOIN request_request_samples AS rrs ON s.id = rrs.sample_id
 JOIN request_request AS r ON rrs.request_id = r.id
 LEFT JOIN library_sample_shared_organism AS org ON s.organism_id = org.id
+LEFT JOIN library_sample_shared_organism AS sorg ON s.secondary_organism_id = sorg.id
 LEFT JOIN sample_nucleicacidtype AS nat ON s.nucleic_acid_type_id = nat.id
 LEFT JOIN library_sample_shared_libraryprotocol AS lp ON s.library_protocol_id = lp.id
 LEFT JOIN library_sample_shared_analysistype AS lt ON s.analysis_type_id = lt.id
@@ -330,6 +338,7 @@ INSERT INTO complete_library_data_mv (
     name,
     comment_input,
     organism_name,
+    secondary_organism_name,
     status,
     sequencing_depth,
     measuring_unit,
@@ -371,6 +380,7 @@ INSERT INTO complete_sample_data_mv (
     name,
     comment_input,
     organism_name,
+    secondary_organism_name,
     status,
     sequencing_depth,
     nucleic_acid_type_id,
@@ -483,12 +493,52 @@ assert _CURRENT_DATE_EXPR in SAMPLE_SELECT_SQL_TEMPLATE
 assert _CURRENT_LIBRARY_JOIN in LIBRARY_SELECT_SQL_TEMPLATE
 assert _CURRENT_SAMPLE_JOIN in SAMPLE_SELECT_SQL_TEMPLATE
 
-_LEGACY_LIBRARY_SELECT_SQL_TEMPLATE: Final[str] = LIBRARY_SELECT_SQL_TEMPLATE.replace(
-    _CURRENT_LIBRARY_JOIN, _LEGACY_LIBRARY_JOIN
-).replace(_CURRENT_DATE_EXPR, _LEGACY_DATE_EXPR)
-_LEGACY_SAMPLE_SELECT_SQL_TEMPLATE: Final[str] = SAMPLE_SELECT_SQL_TEMPLATE.replace(
-    _CURRENT_SAMPLE_JOIN, _LEGACY_SAMPLE_JOIN
-).replace(_CURRENT_DATE_EXPR, _LEGACY_DATE_EXPR)
+# Same reasoning for the secondary organism: migrations that run before
+# library.0018 / sample.0024 added secondary_organism_id (library.0015/0016,
+# sample.0020/0021, plus the legacy wrappers below) cannot join on it, so
+# they select NULL for secondary_organism_name instead. library.0019 /
+# sample.0025 add the column to the summary tables and repopulate them with
+# the live templates.
+_SECONDARY_NAME_EXPR: Final[str] = "    sorg.name AS secondary_organism_name,\n"
+_NO_SECONDARY_NAME_EXPR: Final[str] = "    NULL::varchar AS secondary_organism_name,\n"
+_SECONDARY_SEARCH_EXPR: Final[str] = "        COALESCE(sorg.name,'') || ' ' ||\n"
+_SECONDARY_LIBRARY_JOIN: Final[str] = (
+    "LEFT JOIN library_sample_shared_organism AS sorg "
+    "ON l.secondary_organism_id = sorg.id\n"
+)
+_SECONDARY_SAMPLE_JOIN: Final[str] = (
+    "LEFT JOIN library_sample_shared_organism AS sorg "
+    "ON s.secondary_organism_id = sorg.id\n"
+)
+for _template, _join in (
+    (LIBRARY_SELECT_SQL_TEMPLATE, _SECONDARY_LIBRARY_JOIN),
+    (SAMPLE_SELECT_SQL_TEMPLATE, _SECONDARY_SAMPLE_JOIN),
+):
+    assert _SECONDARY_NAME_EXPR in _template
+    assert _SECONDARY_SEARCH_EXPR in _template
+    assert _join in _template
+
+_PRE_SECONDARY_LIBRARY_SELECT_SQL_TEMPLATE: Final[str] = (
+    LIBRARY_SELECT_SQL_TEMPLATE.replace(_SECONDARY_NAME_EXPR, _NO_SECONDARY_NAME_EXPR)
+    .replace(_SECONDARY_SEARCH_EXPR, "")
+    .replace(_SECONDARY_LIBRARY_JOIN, "")
+)
+_PRE_SECONDARY_SAMPLE_SELECT_SQL_TEMPLATE: Final[str] = (
+    SAMPLE_SELECT_SQL_TEMPLATE.replace(_SECONDARY_NAME_EXPR, _NO_SECONDARY_NAME_EXPR)
+    .replace(_SECONDARY_SEARCH_EXPR, "")
+    .replace(_SECONDARY_SAMPLE_JOIN, "")
+)
+
+_LEGACY_LIBRARY_SELECT_SQL_TEMPLATE: Final[str] = (
+    _PRE_SECONDARY_LIBRARY_SELECT_SQL_TEMPLATE.replace(
+        _CURRENT_LIBRARY_JOIN, _LEGACY_LIBRARY_JOIN
+    ).replace(_CURRENT_DATE_EXPR, _LEGACY_DATE_EXPR)
+)
+_LEGACY_SAMPLE_SELECT_SQL_TEMPLATE: Final[str] = (
+    _PRE_SECONDARY_SAMPLE_SELECT_SQL_TEMPLATE.replace(
+        _CURRENT_SAMPLE_JOIN, _LEGACY_SAMPLE_JOIN
+    ).replace(_CURRENT_DATE_EXPR, _LEGACY_DATE_EXPR)
+)
 
 
 def library_select_sql(where_clause: str = "") -> str:
@@ -497,6 +547,18 @@ def library_select_sql(where_clause: str = "") -> str:
 
 def sample_select_sql(where_clause: str = "") -> str:
     return SAMPLE_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
+
+
+def library_select_sql_pre_secondary(where_clause: str = "") -> str:
+    """Live select minus the secondary organism, for migrations that run before
+    library.0018 added the column."""
+    return _PRE_SECONDARY_LIBRARY_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
+
+
+def sample_select_sql_pre_secondary(where_clause: str = "") -> str:
+    """Live select minus the secondary organism, for migrations that run before
+    sample.0024 added the column."""
+    return _PRE_SECONDARY_SAMPLE_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
 
 
 def library_insert_sql_from_select(select_clause: str) -> str:

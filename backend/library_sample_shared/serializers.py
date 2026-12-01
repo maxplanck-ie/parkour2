@@ -124,6 +124,7 @@ class LibrarySampleBaseSerializer(ModelSerializer):
     analysis_type_name = SerializerMethodField()
     read_length_name = SerializerMethodField()
     organism_name = SerializerMethodField()
+    secondary_organism_name = SerializerMethodField()
 
     class Meta:
         list_serializer_class = LibrarySampleBaseListSerializer
@@ -144,6 +145,8 @@ class LibrarySampleBaseSerializer(ModelSerializer):
             "read_length_name",
             "sequencing_depth",
             "organism_name",
+            "secondary_organism",
+            "secondary_organism_name",
             "comments",
         )
         extra_kwargs = {"barcode": {"required": False}}
@@ -165,3 +168,6 @@ class LibrarySampleBaseSerializer(ModelSerializer):
 
     def get_organism_name(self, obj):
         return obj.organism.name if obj.organism_id else None
+
+    def get_secondary_organism_name(self, obj):
+        return obj.secondary_organism.name if obj.secondary_organism_id else None

@@ -23,6 +23,7 @@ class LibrariesResource(resources.ModelResource):
             "read_length",
             "sequencing_depth",
             "organism",
+            "secondary_organism",
             "comments",
         )
 
@@ -41,5 +42,6 @@ class SamplesResource(resources.ModelResource):
             "read_length",
             "sequencing_depth",
             "organism",
+            "secondary_organism",
             "comments",
         )
