@@ -232,6 +232,21 @@ Rules and limits:
 - `lane stats failed` lines for old runs: the Illumina interop files are gone. Lane (matrix) rows are missing for those flowcells. Sequence rows are unaffected.
 - `not in Parkour (no sequence stats stored)`: flowcell has no entry on dev; nothing to compare, nothing to push.
 
+## Orphan Analysis dirs (one-off, handle by hand after the next full scan)
+restats finds `Analysis_*` only through a scanned flowcell dir name (`<runDir>/Analysis_*` and `<group-root>/*/sequencing_data*/<runDir.name>/Analysis_*`). An `Analysis_*` dir under a run name that no scanned dir has is never read. On rapidus `/data/*/sequencing_data*/*/Analysis_*` (checked 2026-12-01, 2,226 dirs) this left two real cases. Ignore `bk/` and `260826_Proj4034_Merged`: not runs. This is a one-off, so it is not wired into `restats.py`.
+
+| Flowcell | Analysis dir | Scanned as | State in `parkour-dev` |
+|---|---|---|---|
+| `HNFVCDRX5` | `/data/akhtar/sequencing_data9/250127_A00931_0813_BHNFVCDRX5_lanes_1_2/Analysis_3461_Alexiadis_Akhtar` | only `.../Illumina/NovaSeq6000/250127_A00931_0813_BHNFVCDRX5_lanes_1_2_bk` (its `Analysis_*` lives elsewhere) | 61 libraries (ChIP-Seq, drosophila). Has `mapped_reads`, `dupped_reads`, `insert_size`, `confident_reads`, `optical_duplicates`, `reads_pf_sequenced`. No `fragment_*`, no `fragments_total`. |
+| `HW3K2DRXX` | `/data/akhtar/sequencing_data2/210311_A00931_0251_AHW3K2DRXX/Analysis_1784_1785` (single-cell `mm10Full_*` subdirs) | `processed_flowcells/2021/..._lanes1` and `..._lanes2` | only 21L000297 and 21L000298 (RNA single cell, request 1785), with `optical_duplicates` and `reads_pf_sequenced`. The 8 ATAC single-cell libraries of request 1784 (21L000289 onward) have no stats entry. Not validated. |
+
+What to do (read-only against dev, as in "Rerun recipe"):
+1. After the full scan, check whether either flowcell now has `fragment_*` rows in the merged sqlite: `select count(*) from mismatches where flowcell_id='HNFVCDRX5' and field like 'fragment%'` (expect 366 if handled, 0 if still missed).
+2. If missing, run `validate` once on the real run dir as an explicit argument, with `--source orphan` and a separate `--db`, then merge it first (`restats_merge.py OUT orphan.sqlite scan.sqlite ...`, first wins).
+3. `HNFVCDRX5`, run 2026-12-01 against dev: 0 conflicts, 366 fills (61 libraries x `fragment_p10`, `fragment_q1`, `fragment_median`, `fragment_q3`, `fragment_p90`, `fragments_total`, all empty in dev). The other six fields matched. Status is `lane stats failed`, as expected.
+4. `HW3K2DRXX`: run the same `validate` and read the result. Do not assume the single-cell dirs yield values; no one has opened them.
+5. Fills only. Show the plan before any `push --apply`.
+
 ## Next
 - Open 25L010585 on `parkour-test` and confirm `reads_pf_sequenced` is 2,747,558, then decide on dev.
 - Held groups (`HKTWFDRX7`, the `HTM23DRX5` RNA block) need a decision before they get `"update" = 1`; see "Push policy".
