@@ -5,21 +5,35 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('library_sample_shared', '0019_historicalindexi5_historicalindexi7'),
-        ('sample', '0023_historicalsample'),
+        ("library_sample_shared", "0019_historicalindexi5_historicalindexi7"),
+        ("sample", "0023_historicalsample"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='historicalsample',
-            name='secondary_organism',
-            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='library_sample_shared.organism', verbose_name='Secondary Organism'),
+            model_name="historicalsample",
+            name="secondary_organism",
+            field=models.ForeignKey(
+                blank=True,
+                db_constraint=False,
+                null=True,
+                on_delete=django.db.models.deletion.DO_NOTHING,
+                related_name="+",
+                to="library_sample_shared.organism",
+                verbose_name="Secondary Organism",
+            ),
         ),
         migrations.AddField(
-            model_name='sample',
-            name='secondary_organism',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='library_sample_shared.organism', verbose_name='Secondary Organism'),
+            model_name="sample",
+            name="secondary_organism",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to="library_sample_shared.organism",
+                verbose_name="Secondary Organism",
+            ),
         ),
     ]
