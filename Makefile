@@ -132,8 +132,16 @@ clearpy:  ## Removes some files, created by 'prod' deployment and owned by root.
 	@docker compose exec parkour2-django find . -type d -name "__pycache__" -exec /bin/rm -rf {} +;
 	@#docker compose exec parkour2-vite find . -type d -name "dist" -exec /bin/rm -rf {} +;
 
-prod: down set-prod check-prod-tls deploy-webapp deploy-nginx collect-static deploy-rsnapshot  ## Deploy Gunicorn instance with Nginx, and rsnapshot service
+prod: check-not-bluegreen down set-prod check-prod-tls deploy-webapp deploy-nginx collect-static deploy-rsnapshot  ## Deploy Gunicorn instance with Nginx, and rsnapshot service (stop-everything process)
 	@$(MAKE) clean
+
+check-not-bluegreen:  ## Refuse the stop-everything deploy on a host that already runs blue/green
+	@live=$$(misc/bg-deploy.sh active); \
+	test "$$live" = parkour2-django || { \
+		echo "ERROR: this host is in blue/green mode (nginx serves '$$live'); 'make prod' would leave nginx on the old code."; \
+		echo "  Release with: make bg-deploy"; \
+		echo "  To go back to 'make prod' ('make prod' deletes the database volume: run 'make save-postgres' first and restore after, see wiki Blue-Green-Deployment): docker compose -f misc/bluegreen.yml --project-name=parkour2-bg down; rm misc/active/backend.conf"; \
+		exit 1; }
 
 check-prod-tls:
 	@test -e ./misc/cert.pem || { echo "ERROR: Missing TLS certificate: ./misc/cert.pem (required for 'make prod')."; exit 1; }
@@ -209,10 +217,27 @@ hardreset-envfile:
 deploy-caddy: ensure-media-dir
 	@docker compose -f misc/caddy.yml --project-name=parkour2 up -d
 
-deploy-nginx: ensure-media-dir
+deploy-nginx: ensure-media-dir  ## (Re)create nginx; creates misc/active/backend.conf (blue/green upstream) if missing
 	@test -e ./misc/key.pem && test -e ./misc/cert.pem || \
 		{ echo "ERROR: TLS certificates not found!"; exit 1; }
+	@misc/bg-deploy.sh ensure-conf
 	@docker compose -f misc/nginx.yml --project-name=parkour2 up -d
+
+bg-init: deploy-nginx  ## One-time: make nginx read its backend from misc/active/ (recreates nginx, seconds of downtime)
+	@misc/bg-deploy.sh status
+
+bg-deploy:  ## Zero-downtime backend release. ARGS="[VERSION] [--yes] [--compatible] [--breaking]"
+	@misc/bg-deploy.sh deploy $(ARGS)
+
+bg-rollback:  ## Flip back to the previous (stopped) backend color
+	@misc/bg-deploy.sh rollback
+
+bg-status:  ## Show the live backend color, containers and what nginx serves
+	@misc/bg-deploy.sh status
+
+manage:  ## Run manage.py in the live backend (blue/green hosts; for cron). CMD="clearsessions"
+	@test -n "$(CMD)" || { echo 'usage: make manage CMD="clearsessions"'; exit 1; }
+	@docker exec $$(misc/bg-deploy.sh active) python manage.py $(CMD)
 
 convert-backup:  ## Convert xxxly.0's pgdb to ./misc/*.sqldump (updating symlink too)
 	@docker compose -f misc/convert-backup.yml --project-name=parkour2 up -d && sleep 1m && \

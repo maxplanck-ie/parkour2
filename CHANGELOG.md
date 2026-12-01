@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Deployments: production releases of the backend can now be swapped without downtime and without logging anyone out: the new version starts next to the old one, is migrated and checked, and only then receives traffic; the old one finishes its running requests and is stopped. Releases with schema-breaking migrations are refused unless a maintenance window is requested, and the previous version can be restored with one command. Admins find the steps in the wiki ("Blue/green deployment"). (PR #406)
 - Table filters: the tooltip of a column filter box now starts with the column name in bold, followed by the filter help. (PRs #408, #410.)
 - Sequences Statistics: the fragment length columns now appear in the order P10, Q1, median, Q3, P90, Fragments Counted, in the table and in the Excel export. (PR #409)
 - Tables: pasting copied cells (for example a column of concentrations from Excel) into Library Preparation, Incoming Libraries/Samples and the other editable tables works again; it silently did nothing before. The paste error list now shows the value that was pasted into each rejected cell. It regressed in the Tabulator 6.6.1 → 6.7.1 update (2026-11-09). (PR #413)
