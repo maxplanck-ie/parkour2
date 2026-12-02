@@ -62,7 +62,8 @@ Causes of the remaining gaps:
 - **Old runs have no per-library stats files.** None of the 2,004 `processed_flowcells` dirs (2018-2024) has a `.metrics` or `.duplicate.txt`. NEBNext Ultra II DNA, 10x scRNA and Cel-Seq 2 are mostly such runs, so there is nothing to parse. `getNReads` falls back to counting R1 lines and reports `optical_duplicates = 0.0` for them (`BRB/ET.py`), so a stored 0 on an old run is a placeholder, not a measurement.
 - **`# Reads` is not `reads_pf_sequenced`.** `Reports/Demultiplex_Stats.csv` (2022-24 runs) equals Parkour's value for 215 sampled libraries but is 4-8 % higher for more than 1,000. Do not use it as a fallback: it would create false WRONG rows. Pre-2022 `Stats/DemultiplexingStats.xml` names samples by free text, not barcode.
 - **Hi-C.** Parkour stored no mapping stats for Hi-C (0 of 265 libraries from 2025-26). `multiqc_hicexplorer.txt` has one row per matrix named `<sample>_bs<binsize>.cool`, and `<sample>` is the Parkour library name. `restats.py` reads `Pairs mappable, unique and high quality_pct` into `uniq_mapped` (the `_bs10kb` row wins, else the first row), and BRB `HiC()` sends the same value. Verified on the full rerun: 232 Hi-C `uniq_mapped` values are MISSING in Parkour and ready to backfill.
-- **10x scRNA and Cel-Seq 2.** All libraries are from 2018-2023 (Cel-Seq 2: 2018-2020); no stats files, nothing to add.
+- **10x scRNA.** `restats.py` reads `Analysis_*/<dir>/<sample>/outs/metrics_summary.csv` (cellranger count) like BRB `ET.scRNAseq`: `mapped_reads` = Reads Mapped to Genome, `uniq_mapped` = Reads Mapped Confidently to Genome (cellranger's unique mapping), `assigned_reads` = Reads Mapped Confidently to Transcriptome. All are percentages (`95.2%` becomes 95.2). A column that is absent or not a number gives no key, never 0; a file without exactly one data row is skipped with a warning. Library level only, no per-sample or per-cell values. Only checked against a 2020 cellranger file: no cellranger 9 / GEM-X output was readable when this was written. The 4-plex (OCM) protocol is not run by BRB, so it has no file.
+- **Cel-Seq 2.** All libraries are from 2018-2020; no stats files, nothing to add.
 
 ## Parity with BRB (`ET.py`)
 
@@ -80,6 +81,7 @@ Causes of the remaining gaps:
 - Number types: restats sends the count and length fields as ints, like BRB (`reads_pf_sequenced`, `insert_size`, `fragment_q1`, `fragment_median`, `fragment_q3`, `fragment_p10`, `fragment_p90`, `fragments_total`, `peak_count`). Every other field is a float on both sides. The RELACS library-level weighted means are floats.
 - `restats.py` does not store CONFLICT rows (a field with several distinct values, such as Hi-C lanes). BRB sends one of them.
 - Hi-C: the `_bs10kb` row of a sample wins, else the first `multiqc_hicexplorer` row.
+- 10x scRNA: see "10x scRNA" above; mirrors BRB `ET.scRNAseq` and `CELLRANGER_FIELDS`, read not imported.
 - Several stats files per sample: none exist (0 of 19,437 samples checked on rapidus and longus2, 2026-11-18).
 - CONFLICT rows (a key with several distinct parsed values, 1,858 lines in the last run) come from different runs or pipelines for `mapped_reads`, `dupped_reads`, `fragment_*`, `insert_size`. Parkour holds one of the candidates, sometimes the lower and sometimes the higher, so no min or max rule fits. They are skipped and reported, not stored.
 
