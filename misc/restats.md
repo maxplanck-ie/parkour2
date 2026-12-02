@@ -137,7 +137,7 @@ Labels used so far: `processed_flowcells` (rapidus, `/data/manke/repository/proc
 | `restats.py` (fragment keys + `fragments_total`) | `feat/atac-plan` | `1409cc6c` |
 | BRB `fragmentQC` (sends the same keys on new runs) | `feat/chromatin-et-stats` | `b615723` |
 
-New keys, all protocols with the DNA pipeline (ChIP, CUT&Tag, CUT&RUN, ATAC): `fragment_q1`, `fragment_median`, `fragment_q3`, `fragment_p10`, `fragment_p90`, `fragments_total`. Peak keys (`peak_count`, `frip`, `peak_genome_coverage`): ATAC, ChIP and CUT&Tag at library level, RELACS per demuxed sample. Details: `atac_plan.md`.
+New keys, all protocols with the DNA pipeline (ChIP, CUT&Tag, CUT&RUN, ATAC): `fragment_q1`, `fragment_median`, `fragment_q3`, `fragment_p10`, `fragment_p90`, `fragments_total`. Peak keys (`peak_count`, `frip`, `peak_genome_coverage`): ATAC, ChIP and CUT&Tag at library level; RELACS sends only `frip` (weighted mean of its demuxed samples). Details: `atac_plan.md`.
 
 ## Sources
 | Source | Host | Scope | Command arguments |
