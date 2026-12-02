@@ -724,9 +724,7 @@ def seqStats(runDir, roots, labels=None):
                 if sample in r1:
                     with salvage(f"{sample} fragments_total"):
                         add(cand, bc, "fragments_total", int(r1[sample]))
-        if (
-            relacs
-        ):  # mirrors ET._relacsSamples: per demuxed sample stats, aggregated to the library
+        if relacs:  # mirrors ET._relacsSamples: per demuxed sample stats, aggregated to the library
             fsr, weights, libs = {}, {}, {}
             if fs.exists():
                 with salvage(fs):
