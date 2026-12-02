@@ -29,6 +29,8 @@ What is compared (kind -> Parkour endpoint, entry key):
       peak_count, frip, peak_genome_coverage   Analysis_*/ MACS2_QC, else MACS2 (ATAC, ChIP, CUT&Tag, RELACS)
       mapped_reads, uniq_mapped, multi_mapped, dupped_reads, assigned_reads
                                                Analysis_*/ STAR, flagstat, featureCounts (RNA)
+      mapped_reads, uniq_mapped, assigned_reads
+                                               Analysis_*/<sample>/outs/metrics_summary.csv (10x scRNA, cellranger)
   matrix    -> /api/run_statistics/        name ("Lane N")
       reads_pf, undetermined_indices, read_1, read_2, cluster_pf
                                                Illumina: interop + Reports/Quality_Metrics.csv
@@ -584,6 +586,14 @@ def orgLabels(s, args, fcid):
     }
 
 
+# Parkour field <- cellranger count metrics_summary.csv column (percentages); mirrors BRB ET.CELLRANGER_FIELDS
+CELLRANGER_FIELDS = {
+    "mapped_reads": "Reads Mapped to Genome",
+    "uniq_mapped": "Reads Mapped Confidently to Genome",
+    "assigned_reads": "Reads Mapped Confidently to Transcriptome",
+}
+
+
 def seqStats(runDir, roots, labels=None):
     """{(barcode, field): {values}}; mirrors BRB ET.getNReads / DNA / RNA.
 
@@ -885,6 +895,22 @@ def seqStats(runDir, roots, labels=None):
                     add(cand, bc, "mapped_reads", 100.0 * mp / tot)
                 if mp:
                     add(cand, bc, "dupped_reads", 100.0 * dup / mp)
+        # 10x scRNA: cellranger count, <sample>/outs/metrics_summary.csv; mirrors BRB ET.scRNAseq
+        for sample, bc in s2l.items():
+            cf = adir / sample / "outs" / "metrics_summary.csv"
+            if not cf.exists():
+                continue
+            with salvage(cf):
+                with open(cf, newline="") as fh:
+                    rows = list(csv.DictReader(fh))
+                if len(rows) != 1:
+                    raise ValueError(f"expected one data row, found {len(rows)}")
+                for field, col in CELLRANGER_FIELDS.items():
+                    try:
+                        val = float(rows[0][col].strip().rstrip("%").replace(",", ""))
+                    except (KeyError, AttributeError, ValueError):
+                        continue  # absent or not a number: nothing, never 0
+                    add(cand, bc, field, val)
     return cand
 
 
