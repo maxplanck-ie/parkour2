@@ -726,7 +726,7 @@ def seqStats(runDir, roots, labels=None):
                         add(cand, bc, "fragments_total", int(r1[sample]))
         if (
             relacs
-        ):  # mirrors ET._relacsSamples: stats per demuxed sample, under the library
+        ):  # mirrors ET._relacsSamples: per demuxed sample stats, aggregated to the library
             fsr, weights, libs = {}, {}, {}
             if fs.exists():
                 with salvage(fs):
@@ -785,8 +785,6 @@ def seqStats(runDir, roots, labels=None):
                         for key, col, cast in PEAK_COLS:
                             with salvage(f"{pf} {key}"):
                                 st[key] = cast(pr[col])
-                for key, value in st.items():
-                    add(cand, lib, f"demuxed_samples/{name}/{key}", value)
                 if st:
                     libs.setdefault(lib, {})[name] = st
             # library level, like BRB ET._relacsLibrary: fragments_total summed,
