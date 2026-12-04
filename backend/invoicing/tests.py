@@ -466,7 +466,7 @@ class TestInvoicingPricesPeriods(BaseAPITestCase):
         april = self._get("2026-04")["fixed_costs"]
         self.assertEqual(len(april), 1)
         self.assertEqual(april[0]["name"], "TestSeq")
-        self.assertEqual(april[0]["price"], "100.00")
+        self.assertEqual(april[0]["price"], 100.0)
         self.assertEqual(april[0]["valid_from"], "2026-04-01")
         self.assertEqual(april[0]["valid_to"], "2026-04-30")
         # After the archiving the price is not billable: not listed.
@@ -486,8 +486,8 @@ class TestInvoicingPricesPeriods(BaseAPITestCase):
         self.assertEqual(
             [(r["name"], r["price"], r["valid_from"], r["valid_to"]) for r in rows],
             [
-                ("TestSeq 2x150", "200.00", "2026-05-01", "2026-05-16"),
-                ("TestSeq 2x150", "250.00", "2026-05-16", "2026-05-31"),
+                ("TestSeq 2x150", 200.0, "2026-05-01", "2026-05-16"),
+                ("TestSeq 2x150", 250.0, "2026-05-16", "2026-05-31"),
             ],
         )
 
