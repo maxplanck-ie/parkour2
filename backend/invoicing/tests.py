@@ -419,3 +419,82 @@ class TestInvoicingHistoricalPrices(BaseAPITestCase):
         self.assertEqual(row["fixed_costs"], 340.00)
         # Total reflects old fixed cost
         self.assertIn("total_costs", row)
+
+
+class TestInvoicingPricesPeriods(BaseAPITestCase):
+    """/api/invoicing_prices/: prices per period, archived costs included."""
+
+    def setUp(self):
+        from datetime import datetime, timezone as dt_timezone
+
+        self.create_user()
+        self.login()
+        self.sequencer = create_sequencer("TestSeq")
+        self.read_length = create_read_length("2x150")
+        self.fixed = create_fixed_cost(self.sequencer, 100)
+        self.seq = create_sequencing_cost(self.sequencer, self.read_length, 200)
+        self.utc = dt_timezone.utc
+        self.datetime = datetime
+
+    def _set_history(self, model, obj, *dates):
+        """Date the history rows of obj (oldest first)."""
+        rows = list(model.history.filter(id=obj.pk).order_by("history_id"))
+        self.assertEqual(len(rows), len(dates))
+        for row, date in zip(rows, dates):
+            model.history.filter(history_id=row.history_id).update(history_date=date)
+
+    def _get(self, start, end=None):
+        response = self.client.get(
+            reverse("invoicing-prices-list"), {"start": start, "end": end or start}
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        return response.json()
+
+    def test_costs_archived_later_still_listed_for_earlier_month(self):
+        d = self.datetime
+        self.fixed.archived = True
+        self.fixed.save()
+        self._set_history(
+            FixedCosts,
+            self.fixed,
+            d(2026, 1, 1, tzinfo=self.utc),
+            d(2026, 6, 10, tzinfo=self.utc),
+        )
+        self.fixed.refresh_from_db()
+        self.assertTrue(self.fixed.archived)  # stays archived
+
+        april = self._get("2026-04")["fixed_costs"]
+        self.assertEqual(len(april), 1)
+        self.assertEqual(april[0]["name"], "TestSeq")
+        self.assertEqual(april[0]["price"], 100.0)
+        self.assertEqual(april[0]["valid_from"], "2026-04-01")
+        self.assertEqual(april[0]["valid_to"], "2026-04-30")
+        # After the archiving the price is not billable: not listed.
+        self.assertEqual(self._get("2026-07")["fixed_costs"], [])
+
+    def test_price_change_inside_month_gives_two_periods(self):
+        d = self.datetime
+        self.seq.price = "250.00"
+        self.seq.save()
+        self._set_history(
+            SequencingCosts,
+            self.seq,
+            d(2026, 1, 1, tzinfo=self.utc),
+            d(2026, 5, 16, tzinfo=self.utc),
+        )
+        rows = self._get("2026-05")["sequencing_costs"]
+        self.assertEqual(
+            [(r["name"], r["price"], r["valid_from"], r["valid_to"]) for r in rows],
+            [
+                ("TestSeq 2x150", 200.0, "2026-05-01", "2026-05-16"),
+                ("TestSeq 2x150", 250.0, "2026-05-16", "2026-05-31"),
+            ],
+        )
+
+    def test_requires_admin(self):
+        self.client.logout()
+        response = self.client.get(reverse("invoicing-prices-list"))
+        self.assertIn(
+            response.status_code,
+            (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN),
+        )

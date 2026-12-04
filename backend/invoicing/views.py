@@ -11,6 +11,7 @@ from .models import (
     LibraryPreparationCosts,
     SequencingCosts,
 )
+from .pricing import price_periods
 from .serializers import (
     FixedCostsSerializer,
     InvoicingSerializer,
@@ -147,3 +148,26 @@ class SequencingCostsViewSet(mixins.UpdateModelMixin, viewsets.ReadOnlyModelView
     permission_classes = [IsAdminUser]
     queryset = SequencingCosts.objects.filter(sequencer__archived=False)
     serializer_class = SequencingCostsSerializer
+
+
+class InvoicingPricesViewSet(InvoicingViewSet):
+    """Prices in force during the selected month(s), one row per price period.
+
+    Includes costs archived later; periods archived at the time are left out.
+    """
+
+    def list(self, request):
+        start, end = self.get_start_end_dates()
+        data = {
+            section: [
+                {
+                    "name": name,
+                    "valid_from": valid_from.date().isoformat(),
+                    "valid_to": valid_to.date().isoformat(),
+                    "price": price,
+                }
+                for name, valid_from, valid_to, price in rows
+            ]
+            for section, rows in price_periods(start, end).items()
+        }
+        return Response(data)
