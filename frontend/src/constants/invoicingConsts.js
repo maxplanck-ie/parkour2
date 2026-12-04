@@ -274,6 +274,8 @@ export function invoicingPricesColumns() {
       width: 14,
       excelType: "number",
       decimalPlaces: 2
-    }
+    },
+    { header: "Valid From", key: "validFrom", width: 14, excelType: "text" },
+    { header: "Valid To", key: "validTo", width: 14, excelType: "text" }
   ];
 }

@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Invoicing: the Costs panel and the "Prices" sheet of the Excel export now list the prices in force during the selected month, one row per price period with Valid From / Valid To, including costs that were archived afterwards (for example a retired platform or prep kit). Past months' price lists are complete again, without un-archiving anything.
 - Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date. (PR #416)
 - Deployments: production releases of the backend can now be swapped without downtime and without logging anyone out: the new version starts next to the old one, is migrated and checked, and only then receives traffic; the old one finishes its running requests and is stopped. Releases with schema-breaking migrations are refused unless a maintenance window is requested, and the previous version can be restored with one command. Admins find the steps in the wiki ("Blue/green deployment"). (PR #406)
 - Libraries and Samples: new optional "Secondary Organism" field (same list as Organism). It is editable in the admin panel, returned by the API, searchable and filterable in the Libraries and Samples table data, and included in Excel exports and RO-Crate exports. The Add Request form does not offer it yet. (PR #415.)
