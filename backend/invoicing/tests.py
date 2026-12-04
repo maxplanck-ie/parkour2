@@ -421,53 +421,64 @@ class TestInvoicingHistoricalPrices(BaseAPITestCase):
         self.assertIn("total_costs", row)
 
 
-class TestCostAdminArchivalRemoved(BaseAPITestCase):
-    """Archival actions removed from cost admins; history replaces archival."""
+class TestCostAdminArchival(BaseAPITestCase):
+    """Cost admins offer archiving; history keeps past invoices unchanged."""
 
     def setUp(self):
-        from django.contrib.admin.sites import site
-        from invoicing.models import (
-            FixedCosts,
-            LibraryPreparationCosts,
-            SequencingCosts,
-        )
-
         self.create_user()
         self.login()
-
         self.sequencer = create_sequencer("TestSeq")
         self.read_length = create_read_length("2x150")
         self.protocol = create_library_protocol("TestProtocol")
-
         self.fixed = create_fixed_cost(self.sequencer, 100)
         self.seq = create_sequencing_cost(self.sequencer, self.read_length, 200)
         self.prep = create_preparation_cost(self.protocol, 50)
 
-    def test_fixed_cost_admin_no_archive_actions(self):
+    def _admin(self, model):
         from django.contrib.admin.sites import site
-        from invoicing.models import FixedCosts
 
-        admin_class = site._registry[FixedCosts]
-        # No archived in list_display
-        self.assertNotIn("archived", admin_class.list_display)
-        # No mark_as_archived action
-        self.assertNotIn("mark_as_archived", admin_class.actions)
-        self.assertNotIn("mark_as_non_archived", admin_class.actions)
+        return site._registry[model]
 
-    def test_prep_cost_admin_no_archive_actions(self):
-        from django.contrib.admin.sites import site
-        from invoicing.models import LibraryPreparationCosts
+    def test_admins_offer_archive_actions(self):
+        for model in (FixedCosts, LibraryPreparationCosts, SequencingCosts):
+            admin_class = self._admin(model)
+            self.assertIn("archived", admin_class.list_display)
+            self.assertIn("mark_as_archived", admin_class.actions)
+            self.assertIn("mark_as_non_archived", admin_class.actions)
 
-        admin_class = site._registry[LibraryPreparationCosts]
-        self.assertNotIn("archived", admin_class.list_display)
-        self.assertNotIn("mark_as_archived", admin_class.actions)
-        self.assertNotIn("mark_as_non_archived", admin_class.actions)
+    def test_archive_action_records_history_and_keeps_past_price(self):
+        from datetime import timedelta
 
-    def test_seq_cost_admin_no_archive_actions(self):
-        from django.contrib.admin.sites import site
-        from invoicing.models import SequencingCosts
+        from django.utils import timezone
 
-        admin_class = site._registry[SequencingCosts]
-        self.assertNotIn("archived", admin_class.list_display)
-        self.assertNotIn("mark_as_archived", admin_class.actions)
-        self.assertNotIn("mark_as_non_archived", admin_class.actions)
+        for model, obj in (
+            (FixedCosts, self.fixed),
+            (SequencingCosts, self.seq),
+            (LibraryPreparationCosts, self.prep),
+        ):
+            self._admin(model).mark_as_archived(None, model.objects.filter(pk=obj.pk))
+            obj.refresh_from_db()
+            self.assertTrue(obj.archived)
+            self.assertEqual(model.history.filter(id=obj.pk, archived=True).count(), 1)
+
+        book = PriceBook()
+        past = timezone.now() - timedelta(days=1)
+        later = timezone.now() + timedelta(days=1)
+        # The create row is "now"; a date before it gets the first price.
+        self.assertEqual(book.fixed(self.sequencer.pk, past), 100)
+        self.assertEqual(book.fixed(self.sequencer.pk, later), 0)
+        self.assertEqual(book.preparation(self.protocol.pk, past), 50)
+        self.assertEqual(book.preparation(self.protocol.pk, later), 0)
+
+    def test_unarchive_action_restores_price(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        admin_class = self._admin(FixedCosts)
+        admin_class.mark_as_archived(None, FixedCosts.objects.filter(pk=self.fixed.pk))
+        admin_class.mark_as_non_archived(
+            None, FixedCosts.objects.filter(pk=self.fixed.pk)
+        )
+        later = timezone.now() + timedelta(days=1)
+        self.assertEqual(PriceBook().fixed(self.sequencer.pk, later), 100)
