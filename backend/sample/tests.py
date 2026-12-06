@@ -483,7 +483,9 @@ class TestSampleObjectPermissions(BaseTestCase):
         self.assertEqual(pks, [self.own_sample.pk])
 
     def test_retrieve_own_and_foreign(self):
-        own = self.client.get(reverse("samples-detail", kwargs={"pk": self.own_sample.pk}))
+        own = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.own_sample.pk})
+        )
         foreign = self.client.get(
             reverse("samples-detail", kwargs={"pk": self.foreign_sample.pk})
         )
