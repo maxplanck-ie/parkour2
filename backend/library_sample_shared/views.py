@@ -225,8 +225,26 @@ class AnalysisTypeViewSet(MoveOtherMixin, viewsets.ReadOnlyModelViewSet):
 class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
     pagination_class = StandardResultsSetPagination
 
+    @staticmethod
+    def _visible_requests(request, queryset):
+        """Restrict requests to those the user may see: all for staff, the
+        PI's group for PI accounts, own requests otherwise."""
+        if request.user.is_staff:
+            return queryset
+        if request.user.is_pi:
+            return retrieve_group_items(request, queryset)
+        return queryset.filter(user=request.user)
+
     def get_queryset(self):
-        return self.get_serializer().Meta.model.objects.all()
+        """Only the records attached to a request the user may see.
+
+        Used by retrieve/update/destroy and by `edit`, so a foreign pk is a 404.
+        """
+        queryset = self._get_model().objects.all()
+        if self.request.user.is_staff:
+            return queryset
+        visible = self._visible_requests(self.request, Request.objects.all())
+        return queryset.filter(request__in=visible).distinct()
 
     # TODO: add pagination
     def list(self, request):
@@ -245,11 +263,7 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
                 Request.objects.all().filter(archived=False).order_by("-create_time")
             )
 
-        if not request.user.is_staff:
-            if not request.user.is_pi:
-                queryset = request_queryset.filter(user=request.user)
-            else:
-                queryset = retrieve_group_items(request, request_queryset)
+        request_queryset = self._visible_requests(request, request_queryset)
 
         for request_obj in request_queryset:
             # TODO: sort by item['barcode'][3:]
@@ -357,7 +371,7 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
             )
 
         ids = [x["pk"] for x in post_data]
-        objects = self._get_model().objects.filter(pk__in=ids)
+        objects = self.get_queryset().filter(pk__in=ids)
         serializer = self.serializer_class(data=post_data, instance=objects, many=True)
 
         if serializer.is_valid():
@@ -392,7 +406,7 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
         if not ids:
             serializer = self.serializer_class(data=valid_data, many=True)
         else:
-            objects = self._get_model().objects.filter(pk__in=ids)
+            objects = self.get_queryset().filter(pk__in=ids)
             serializer = self.serializer_class(
                 data=valid_data, instance=objects, many=True
             )
