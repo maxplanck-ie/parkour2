@@ -1240,7 +1240,9 @@ class TestRequests(BaseTestCase):
             self.assertEqual(foreign.status_code, 404, action)
 
         self.login()
-        staff = self.client.get(f"/api/requests/{foreign_request.pk}/get_contact_details/")
+        staff = self.client.get(
+            f"/api/requests/{foreign_request.pk}/get_contact_details/"
+        )
         self.assertEqual(staff.status_code, 200)
 
     def test_get_contact_details_unknown_request(self):
