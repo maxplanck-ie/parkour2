@@ -2398,3 +2398,85 @@ class LibraryNullIndexTypeTest(BaseTestCase):
         response = self.client.get(reverse("libraries-detail", args=[library.pk]))
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.json()["index_type_name"])
+
+
+class TestLibraryObjectPermissions(BaseTestCase):
+    """A non-staff user must only reach libraries of their own requests."""
+
+    def setUp(self):
+        self.owner = self.create_user("owner@bar.io", "foo-foo", is_staff=False)
+        self.other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        self.staff = self.create_user("staff@bar.io", "foo-foo", is_staff=True)
+
+        self.own_library = create_library(self._get_random_name())
+        self.foreign_library = create_library(self._get_random_name())
+        Request(user=self.owner).save()
+        Request(user=self.other).save()
+        Request.objects.get(user=self.owner).libraries.add(self.own_library)
+        Request.objects.get(user=self.other).libraries.add(self.foreign_library)
+
+        self.client.login(email="owner@bar.io", password="foo-foo")
+
+    def _edit(self, library):
+        return self.client.post(
+            reverse("libraries-edit"),
+            {
+                "data": json.dumps(
+                    [
+                        {
+                            "pk": library.pk,
+                            "name": "hijacked",
+                            "organism": library.organism.pk,
+                            "measured_value": 1.0,
+                            "read_length": library.read_length.pk,
+                            "sequencing_depth": 1,
+                            "library_protocol": library.library_protocol.pk,
+                            "analysis_type": library.analysis_type.pk,
+                            "index_type": library.index_type.pk,
+                            "index_reads": 0,
+                            "mean_fragment_size": 1,
+                        }
+                    ]
+                )
+            },
+        )
+
+    def test_list_only_own_libraries(self):
+        response = self.client.get(reverse("libraries-list"))
+        pks = [item["pk"] for item in response.json()["data"]]
+        self.assertEqual(pks, [self.own_library.pk])
+
+    def test_retrieve_own_and_foreign(self):
+        own = self.client.get(
+            reverse("libraries-detail", kwargs={"pk": self.own_library.pk})
+        )
+        foreign = self.client.get(
+            reverse("libraries-detail", kwargs={"pk": self.foreign_library.pk})
+        )
+        self.assertEqual(own.status_code, 200)
+        self.assertEqual(foreign.status_code, 404)
+
+    def test_delete_foreign_library(self):
+        response = self.client.delete(
+            reverse("libraries-detail", kwargs={"pk": self.foreign_library.pk})
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Library.objects.filter(pk=self.foreign_library.pk).exists())
+
+    def test_edit_foreign_library(self):
+        self._edit(self.foreign_library)
+        self.foreign_library.refresh_from_db()
+        self.assertNotEqual(self.foreign_library.name, "hijacked")
+
+    def test_edit_own_library(self):
+        response = self._edit(self.own_library)
+        self.assertEqual(response.status_code, 200)
+        self.own_library.refresh_from_db()
+        self.assertEqual(self.own_library.name, "hijacked")
+
+    def test_staff_still_sees_everything(self):
+        self.client.login(email="staff@bar.io", password="foo-foo")
+        response = self.client.get(
+            reverse("libraries-detail", kwargs={"pk": self.foreign_library.pk})
+        )
+        self.assertEqual(response.status_code, 200)
