@@ -1224,6 +1224,58 @@ class TestRequests(BaseTestCase):
         self.assertIn(library.name, records)
         self.assertIn(sample.name, records)
 
+    def test_get_records_and_contact_details_scoped_to_visible_requests(self):
+        """A non-staff user gets 404 for another user's request, 200 for own."""
+        owner = self.create_user("owner@bar.io", "foo-foo", is_staff=False)
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        own_request = create_request(owner)
+        foreign_request = create_request(other)
+        foreign_request.samples.add(create_sample(get_random_name()))
+
+        self.client.login(email="owner@bar.io", password="foo-foo")
+        for action in ("get_records", "get_contact_details"):
+            own = self.client.get(f"/api/requests/{own_request.pk}/{action}/")
+            foreign = self.client.get(f"/api/requests/{foreign_request.pk}/{action}/")
+            self.assertEqual(own.status_code, 200, action)
+            self.assertEqual(foreign.status_code, 404, action)
+
+        self.login()
+        staff = self.client.get(
+            f"/api/requests/{foreign_request.pk}/get_contact_details/"
+        )
+        self.assertEqual(staff.status_code, 200)
+
+    def test_pi_gets_group_contact_details_not_other_groups(self):
+        """A PI account reaches requests of its group only."""
+        org = Organization.objects.create(name=get_random_name())
+        pi_a = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        pi_b = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        pi_user = self.create_user("pi@bar.io", "foo-foo", is_staff=False)
+        member = self.create_user("member@bar.io", "foo-foo", is_staff=False)
+        outsider = self.create_user("out@bar.io", "foo-foo", is_staff=False)
+        for user, pi in ((pi_user, pi_a), (member, pi_a), (outsider, pi_b)):
+            user.pi = pi
+            user.save()
+        pi_user.is_pi = True
+        pi_user.save()
+        group_request = create_request(member)
+        other_request = create_request(outsider)
+
+        self.client.login(email="pi@bar.io", password="foo-foo")
+        for action in ("get_records", "get_contact_details"):
+            group = self.client.get(f"/api/requests/{group_request.pk}/{action}/")
+            other = self.client.get(f"/api/requests/{other_request.pk}/{action}/")
+            self.assertEqual(group.status_code, 200, action)
+            self.assertEqual(other.status_code, 404, action)
+
+    def test_get_contact_details_unknown_request(self):
+        response = self.client.get("/api/requests/999999/get_contact_details/")
+        self.assertEqual(response.status_code, 404)
+
     def test_get_files(self):
         """Ensure get request's files behaves correctly."""
         pass

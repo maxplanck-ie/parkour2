@@ -419,6 +419,7 @@ class RequestViewSet(viewsets.ModelViewSet):
     @action(methods=["get"], detail=True)
     def get_records(self, request, pk=None):
         """Get the list of record's submitted libraries and samples."""
+        self.get_object()  # 404 unless the request is visible to the user
         libraries_qs = Library.objects.all().only(
             "name",
             "barcode",
@@ -472,14 +473,8 @@ class RequestViewSet(viewsets.ModelViewSet):
     @action(methods=["get"], detail=True)
     def get_contact_details(self, request, pk=None):
         """Get the user contact details."""
-        users_qs = User.objects.all()
-        data = (
-            Request.objects.filter(pk=pk)
-            .prefetch_related(Prefetch("user", queryset=users_qs))
-            .only("user")
-            .first()
-        )
-        serializer = UserSerializer(data.user)
+        instance = self.get_object()  # 404 unless visible to the user
+        serializer = UserSerializer(instance.user)
         return Response(serializer.data)
 
     @action(methods=["get"], detail=False, permission_classes=[IsAdminUser])
