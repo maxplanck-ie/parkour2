@@ -1245,6 +1245,29 @@ class TestRequests(BaseTestCase):
         )
         self.assertEqual(staff.status_code, 200)
 
+    def test_pi_gets_group_contact_details_not_other_groups(self):
+        """A PI account reaches requests of its group only."""
+        org = Organization.objects.create(name=get_random_name())
+        pi_a = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
+        pi_b = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
+        pi_user = self.create_user("pi@bar.io", "foo-foo", is_staff=False)
+        member = self.create_user("member@bar.io", "foo-foo", is_staff=False)
+        outsider = self.create_user("out@bar.io", "foo-foo", is_staff=False)
+        for user, pi in ((pi_user, pi_a), (member, pi_a), (outsider, pi_b)):
+            user.pi = pi
+            user.save()
+        pi_user.is_pi = True
+        pi_user.save()
+        group_request = create_request(member)
+        other_request = create_request(outsider)
+
+        self.client.login(email="pi@bar.io", password="foo-foo")
+        for action in ("get_records", "get_contact_details"):
+            group = self.client.get(f"/api/requests/{group_request.pk}/{action}/")
+            other = self.client.get(f"/api/requests/{other_request.pk}/{action}/")
+            self.assertEqual(group.status_code, 200, action)
+            self.assertEqual(other.status_code, 404, action)
+
     def test_get_contact_details_unknown_request(self):
         response = self.client.get("/api/requests/999999/get_contact_details/")
         self.assertEqual(response.status_code, 404)
