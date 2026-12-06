@@ -1,5 +1,6 @@
 import json
 
+from common.models import Organization, PrincipalInvestigator
 from common.tests import BaseTestCase
 from common.utils import get_random_name
 from django.contrib.auth import get_user_model
@@ -510,3 +511,50 @@ class TestSampleObjectPermissions(BaseTestCase):
             reverse("samples-detail", kwargs={"pk": self.foreign_sample.pk})
         )
         self.assertEqual(response.status_code, 200)
+
+
+class TestSamplePiPermissions(BaseTestCase):
+    """A PI account reaches the samples of its group, not of other groups."""
+
+    def setUp(self):
+        org = Organization.objects.create(name=self._get_random_name())
+        pi_a = PrincipalInvestigator.objects.create(
+            name=self._get_random_name(), organization=org
+        )
+        pi_b = PrincipalInvestigator.objects.create(
+            name=self._get_random_name(), organization=org
+        )
+        self.pi_user = self.create_user("pi@bar.io", "foo-foo", is_staff=False)
+        self.member = self.create_user("member@bar.io", "foo-foo", is_staff=False)
+        self.outsider = self.create_user("out@bar.io", "foo-foo", is_staff=False)
+        for user, pi in (
+            (self.pi_user, pi_a),
+            (self.member, pi_a),
+            (self.outsider, pi_b),
+        ):
+            user.pi = pi
+            user.save()
+        self.pi_user.is_pi = True
+        self.pi_user.save()
+
+        self.group_sample = create_sample(self._get_random_name())
+        self.other_sample = create_sample(self._get_random_name())
+        Request.objects.create(user=self.member).samples.add(self.group_sample)
+        Request.objects.create(user=self.outsider).samples.add(self.other_sample)
+
+        self.client.login(email="pi@bar.io", password="foo-foo")
+
+    def test_pi_list_only_group_samples(self):
+        response = self.client.get(reverse("samples-list"))
+        pks = [item["pk"] for item in response.json()["data"]]
+        self.assertEqual(pks, [self.group_sample.pk])
+
+    def test_pi_retrieve_group_and_other_group(self):
+        group = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.group_sample.pk})
+        )
+        other = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.other_sample.pk})
+        )
+        self.assertEqual(group.status_code, 200)
+        self.assertEqual(other.status_code, 404)
