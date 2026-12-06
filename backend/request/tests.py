@@ -1248,8 +1248,12 @@ class TestRequests(BaseTestCase):
     def test_pi_gets_group_contact_details_not_other_groups(self):
         """A PI account reaches requests of its group only."""
         org = Organization.objects.create(name=get_random_name())
-        pi_a = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
-        pi_b = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
+        pi_a = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        pi_b = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
         pi_user = self.create_user("pi@bar.io", "foo-foo", is_staff=False)
         member = self.create_user("member@bar.io", "foo-foo", is_staff=False)
         outsider = self.create_user("out@bar.io", "foo-foo", is_staff=False)
