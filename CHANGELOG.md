@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Dev tooling: pre-commit runs unref (dead-code finder) next to ruff. Configuration marks Django and Django REST Framework names (admin classes and their attributes, serializer methods, viewset hooks, settings, test classes) as used so it does not flag framework-called code. Removes 7 genuinely dead utility functions (verified by ugrep). Caveat: global `get_*` pattern is broad — hides real dead `get_*` functions if any are added; `frontend_testing_suite` override uses `used-names = ["*"]` wholesale — new dead code there goes unnoticed.
 - Security: the sample/library list and the requester's contact details of a request are only returned to its owner, the owner's PI group and staff; other users get "not found". (PR #422)
 - Security: researchers and PIs can no longer read, change or delete libraries and samples of other people's requests through the API. They see only their own requests (PIs: their group's); staff are unchanged. (PR #421)
 - Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date. (PR #416)
