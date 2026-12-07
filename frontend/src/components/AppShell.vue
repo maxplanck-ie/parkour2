@@ -161,6 +161,7 @@ import {
 } from "../constants/appShellConsts";
 import iconLogo from "../assets/icons/parkour_logo_white.svg";
 import { useUserStore } from "../stores/userStore";
+import { showNotification } from "../utilities/notificationUtils";
 
 const axiosRef = createAxiosObject();
 const urlStringStart = urlStringStartsWith();
@@ -187,9 +188,6 @@ export default {
   data() {
     return {
       navNodes: [],
-      userName: "",
-      isStaff: false,
-      instanceVersion: "",
       openDropdown: null,
       navCollapsed: false,
       urlStringStart,
@@ -200,6 +198,17 @@ export default {
     await Promise.all([this.loadNavigationTree(), this.loadUserDetails()]);
     await this.$nextTick();
     this.updateNavCollapse();
+  },
+  computed: {
+    userName() {
+      return useUserStore().name;
+    },
+    isStaff() {
+      return useUserStore().isStaff;
+    },
+    instanceVersion() {
+      return useUserStore().instanceVersion;
+    }
   },
   methods: {
     navPath(node) {
@@ -250,18 +259,18 @@ export default {
     },
     async loadUserDetails() {
       try {
-        const response = await axiosRef.get(
-          `${urlStringStart}/api_user_details`
-        );
-        const payload = response.data?.USER;
-        const user =
-          typeof payload === "string" ? JSON.parse(payload) : payload;
-        this.userName = user?.name || "";
-        this.isStaff = user?.is_staff === true;
-        useUserStore().setStaff(this.isStaff);
-        this.instanceVersion = response.data?.INSTANCE_VERSION || "";
+        await useUserStore().loadUser();
       } catch (error) {
-        handleError(error);
+        if (error.response?.status === 403) {
+          handleError(error); // session expired: redirects to login
+          return;
+        }
+        // Client-side axios values only (never the response body), so
+        // screenshots carry the technical cause.
+        const detail = [error.code, error.response?.status, error.message]
+          .filter(Boolean)
+          .join(", ");
+        showNotification(`User details fetch failed (${detail}).`, "error");
       }
     },
     async logout() {
