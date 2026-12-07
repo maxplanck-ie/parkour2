@@ -1327,7 +1327,6 @@
     <RequestActionsPopups
       :active-action="activeRequestAction"
       :request-context="activeRequestContext"
-      :paperless-approval="paperlessApproval"
       @close="closeRequestActionModal"
       @refresh="handleRequestActionRefresh"
     />
@@ -1623,9 +1622,9 @@ export default {
               protocolLabel,
               relatedProjectsLabel,
               showStaffActions: this.isStaffUser,
-              showSolicitApproval: requiresApproval && this.paperlessApproval,
+              showSolicitApproval: requiresApproval,
               allowDelete,
-              showApprovalTag: requiresApproval && this.paperlessApproval,
+              showApprovalTag: requiresApproval,
               hasAttachments,
               canDownloadRequestForm: canDownloadUpload,
               canUploadSignedRequest: canDownloadUpload
@@ -1714,9 +1713,6 @@ export default {
     },
     isStaffUser() {
       return useUserStore().isStaff;
-    },
-    paperlessApproval() {
-      return useUserStore().paperlessApproval;
     }
   },
   watch: {
@@ -2830,10 +2826,6 @@ export default {
           break;
         case "solicitApproval":
         case "requestApproval":
-          if (!this.paperlessApproval) {
-            showNotification("Email approval is not enabled.", "warning");
-            break;
-          }
           this.openRequestActionModal("solicitApproval", {
             id: requestId,
             name: requestName

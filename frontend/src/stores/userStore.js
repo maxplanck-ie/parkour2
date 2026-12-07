@@ -19,7 +19,6 @@ export const useUserStore = defineStore("user", {
     id: null,
     name: "",
     isStaff: false,
-    paperlessApproval: false,
     instanceVersion: ""
   }),
   actions: {
@@ -36,7 +35,6 @@ export const useUserStore = defineStore("user", {
             this.id = user?.id ?? null;
             this.name = user?.name || "";
             this.isStaff = user?.is_staff === true;
-            this.paperlessApproval = user?.paperless_approval === true;
             this.instanceVersion = response.data?.INSTANCE_VERSION || "";
             this.loaded = true;
           })
