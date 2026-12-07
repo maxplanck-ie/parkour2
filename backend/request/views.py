@@ -211,6 +211,9 @@ class Report(FPDF, HTMLMixin):
 class RequestViewSet(viewsets.ModelViewSet):
     serializer_class = RequestSerializer
     pagination_class = StandardResultsSetPagination
+    # No PUT/PATCH: the frontend saves through `edit`, which pins `user` and
+    # checks related requests; the default update would bypass both.
+    http_method_names = ["get", "post", "delete", "head", "options"]
 
     filter_backends = (filters.SearchFilter,)
     search_fields = (
@@ -290,6 +293,24 @@ class RequestViewSet(viewsets.ModelViewSet):
         )
         return sorted(requested_ids - allowed_ids)
 
+    def destroy(self, request, *args, **kwargs):
+        """Owners may delete a request only while it is still editable."""
+        instance = self.get_object()
+        if not request.user.is_staff and self.get_serializer().get_restrict_permissions(
+            instance
+        ):
+            return Response(
+                {
+                    "success": False,
+                    "message": (
+                        "This request is already being processed; ask the facility."
+                    ),
+                },
+                # Not 403: the frontend reads a 403 as "session expired".
+                409,
+            )
+        return super().destroy(request, *args, **kwargs)
+
     def list(self, request):
         """Get the list of requests."""
 
@@ -316,6 +337,7 @@ class RequestViewSet(viewsets.ModelViewSet):
         """Create a request."""
         post_data = self._get_post_data(request)
         post_data.update({"user": request.user.pk})
+        self._strip_staff_only_fields(request.user, post_data)
 
         forbidden = self._forbidden_related_requests(request.user, post_data)
         if forbidden:
@@ -354,6 +376,25 @@ class RequestViewSet(viewsets.ModelViewSet):
         """Update request with a given id."""
         instance = self.get_object()
         post_data = self._get_post_data(request)
+        self._strip_staff_only_fields(request.user, post_data)
+
+        if not request.user.is_staff and self.get_serializer().get_restrict_permissions(
+            instance
+        ):
+            changed = self._changed_locked_fields(instance, post_data)
+            if changed:
+                return Response(
+                    {
+                        "success": False,
+                        "message": (
+                            "This request is already being processed; only the "
+                            "related projects can be changed."
+                        ),
+                        "errors": {"locked": changed},
+                    },
+                    # Not 403: the frontend reads a 403 as "session expired".
+                    409,
+                )
 
         if request.user.is_staff and post_data.get("user"):
             # Allow staff to reassign a request to another user.
@@ -801,34 +842,6 @@ class RequestViewSet(viewsets.ModelViewSet):
 
         return response
 
-    @action(
-        methods=["post"],
-        detail=True,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
-    def upload_deep_sequencing_request(self, request, pk=None):
-        """
-        Upload a deep sequencing request with the PI's signature and
-        change request's libraries' and samples' statuses to 1.
-        """
-        instance = self.get_object()
-
-        if not any(request.FILES):
-            return JsonResponse(
-                {"success": False, "message": "File is missing."}, status=400
-            )
-
-        instance.deep_seq_request = request.FILES.get("file")
-        instance.save()
-
-        file_name = instance.deep_seq_request.name.split("/")[-1]
-        file_path = settings.MEDIA_URL + instance.deep_seq_request.name
-
-        instance.libraries.all().update(status=1)
-        instance.samples.all().update(status=1)
-
-        return JsonResponse({"success": True, "name": file_name, "path": file_path})
-
     @action(methods=["post"], detail=True)
     def solicit_approval(self, request, pk=None):  # pragma: no cover
         """Send an email to the PI."""
@@ -1027,6 +1040,58 @@ class RequestViewSet(viewsets.ModelViewSet):
         for r in records:
             poolpaths[r.barcode] = [p.name for p in list(r.pool.all())]
         return JsonResponse({"success": True, "poolpaths": poolpaths})
+
+    @staticmethod
+    def _strip_staff_only_fields(user, post_data):
+        """Fields only staff may write (pipelines and the facility set them)."""
+        if not user.is_staff:
+            for field in ("sequenced", "filepaths", "metapaths"):
+                post_data.pop(field, None)
+
+    @staticmethod
+    def _changed_locked_fields(instance, post_data):
+        """Names of the fields a locked request's edit would change, except
+        `related_requests` (which stays editable)."""
+        changed = []
+        if "description" in post_data and (post_data["description"] or "") != (
+            instance.description or ""
+        ):
+            changed.append("description")
+        if "cost_unit" in post_data and str(post_data["cost_unit"] or "") != str(
+            instance.cost_unit_id or ""
+        ):
+            changed.append("cost_unit")
+        if "change_ownership_reason" in post_data and (
+            post_data["change_ownership_reason"] or ""
+        ) != (instance.change_ownership_reason or ""):
+            changed.append("change_ownership_reason")
+
+        try:
+            posted = {
+                (rec["record_type"], int(rec["pk"]))
+                for rec in post_data.get("records", [])
+            }
+        except (KeyError, TypeError, ValueError):
+            posted = None
+        current = {
+            ("Library", pk) for pk in instance.libraries.values_list("pk", flat=True)
+        }
+        current |= {
+            ("Sample", pk) for pk in instance.samples.values_list("pk", flat=True)
+        }
+        if posted != current:
+            changed.append("records")
+
+        current_files = {str(f.pk): f.file_type for f in instance.files.all()}
+        posted_files = {str(f) for f in post_data.get("files", [])}
+        if posted_files != set(current_files):
+            changed.append("files")
+        else:
+            for file_id, file_type in (post_data.get("file_types") or {}).items():
+                if current_files.get(str(file_id)) != file_type:
+                    changed.append("file_types")
+                    break
+        return changed
 
     def _get_post_data(self, request):
         post_data = {}
