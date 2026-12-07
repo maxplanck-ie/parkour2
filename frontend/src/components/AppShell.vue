@@ -161,6 +161,7 @@ import {
 } from "../constants/appShellConsts";
 import iconLogo from "../assets/icons/parkour_logo_white.svg";
 import { useUserStore } from "../stores/userStore";
+import { showNotification } from "../utilities/notificationUtils";
 
 const axiosRef = createAxiosObject();
 const urlStringStart = urlStringStartsWith();
@@ -260,7 +261,16 @@ export default {
       try {
         await useUserStore().loadUser();
       } catch (error) {
-        handleError(error);
+        if (error.response?.status === 403) {
+          handleError(error); // session expired: redirects to login
+          return;
+        }
+        // Client-side axios values only (never the response body), so
+        // screenshots carry the technical cause.
+        const detail = [error.code, error.response?.status, error.message]
+          .filter(Boolean)
+          .join(", ");
+        showNotification(`User details fetch failed (${detail}).`, "error");
       }
     },
     async logout() {
