@@ -14,7 +14,7 @@ diff-match-patch==20241021
     # via django-import-export
 dj-database-url==3.1.2
     # via -r backend/requirements/base.in
-django==5.2.19
+django==5.2.20
     # via
     #   -r backend/requirements/base.in
     #   dj-database-url
@@ -60,7 +60,9 @@ fpdf2==2.9.0 ; python_full_version >= '3.11'
     # via -r backend/requirements/base.in
 gunicorn==27.0.1
     # via -r backend/requirements/base.in
-inflection==0.5.1
+inflection==0.5.1 ; python_full_version < '3.11'
+    # via drf-spectacular
+inflection==0.6.1 ; python_full_version >= '3.11'
     # via drf-spectacular
 jsonschema==4.26.0
     # via drf-spectacular
@@ -80,7 +82,7 @@ openpyxl==3.1.5
     # via -r backend/requirements/base.in
 pandas==2.3.3 ; python_full_version < '3.12'
     # via -r backend/requirements/base.in
-pandas==3.1.1 ; python_full_version >= '3.12'
+pandas==3.1.2 ; python_full_version >= '3.12'
     # via -r backend/requirements/base.in
 pillow==12.3.0 ; python_full_version < '3.11'
     # via fpdf2

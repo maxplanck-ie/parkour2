@@ -1039,10 +1039,14 @@ class RequestViewSet(viewsets.ModelViewSet):
         return post_data
 
 
-class ApproveViewSet(viewsets.ModelViewSet):
+class ApproveViewSet(viewsets.ViewSet):
+    """Anonymous approval link: only `this` is exposed, guarded by its token.
+
+    Deliberately not a ModelViewSet: with AllowAny, the inherited
+    create/update/destroy routes would be open to anonymous users.
+    """
+
     permission_classes = [AllowAny]
-    serializer_class = RequestSerializer
-    queryset = Request.objects.all().filter(id=0)
 
     @action(methods=["get"], detail=False)
     def this(self, request, *args, **kwargs):  # pragma: no cover
