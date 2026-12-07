@@ -160,6 +160,7 @@ import {
   NAV_DROPDOWN_ICON_MAP
 } from "../constants/appShellConsts";
 import iconLogo from "../assets/icons/parkour_logo_white.svg";
+import { useUserStore } from "../stores/userStore";
 
 const axiosRef = createAxiosObject();
 const urlStringStart = urlStringStartsWith();
@@ -257,6 +258,7 @@ export default {
           typeof payload === "string" ? JSON.parse(payload) : payload;
         this.userName = user?.name || "";
         this.isStaff = user?.is_staff === true;
+        useUserStore().setStaff(this.isStaff);
         this.instanceVersion = response.data?.INSTANCE_VERSION || "";
       } catch (error) {
         handleError(error);

@@ -1342,6 +1342,7 @@ import LiteTabulatorTable from "../components/TabulatorTableLite.vue";
 import GroupToggleButton from "../components/GroupToggleButton.vue";
 import DateInput from "../components/DateInput.vue";
 import { saveAs } from "file-saver";
+import { useUserStore } from "../stores/userStore";
 import {
   showNotification,
   handleError,
@@ -1749,7 +1750,14 @@ export default {
         this.refreshGroupHeaders();
       } catch (error) {
         console.error("User details fetch failed:", error.code, error.message);
-        showNotification("User details fetch failed.", "error");
+        // Staff get the technical cause in the toast, so screenshots they
+        // share carry the diagnostic info.
+        const detail = useUserStore().isStaff
+          ? ` (${[error.code, error.response?.status, error.message]
+              .filter(Boolean)
+              .join(", ")})`
+          : "";
+        showNotification(`User details fetch failed.${detail}`, "error");
         this.isStaffUser = false;
       }
     },
