@@ -220,3 +220,4 @@ def compute_plate_coords(request_names):
 def compute_plate_coord(request_name, record_type, pk):
     """Single-record convenience wrapper around compute_plate_coords."""
     return compute_plate_coords([request_name])[(request_name, record_type, pk)]
+
