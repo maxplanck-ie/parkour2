@@ -1210,6 +1210,90 @@ class TestRequests(BaseTestCase):
         response = self.client.delete("/api/requests/-1/")
         self.assertEqual(response.status_code, 404)
 
+    def _edit_request(self, req, library, **changes):
+        data = {
+            "description": req.description,
+            "records": [{"pk": library.pk, "record_type": "Library"}],
+        }
+        data.update(changes)
+        return self.client.post(
+            f"/api/requests/{req.pk}/edit/", {"data": json.dumps(data)}
+        )
+
+    def _locked_request(self, user):
+        """A request whose records were submitted (no status 0 left)."""
+        req = create_request(user)
+        library = create_library(get_random_name(), status=2)
+        req.libraries.add(library)
+        return req, library
+
+    def test_owner_edits_locked_request_only_related_projects(self):
+        req, library = self._locked_request(self.non_staff)
+        other = create_request(self.non_staff)
+        self.client.login(email="non-staff@test.io", password="test")
+
+        denied = self._edit_request(req, library, description="changed")
+        self.assertEqual(denied.status_code, 403)
+        req.refresh_from_db()
+        self.assertNotEqual(req.description, "changed")
+
+        related = self._edit_request(req, library, related_requests=[other.pk])
+        self.assertEqual(related.status_code, 200, related.content)
+        self.assertIn(other, req.related_requests.all())
+
+    def test_pi_cannot_edit_locked_group_request(self):
+        org = Organization.objects.create(name=get_random_name())
+        pi = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
+        pi_user = self.create_user("pi2@bar.io", "foo-foo", is_staff=False)
+        self.non_staff.pi = pi
+        self.non_staff.save()
+        pi_user.pi = pi
+        pi_user.is_pi = True
+        pi_user.save()
+        req, library = self._locked_request(self.non_staff)
+        self.client.login(email="pi2@bar.io", password="foo-foo")
+
+        response = self._edit_request(req, library, description="changed")
+        self.assertEqual(response.status_code, 403)
+
+    def test_staff_can_always_edit(self):
+        req, library = self._locked_request(self.non_staff)
+        response = self._edit_request(req, library, description="staff edit")
+        self.assertEqual(response.status_code, 200)
+        req.refresh_from_db()
+        self.assertEqual(req.description, "staff edit")
+
+    def test_owner_edits_open_request_but_not_staff_only_fields(self):
+        req = create_request(self.non_staff)
+        library = create_library(get_random_name(), status=0)
+        req.libraries.add(library)
+        self.client.login(email="non-staff@test.io", password="test")
+        before = (req.filepaths, req.metapaths)
+
+        response = self._edit_request(
+            req, library, description="new text", sequenced=True,
+            filepaths=[{"data": "/x"}], metapaths={"a": 1},
+        )
+        self.assertEqual(response.status_code, 200)
+        req.refresh_from_db()
+        self.assertEqual(req.description, "new text")
+        self.assertFalse(req.sequenced)
+        self.assertEqual((req.filepaths, req.metapaths), before)
+
+    def test_upload_deep_sequencing_request_is_gone(self):
+        """Approval happens through the emailed token, not by uploading a file."""
+        req = create_request(self.non_staff)
+        library = create_library(get_random_name(), status=0)
+        req.libraries.add(library)
+        self.client.login(email="non-staff@test.io", password="test")
+        response = self.client.post(
+            f"/api/requests/{req.pk}/upload_deep_sequencing_request/",
+            {"file": SimpleUploadedFile("signed.pdf", b"%PDF-1.4")},
+        )
+        self.assertEqual(response.status_code, 404)
+        library.refresh_from_db()
+        self.assertEqual(library.status, 0)
+
     def test_put_and_patch_are_not_available(self):
         """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
         other = self.create_user("other@bar.io", "foo-foo", is_staff=False)

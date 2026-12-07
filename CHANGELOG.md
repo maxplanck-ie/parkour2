@@ -2,7 +2,7 @@
 
 Unreleased
 ==========
-- Security: requests can no longer be changed through the generic update call of the API (the Save button is unaffected), and users can no longer delete a request once its libraries or samples have been submitted; only staff can. (PR #427)
+- Security: once a request's libraries or samples have been submitted, only staff can change or delete it; owners and PIs can then only edit its related projects. Uploading a signed request form no longer approves a request (approval is done through the emailed link). Requests can no longer be changed through the generic update call of the API (the Save button is unaffected). (PR #427)
 - Security: the sample/library list and the requester's contact details of a request are only returned to its owner, the owner's PI group and staff; other users get "not found". (PR #422)
 - Security: researchers and PIs can no longer read, change or delete libraries and samples of other people's requests through the API. They see only their own requests (PIs: their group's); staff are unchanged. (PR #421)
 - Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date. (PR #416)
