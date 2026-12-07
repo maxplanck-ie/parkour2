@@ -46,7 +46,6 @@ def _mock_libraries_and_samples_for_ro_crate(page: Page, status=6):
                 "USER": {
                     "id": 1,
                     "is_staff": True,
-                    "paperless_approval": False,
                 }
             }
         ),

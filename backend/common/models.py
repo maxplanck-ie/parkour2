@@ -167,13 +167,6 @@ class User(AbstractEmailUser):
             membership = None
         return membership
 
-    @property
-    def paperless_approval(self):
-        """
-        Deprecated. Paperless approval is the only way from now on.
-        """
-        return True
-
     def __str__(self):
         this_user_email = self.email
         if not '"' in this_user_email:

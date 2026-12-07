@@ -845,10 +845,6 @@ export default {
     requestContext: {
       type: Object,
       default: null
-    },
-    paperlessApproval: {
-      type: Boolean,
-      default: false
     }
   },
   setup() {

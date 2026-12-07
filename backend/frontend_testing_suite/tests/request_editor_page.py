@@ -182,10 +182,8 @@ def test_compose_email_stub():
 
 
 def test_solicit_approval_stub():
-    # request-solicit-approval shares compose-email's real-SMTP risk above,
-    # and is additionally gated behind a paperlessApproval user flag whose
-    # fixture truthiness is unverified. Needs both resolved before this can
-    # be a real test.
+    # request-solicit-approval shares compose-email's real-SMTP risk above.
+    # Needs that resolved before this can be a real test.
     pass
 
 
