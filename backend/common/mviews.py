@@ -189,6 +189,7 @@ def refresh_now_blocking(full_refresh: bool = True) -> None:
     _ensure_denormalized_tables_exist()
     _execute_full_refresh()
 
+
 def refresh_batched(
     concurrently: bool = True,
     delay: float = 2.0,
