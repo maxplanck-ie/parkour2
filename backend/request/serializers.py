@@ -134,6 +134,20 @@ class RequestSerializer(ModelSerializer):
             elif obj["record_type"] == "Sample":
                 samples.append(int(obj["pk"]))
 
+        self._reject_attached_elsewhere(
+            Request.libraries.through, "library_id", libraries, "records"
+        )
+        self._reject_attached_elsewhere(
+            Request.samples.through, "sample_id", samples, "records"
+        )
+        try:
+            file_ids = [int(file_id) for file_id in files]
+        except (TypeError, ValueError):
+            raise ValidationError({"files": ["File ids must be integers."]})
+        self._reject_attached_elsewhere(
+            Request.files.through, "filerequest_id", file_ids, "files"
+        )
+
         internal_value.update(
             {
                 "libraries": libraries,
@@ -144,6 +158,20 @@ class RequestSerializer(ModelSerializer):
         )
 
         return internal_value
+
+    def _reject_attached_elsewhere(self, through, field, ids, key):
+        """Libraries, samples and files may only be attached to one request.
+
+        Without this, anyone could attach another user's records (and then read,
+        edit or delete them through their own request) by guessing their pks.
+        """
+        taken = through.objects.filter(**{f"{field}__in": ids})
+        if self.instance is not None:
+            taken = taken.exclude(request_id=self.instance.pk)
+        if taken.exists():
+            raise ValidationError(
+                {key: ["Some selected items already belong to another request."]}
+            )
 
     @staticmethod
     def _apply_file_types(instance, file_types):

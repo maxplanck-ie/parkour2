@@ -467,6 +467,32 @@ class TestApprovalFlow(BaseTestCase):
 # Views
 
 
+class TestApproveEndpointIsTokenOnly(BaseTestCase):
+    """Only the token link is anonymous; no other method or route is open."""
+
+    def test_anonymous_cannot_create_or_list_requests(self):
+        user = self.create_user("someone@bar.io", "foo-foo", is_staff=False)
+        before = Request.objects.count()
+        response = self.client.post(
+            "/api/approve/",
+            data=json.dumps(
+                {
+                    "user": user.pk,
+                    "records": [{"pk": create_library(get_random_name()).pk}],
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertIn(response.status_code, (404, 405))
+        self.assertEqual(Request.objects.count(), before)
+        self.assertIn(self.client.get("/api/approve/").status_code, (404, 405))
+
+    def test_this_is_still_anonymous(self):
+        """The approval link stays reachable without a session (bad token: 4xx)."""
+        response = self.client.get("/api/approve/this/", {"pk": 1, "token": "x"})
+        self.assertNotIn(response.status_code, (401, 403, 404, 405))
+
+
 class TestRequests(BaseTestCase):
     def setUp(self):
         self.user = self.create_user()
@@ -1210,6 +1236,139 @@ class TestRequests(BaseTestCase):
         response = self.client.delete("/api/requests/-1/")
         self.assertEqual(response.status_code, 404)
 
+    def _edit_request(self, req, library, **changes):
+        data = {
+            "description": req.description,
+            "records": [{"pk": library.pk, "record_type": "Library"}],
+        }
+        data.update(changes)
+        return self.client.post(
+            f"/api/requests/{req.pk}/edit/", {"data": json.dumps(data)}
+        )
+
+    def _locked_request(self, user):
+        """A request whose records were submitted (no status 0 left)."""
+        req = create_request(user)
+        library = create_library(get_random_name(), status=2)
+        req.libraries.add(library)
+        return req, library
+
+    def test_owner_edits_locked_request_only_related_projects(self):
+        req, library = self._locked_request(self.non_staff)
+        other = create_request(self.non_staff)
+        self.client.login(email="non-staff@test.io", password="test")
+
+        denied = self._edit_request(req, library, description="changed")
+        self.assertEqual(denied.status_code, 409)
+        req.refresh_from_db()
+        self.assertNotEqual(req.description, "changed")
+
+        related = self._edit_request(req, library, related_requests=[other.pk])
+        self.assertEqual(related.status_code, 200, related.content)
+        self.assertIn(other, req.related_requests.all())
+
+    def test_pi_cannot_edit_locked_group_request(self):
+        org = Organization.objects.create(name=get_random_name())
+        pi = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        pi_user = self.create_user("pi2@bar.io", "foo-foo", is_staff=False)
+        self.non_staff.pi = pi
+        self.non_staff.save()
+        pi_user.pi = pi
+        pi_user.is_pi = True
+        pi_user.save()
+        req, library = self._locked_request(self.non_staff)
+        self.client.login(email="pi2@bar.io", password="foo-foo")
+
+        response = self._edit_request(req, library, description="changed")
+        self.assertEqual(response.status_code, 409)
+
+    def test_staff_can_always_edit(self):
+        req, library = self._locked_request(self.non_staff)
+        response = self._edit_request(req, library, description="staff edit")
+        self.assertEqual(response.status_code, 200)
+        req.refresh_from_db()
+        self.assertEqual(req.description, "staff edit")
+
+    def test_owner_edits_open_request_but_not_staff_only_fields(self):
+        req = create_request(self.non_staff)
+        library = create_library(get_random_name(), status=0)
+        req.libraries.add(library)
+        self.client.login(email="non-staff@test.io", password="test")
+        before = (req.filepaths, req.metapaths)
+
+        response = self._edit_request(
+            req,
+            library,
+            description="new text",
+            sequenced=True,
+            filepaths=[{"data": "/x"}],
+            metapaths={"a": 1},
+        )
+        self.assertEqual(response.status_code, 200)
+        req.refresh_from_db()
+        self.assertEqual(req.description, "new text")
+        self.assertFalse(req.sequenced)
+        self.assertEqual((req.filepaths, req.metapaths), before)
+
+    def test_upload_deep_sequencing_request_is_gone(self):
+        """Approval happens through the emailed token, not by uploading a file."""
+        req = create_request(self.non_staff)
+        library = create_library(get_random_name(), status=0)
+        req.libraries.add(library)
+        self.client.login(email="non-staff@test.io", password="test")
+        response = self.client.post(
+            f"/api/requests/{req.pk}/upload_deep_sequencing_request/",
+            {"file": SimpleUploadedFile("signed.pdf", b"%PDF-1.4")},
+        )
+        self.assertEqual(response.status_code, 404)
+        library.refresh_from_db()
+        self.assertEqual(library.status, 0)
+
+    def test_put_and_patch_are_not_available(self):
+        """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        mine = create_request(self.non_staff)
+        library = create_library(get_random_name())
+        mine.libraries.add(library)
+        self.client.login(email="non-staff@test.io", password="test")
+        body = json.dumps(
+            {
+                "user": other.pk,
+                "description": "x",
+                "records": [{"pk": library.pk, "record_type": "Library"}],
+            }
+        )
+        for method in (self.client.put, self.client.patch):
+            response = method(
+                f"/api/requests/{mine.pk}/", body, content_type="application/json"
+            )
+            self.assertEqual(response.status_code, 405)
+        mine.refresh_from_db()
+        self.assertEqual(mine.user_id, self.non_staff.pk)
+
+    def test_owner_deletes_open_request_but_not_a_locked_one(self):
+        """Status 0 = still editable; once records advance, only staff delete."""
+        open_request = create_request(self.non_staff)
+        open_request.libraries.add(create_library(get_random_name(), status=0))
+        locked = create_request(self.non_staff)
+        locked.libraries.add(create_library(get_random_name(), status=2))
+        self.client.login(email="non-staff@test.io", password="test")
+
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{open_request.pk}/").status_code, 204
+        )
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{locked.pk}/").status_code, 409
+        )
+        self.assertTrue(Request.objects.filter(pk=locked.pk).exists())
+
+        self.login()  # staff
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{locked.pk}/").status_code, 204
+        )
+
     def test_get_records(self):
         """Ensure get request's records behaves correctly."""
         request = create_request(self.user)
@@ -1223,6 +1382,118 @@ class TestRequests(BaseTestCase):
         records = [x["name"] for x in response.json()]
         self.assertIn(library.name, records)
         self.assertIn(sample.name, records)
+
+    def test_get_records_and_contact_details_scoped_to_visible_requests(self):
+        """A non-staff user gets 404 for another user's request, 200 for own."""
+        owner = self.create_user("owner@bar.io", "foo-foo", is_staff=False)
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        own_request = create_request(owner)
+        foreign_request = create_request(other)
+        foreign_request.samples.add(create_sample(get_random_name()))
+
+        self.client.login(email="owner@bar.io", password="foo-foo")
+        for action in ("get_records", "get_contact_details"):
+            own = self.client.get(f"/api/requests/{own_request.pk}/{action}/")
+            foreign = self.client.get(f"/api/requests/{foreign_request.pk}/{action}/")
+            self.assertEqual(own.status_code, 200, action)
+            self.assertEqual(foreign.status_code, 404, action)
+
+        self.login()
+        staff = self.client.get(
+            f"/api/requests/{foreign_request.pk}/get_contact_details/"
+        )
+        self.assertEqual(staff.status_code, 200)
+
+    def test_pi_gets_group_contact_details_not_other_groups(self):
+        """A PI account reaches requests of its group only."""
+        org = Organization.objects.create(name=get_random_name())
+        pi_a = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        pi_b = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        pi_user = self.create_user("pi@bar.io", "foo-foo", is_staff=False)
+        member = self.create_user("member@bar.io", "foo-foo", is_staff=False)
+        outsider = self.create_user("out@bar.io", "foo-foo", is_staff=False)
+        for user, pi in ((pi_user, pi_a), (member, pi_a), (outsider, pi_b)):
+            user.pi = pi
+            user.save()
+        pi_user.is_pi = True
+        pi_user.save()
+        group_request = create_request(member)
+        other_request = create_request(outsider)
+
+        self.client.login(email="pi@bar.io", password="foo-foo")
+        for action in ("get_records", "get_contact_details"):
+            group = self.client.get(f"/api/requests/{group_request.pk}/{action}/")
+            other = self.client.get(f"/api/requests/{other_request.pk}/{action}/")
+            self.assertEqual(group.status_code, 200, action)
+            self.assertEqual(other.status_code, 404, action)
+
+    def _records_payload(self, library=None, files=None):
+        data = {
+            "description": get_random_name(),
+            "records": (
+                [{"pk": library.pk, "record_type": "Library"}] if library else []
+            ),
+        }
+        if files:
+            data["files"] = [f.pk for f in files]
+        return {"data": json.dumps(data)}
+
+    def test_cannot_attach_records_of_another_request(self):
+        """Create/edit refuse libraries and files that belong to another request."""
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        foreign_request = create_request(other)
+        foreign_library = create_library(get_random_name())
+        foreign_file = FileRequest.objects.create(name="foreign.pdf")
+        foreign_request.libraries.add(foreign_library)
+        foreign_request.files.add(foreign_file)
+
+        mine = create_request(self.non_staff)
+        own_library = create_library(get_random_name())
+        mine.libraries.add(own_library)
+        self.client.login(email="non-staff@test.io", password="test")
+
+        create = self.client.post(
+            "/api/requests/", self._records_payload(foreign_library)
+        )
+        self.assertEqual(create.status_code, 400)
+
+        edit_lib = self.client.post(
+            f"/api/requests/{mine.pk}/edit/", self._records_payload(foreign_library)
+        )
+        self.assertEqual(edit_lib.status_code, 400)
+
+        edit_file = self.client.post(
+            f"/api/requests/{mine.pk}/edit/",
+            self._records_payload(own_library, [foreign_file]),
+        )
+        self.assertEqual(edit_file.status_code, 400)
+
+        self.assertEqual(foreign_library.request.count(), 1)
+        self.assertEqual(foreign_file.request.count(), 1)
+        self.assertEqual(list(mine.libraries.all()), [own_library])
+
+    def test_edit_keeps_own_records(self):
+        """Re-submitting the request's own records and files still works."""
+        mine = create_request(self.non_staff)
+        library = create_library(get_random_name())
+        request_file = FileRequest.objects.create(name="own.pdf")
+        mine.libraries.add(library)
+        mine.files.add(request_file)
+        self.client.login(email="non-staff@test.io", password="test")
+
+        response = self.client.post(
+            f"/api/requests/{mine.pk}/edit/",
+            self._records_payload(library, [request_file]),
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_get_contact_details_unknown_request(self):
+        response = self.client.get("/api/requests/999999/get_contact_details/")
+        self.assertEqual(response.status_code, 404)
 
     def test_get_files(self):
         """Ensure get request's files behaves correctly."""

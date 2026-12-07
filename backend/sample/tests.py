@@ -1,5 +1,6 @@
 import json
 
+from common.models import Organization, PrincipalInvestigator
 from common.tests import BaseTestCase
 from common.utils import get_random_name
 from django.contrib.auth import get_user_model
@@ -436,3 +437,124 @@ class TestSamples(BaseTestCase):
             )
         )
         self.assertEqual(response.status_code, 404)
+
+
+class TestSampleObjectPermissions(BaseTestCase):
+    """A non-staff user must only reach samples of their own requests."""
+
+    def setUp(self):
+        self.owner = self.create_user("owner@bar.io", "foo-foo", is_staff=False)
+        self.other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        self.staff = self.create_user("staff@bar.io", "foo-foo", is_staff=True)
+
+        self.own_sample = create_sample(self._get_random_name())
+        self.foreign_sample = create_sample(self._get_random_name())
+        Request(user=self.owner).save()
+        Request(user=self.other).save()
+        Request.objects.get(user=self.owner).samples.add(self.own_sample)
+        Request.objects.get(user=self.other).samples.add(self.foreign_sample)
+
+        self.client.login(email="owner@bar.io", password="foo-foo")
+
+    def _edit(self, sample):
+        return self.client.post(
+            reverse("samples-edit"),
+            {
+                "data": json.dumps(
+                    [
+                        {
+                            "pk": sample.pk,
+                            "name": "hijacked",
+                            "organism": sample.organism.pk,
+                            "measured_value": 1.0,
+                            "read_length": sample.read_length.pk,
+                            "sequencing_depth": 1,
+                            "library_protocol": sample.library_protocol.pk,
+                            "analysis_type": sample.analysis_type.pk,
+                            "nucleic_acid_type": sample.nucleic_acid_type.pk,
+                        }
+                    ]
+                )
+            },
+        )
+
+    def test_list_only_own_samples(self):
+        response = self.client.get(reverse("samples-list"))
+        pks = [item["pk"] for item in response.json()["data"]]
+        self.assertEqual(pks, [self.own_sample.pk])
+
+    def test_retrieve_own_and_foreign(self):
+        own = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.own_sample.pk})
+        )
+        foreign = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.foreign_sample.pk})
+        )
+        self.assertEqual(own.status_code, 200)
+        self.assertEqual(foreign.status_code, 404)
+
+    def test_delete_foreign_sample(self):
+        response = self.client.delete(
+            reverse("samples-detail", kwargs={"pk": self.foreign_sample.pk})
+        )
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Sample.objects.filter(pk=self.foreign_sample.pk).exists())
+
+    def test_edit_foreign_sample(self):
+        self._edit(self.foreign_sample)
+        self.foreign_sample.refresh_from_db()
+        self.assertNotEqual(self.foreign_sample.name, "hijacked")
+
+    def test_staff_still_sees_everything(self):
+        self.client.login(email="staff@bar.io", password="foo-foo")
+        response = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.foreign_sample.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+
+
+class TestSamplePiPermissions(BaseTestCase):
+    """A PI account reaches the samples of its group, not of other groups."""
+
+    def setUp(self):
+        org = Organization.objects.create(name=self._get_random_name())
+        pi_a = PrincipalInvestigator.objects.create(
+            name=self._get_random_name(), organization=org
+        )
+        pi_b = PrincipalInvestigator.objects.create(
+            name=self._get_random_name(), organization=org
+        )
+        self.pi_user = self.create_user("pi@bar.io", "foo-foo", is_staff=False)
+        self.member = self.create_user("member@bar.io", "foo-foo", is_staff=False)
+        self.outsider = self.create_user("out@bar.io", "foo-foo", is_staff=False)
+        for user, pi in (
+            (self.pi_user, pi_a),
+            (self.member, pi_a),
+            (self.outsider, pi_b),
+        ):
+            user.pi = pi
+            user.save()
+        self.pi_user.is_pi = True
+        self.pi_user.save()
+
+        self.group_sample = create_sample(self._get_random_name())
+        self.other_sample = create_sample(self._get_random_name())
+        Request.objects.create(user=self.member).samples.add(self.group_sample)
+        Request.objects.create(user=self.outsider).samples.add(self.other_sample)
+
+        self.client.login(email="pi@bar.io", password="foo-foo")
+
+    def test_pi_list_only_group_samples(self):
+        response = self.client.get(reverse("samples-list"))
+        pks = [item["pk"] for item in response.json()["data"]]
+        self.assertEqual(pks, [self.group_sample.pk])
+
+    def test_pi_retrieve_group_and_other_group(self):
+        group = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.group_sample.pk})
+        )
+        other = self.client.get(
+            reverse("samples-detail", kwargs={"pk": self.other_sample.pk})
+        )
+        self.assertEqual(group.status_code, 200)
+        self.assertEqual(other.status_code, 404)

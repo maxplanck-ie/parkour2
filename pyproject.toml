@@ -1,0 +1,169 @@
+# unref dead-code config for Parkour2.
+# Run from repo root: uvx unref backend
+#
+# Convention: this file is named pyproject.toml at the repo root, so unref
+# finds it automatically. Paths are relative to this directory.
+#
+# The backend is a Django project: most "used" code is referenced by name at
+# runtime (admin attributes, DRF serializer methods, settings variables,
+# test classes). The per-app overrides below list those framework-read
+# names so unref does not report in-use code as dead.
+
+# Django settings module (non-standard location)
+[tool.unref.frameworks.django]
+settings = ["backend/config/settings/base.py"]
+
+# Global patterns used by Django/DRF frameworks
+[tool.unref]
+used-decorators = ["admin.register"]
+used-names = [
+    "get_*",              # DRF serializer get_<field> methods
+    "to_internal_value",  # DRF serializer input validation
+    "to_representation",  # DRF serializer output shaping
+    "*Admin",             # Django admin classes
+    "*Resource",          # django-import-export resources
+    "*Middleware",        # Django middleware
+    "Report",             # FPDF report class
+    "handle",             # Management command entry point
+    "add_arguments",      # Management command CLI args
+]
+
+# Exclude demo settings (demo-only environment variables)
+exclude = ["backend/config/settings/demo.py"]
+
+# Django admin: ModelAdmin attributes and methods the admin site reads by name
+[[tool.unref.overrides]]
+paths = [
+    "backend/common/admin.py", "backend/flowcell/admin.py",
+    "backend/invoicing/admin.py", "backend/index_generator/admin.py",
+    "backend/library/admin.py", "backend/library_preparation/admin.py",
+    "backend/library_sample_shared/admin.py", "backend/pooling/admin.py",
+    "backend/request/admin.py", "backend/sample/admin.py",
+]
+used-names = [
+    "list_display", "list_display_links", "list_editable", "list_filter",
+    "list_select_related", "list_per_page", "list_max_show_all",
+    "actions",
+    "fieldsets", "fields", "exclude", "readonly_fields", "prepopulated_fields",
+    "filter_horizontal", "filter_vertical", "radio_fields", "autocomplete_fields",
+    "formfield_overrides", "inlines",
+    "search_fields", "search_help_text", "ordering", "sortable_by",
+    "has_add_permission", "has_change_permission", "has_delete_permission",
+    "has_module_permission", "has_view_permission",
+    "queryset", "get_queryset", "get_ordering", "get_search_results",
+    "save_model", "save_related", "save_formset", "delete_model", "delete_queryset",
+    "formfield_for_choice_field", "formfield_for_foreignkey", "formfield_for_manytomany",
+    "get_changelist", "get_changelist_form", "get_changelist_formset",
+    "get_form", "get_formsets_with_inlines", "get_inline_instances",
+    "get_list_display", "get_list_display_links", "get_list_filter",
+    "get_readonly_fields", "get_prepopulated_fields", "get_fieldsets",
+    "get_actions", "get_action_choices", "get_urls",
+    "response_add", "response_change", "response_delete",
+    "delete_view", "change_view", "render_change_form",
+    "can_delete", "extra", "max_num", "min_num",
+    "add_form", "add_fieldsets", "change_password_form",
+    "choices", "lookups", "title", "parameter_name",
+    "clean_password2", "cost_units", "request_name",
+    "save_m2m", "skip_unchanged", "report_dbl_errors",
+    "resource_class",  # django-import-export
+    "IndexI7Inline",
+]
+
+# DRF views: attributes the framework reads by name
+[[tool.unref.overrides]]
+paths = [
+    "backend/common/views.py", "backend/flowcell/views.py",
+    "backend/incoming_libraries/views.py", "backend/index_generator/views.py",
+    "backend/invoicing/views.py", "backend/library/views.py",
+    "backend/library_preparation/views.py", "backend/library_sample_shared/views.py",
+    "backend/pooling/views.py", "backend/request/views.py",
+    "backend/sample/views.py", "backend/usage/views.py",
+]
+used-names = [
+    "queryset", "serializer_class", "lookup_field", "lookup_url_kwarg",
+    "filter_backends", "filterset_class", "search_fields", "ordering_fields",
+    "pagination_class", "page_size", "page_size_query_param", "max_page_size",
+    "permission_classes", "authentication_classes", "throttle_classes",
+    "parser_classes", "renderer_classes", "content_negotiation_class",
+    "enforce_csrf", "form_valid", "output_field", "function", "list",
+    # logger variables (side-effect: module import configures logging)
+    "logger",
+    # imports kept for documentation / future use
+    "ReadLength", "IndexI7", "IndexI5", "IndexType", "Sample", "AnalysisType",
+]
+
+# DRF serializers: Meta and SerializerMethodField callbacks
+[[tool.unref.overrides]]
+paths = [
+    "backend/flowcell/serializers.py", "backend/invoicing/serializers.py",
+    "backend/library/serializers.py", "backend/library_preparation/serializers.py",
+    "backend/library_sample_shared/serializers.py",
+    "backend/metadata_exporter/serializers.py", "backend/pooling/serializers.py",
+    "backend/request/serializers.py", "backend/sample/serializers.py",
+]
+used-names = ["*"]
+
+# Django models: Meta attributes and model methods called by name
+[[tool.unref.overrides]]
+paths = [
+    "backend/common/models.py", "backend/flowcell/models.py",
+    "backend/index_generator/models.py", "backend/invoicing/models.py",
+    "backend/library/models.py", "backend/library_preparation/models.py",
+    "backend/library_sample_shared/models.py", "backend/pooling/models.py",
+    "backend/request/models.py", "backend/sample/models.py",
+    "backend/usage/models.py",
+]
+used-names = ["db_table", "ordering", "verbose_name", "verbose_name_plural",
+    "unique_together", "constraints", "indexes", "default_related_name",
+    "get_measuring_unit_details", "get_index_type_format", "clean",
+]
+
+# django-import-export resources referenced from admin.py
+[[tool.unref.overrides]]
+paths = ["backend/request/resources.py"]
+used-names = ["*"]
+
+# Logging handler configured via settings.LOGGING
+[[tool.unref.overrides]]
+paths = ["backend/common/logger"]
+used-names = ["*"]
+
+# Guarded delete mixin - methods Django admin calls
+[[tool.unref.overrides]]
+paths = ["backend/common/guarded_delete.py"]
+used-names = ["delete_model", "delete_view", "get_actions"]
+
+# FPDF Report classes - methods framework calls by name
+[[tool.unref.overrides]]
+paths = ["backend/request/views.py", "backend/library/ro_crate.py"]
+used-names = ["header", "footer", "page_header", "text_block", "generate_html_table", "core_fonts_encoding"]
+
+# Form validation methods
+[[tool.unref.overrides]]
+paths = ["backend/library_sample_shared/forms.py"]
+used-names = ["clean"]
+
+# Middleware logger attribute
+[[tool.unref.overrides]]
+paths = ["backend/extra/middleware.py"]
+used-names = ["logger"]
+
+# Settings variables read by Django framework
+[[tool.unref.overrides]]
+paths = ["backend/config/settings/dev.py", "backend/config/settings/prod.py", "backend/config/settings/testing.py"]
+used-names = ["DEBUG", "hostname", "MIGRATION_LINTER_OPTIONS"]
+
+# Playwright e2e tests and Django tests.py-based test classes
+# (test discovery here is not pytest's default naming in several apps)
+[[tool.unref.overrides]]
+paths = [
+    "backend/frontend_testing_suite", "backend/common/tests",
+    "backend/flowcell/tests.py", "backend/incoming_libraries/tests.py",
+    "backend/index_generator/tests.py", "backend/invoicing/tests.py",
+    "backend/library/tests.py", "backend/library_preparation/tests.py",
+    "backend/library_sample_shared/tests.py", "backend/library_sample_shared/tests_m2m.py",
+    "backend/pooling/tests.py", "backend/request/tests.py", "backend/sample/tests.py",
+    "backend/stats/tests.py", "backend/usage/tests.py",
+    "backend/extra/test_middleware.py",
+]
+used-names = ["*"]
