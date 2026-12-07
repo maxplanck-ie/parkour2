@@ -1298,6 +1298,66 @@ class TestRequests(BaseTestCase):
             self.assertEqual(group.status_code, 200, action)
             self.assertEqual(other.status_code, 404, action)
 
+    def _records_payload(self, library=None, files=None):
+        data = {
+            "description": get_random_name(),
+            "records": (
+                [{"pk": library.pk, "record_type": "Library"}] if library else []
+            ),
+        }
+        if files:
+            data["files"] = [f.pk for f in files]
+        return {"data": json.dumps(data)}
+
+    def test_cannot_attach_records_of_another_request(self):
+        """Create/edit refuse libraries and files that belong to another request."""
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        foreign_request = create_request(other)
+        foreign_library = create_library(get_random_name())
+        foreign_file = FileRequest.objects.create(name="foreign.pdf")
+        foreign_request.libraries.add(foreign_library)
+        foreign_request.files.add(foreign_file)
+
+        mine = create_request(self.non_staff)
+        own_library = create_library(get_random_name())
+        mine.libraries.add(own_library)
+        self.client.login(email="non-staff@test.io", password="test")
+
+        create = self.client.post(
+            "/api/requests/", self._records_payload(foreign_library)
+        )
+        self.assertEqual(create.status_code, 400)
+
+        edit_lib = self.client.post(
+            f"/api/requests/{mine.pk}/edit/", self._records_payload(foreign_library)
+        )
+        self.assertEqual(edit_lib.status_code, 400)
+
+        edit_file = self.client.post(
+            f"/api/requests/{mine.pk}/edit/",
+            self._records_payload(own_library, [foreign_file]),
+        )
+        self.assertEqual(edit_file.status_code, 400)
+
+        self.assertEqual(foreign_library.request.count(), 1)
+        self.assertEqual(foreign_file.request.count(), 1)
+        self.assertEqual(list(mine.libraries.all()), [own_library])
+
+    def test_edit_keeps_own_records(self):
+        """Re-submitting the request's own records and files still works."""
+        mine = create_request(self.non_staff)
+        library = create_library(get_random_name())
+        request_file = FileRequest.objects.create(name="own.pdf")
+        mine.libraries.add(library)
+        mine.files.add(request_file)
+        self.client.login(email="non-staff@test.io", password="test")
+
+        response = self.client.post(
+            f"/api/requests/{mine.pk}/edit/",
+            self._records_payload(library, [request_file]),
+        )
+        self.assertEqual(response.status_code, 200)
+
     def test_get_contact_details_unknown_request(self):
         response = self.client.get("/api/requests/999999/get_contact_details/")
         self.assertEqual(response.status_code, 404)
