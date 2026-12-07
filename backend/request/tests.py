@@ -1326,6 +1326,33 @@ class TestRequests(BaseTestCase):
         library.refresh_from_db()
         self.assertEqual(library.status, 0)
 
+    def test_upload_files_requires_csrf_token(self):
+        """A cross-site page cannot upload as the logged-in user."""
+        from django.test import Client, override_settings
+
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                client = Client(enforce_csrf_checks=True)
+                client.login(email="non-staff@test.io", password="test")
+
+                def post(**extra):
+                    return client.post(
+                        "/api/requests/upload_files/",
+                        {
+                            "files": SimpleUploadedFile("a.txt", b"x"),
+                            "file_types": json.dumps(["Custom_Report"]),
+                        },
+                        **extra,
+                    )
+
+                self.assertEqual(post().status_code, 403)
+                self.assertEqual(FileRequest.objects.count(), 0)
+
+                token = client.get("/login/").cookies["csrftoken"].value
+                ok = post(HTTP_X_CSRFTOKEN=token)
+                self.assertEqual(ok.status_code, 200, ok.content)
+                self.assertTrue(ok.json()["success"])
+
     def test_put_and_patch_are_not_available(self):
         """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
         other = self.create_user("other@bar.io", "foo-foo", is_staff=False)

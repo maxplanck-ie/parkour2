@@ -13,7 +13,7 @@ from urllib.parse import quote, urlencode
 from common.mviews import refresh_batched
 from common.serializers import UserSerializer
 from common.utils import retrieve_group_items
-from common.views import CsrfExemptSessionAuthentication, StandardResultsSetPagination
+from common.views import StandardResultsSetPagination
 from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -602,11 +602,7 @@ class RequestViewSet(viewsets.ModelViewSet):
         serializer = RequestFileSerializer(files, many=True)
         return Response(serializer.data)
 
-    @action(
-        methods=["post"],
-        detail=False,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
+    @action(methods=["post"], detail=False)
     def upload_files(self, request):
         file_ids = []
         files = request.FILES.getlist("files")

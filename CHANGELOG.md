@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Security: uploading request attachments now requires the CSRF token the application already sends, so another website cannot upload files in a logged-in user's name.
 - Libraries and Samples: the page now asks the server who is logged in once instead of twice, so a staff user can no longer be shown the non-staff view when the second request fails. If the request fails, the error message now includes the technical cause (error code, HTTP status, message) for all users, so screenshots help us diagnose it. (PR #429)
 - Performance: data sent by the server (for example the Libraries and Samples table, about 7 MB) is now compressed in transit, about 19 times smaller, so pages load faster and fail less often on slow or unstable connections (VPN, Wi-Fi), where "Network Error" / "User details fetch failed" could appear. (PR #428)
 - Security: once a request's libraries or samples have been submitted, only staff can change or delete it; owners and PIs can then only edit its related projects. Uploading a signed request form no longer approves a request (approval is done through the emailed link). Requests can no longer be changed through the generic update call of the API (the Save button is unaffected). (PR #427)
