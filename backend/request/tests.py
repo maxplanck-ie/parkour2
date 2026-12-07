@@ -1233,7 +1233,7 @@ class TestRequests(BaseTestCase):
         self.client.login(email="non-staff@test.io", password="test")
 
         denied = self._edit_request(req, library, description="changed")
-        self.assertEqual(denied.status_code, 403)
+        self.assertEqual(denied.status_code, 409)
         req.refresh_from_db()
         self.assertNotEqual(req.description, "changed")
 
@@ -1256,7 +1256,7 @@ class TestRequests(BaseTestCase):
         self.client.login(email="pi2@bar.io", password="foo-foo")
 
         response = self._edit_request(req, library, description="changed")
-        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.status_code, 409)
 
     def test_staff_can_always_edit(self):
         req, library = self._locked_request(self.non_staff)
@@ -1334,7 +1334,7 @@ class TestRequests(BaseTestCase):
             self.client.delete(f"/api/requests/{open_request.pk}/").status_code, 204
         )
         self.assertEqual(
-            self.client.delete(f"/api/requests/{locked.pk}/").status_code, 403
+            self.client.delete(f"/api/requests/{locked.pk}/").status_code, 409
         )
         self.assertTrue(Request.objects.filter(pk=locked.pk).exists())
 

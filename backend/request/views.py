@@ -43,7 +43,6 @@ from library_sample_shared.serializers import LibraryProtocolSerializer
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
@@ -300,8 +299,15 @@ class RequestViewSet(viewsets.ModelViewSet):
         if not request.user.is_staff and self.get_serializer().get_restrict_permissions(
             instance
         ):
-            raise PermissionDenied(
-                "This request is already being processed; ask the facility."
+            return Response(
+                {
+                    "success": False,
+                    "message": (
+                        "This request is already being processed; ask the facility."
+                    ),
+                },
+                # Not 403: the frontend reads a 403 as "session expired".
+                409,
             )
         return super().destroy(request, *args, **kwargs)
 
@@ -386,7 +392,8 @@ class RequestViewSet(viewsets.ModelViewSet):
                         ),
                         "errors": {"locked": changed},
                     },
-                    403,
+                    # Not 403: the frontend reads a 403 as "session expired".
+                    409,
                 )
 
         if request.user.is_staff and post_data.get("user"):
