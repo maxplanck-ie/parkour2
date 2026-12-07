@@ -1,9 +1,6 @@
 import random
-import re
 import string
-from time import time
 
-from django.db import connection
 from django.utils import timezone
 
 
@@ -40,24 +37,6 @@ def update_with_history(queryset, **fields):
         for name, value in fields.items():
             setattr(obj, name, value)
     bulk_update_with_history(objs, queryset.model, list(fields))
-    return len(objs)
-
-
-def timeit(func):
-    def wrapper(*args):
-        start = time()
-        result = func(*args)
-        end = time()
-        print(f"{func.__name__}(): Execution time: {end - start:2f} s")
-        return result
-
-    return wrapper
-
-
-def generate_barcode(record_type, counter):
-    barcode = timezone.now().strftime("%y") + record_type
-    barcode += "0" * (6 - len(counter)) + counter
-    return barcode
 
 
 def get_random_name(len=10):
@@ -66,28 +45,6 @@ def get_random_name(len=10):
         random.SystemRandom().choice(string.ascii_lowercase + string.digits)
         for _ in range(len)
     )
-
-
-def print_sql_queries(func):
-    def wrapper(*args, **kwargs):
-        try:
-            return func(*args, **kwargs)
-        finally:
-            for i, query in enumerate(connection.queries):
-                sql = re.split(
-                    r"(SELECT|FROM|WHERE|GROUP BY|ORDER BY|INNER JOIN|LIMIT)",
-                    query["sql"],
-                )
-                if not sql[0]:
-                    sql = sql[1:]
-                sql = [(" " if i % 2 else "") + x for i, x in enumerate(sql)]
-                print(
-                    "\n### {} ({} seconds)\n\n{};\n".format(
-                        i, query["time"], "\n".join(sql)
-                    )
-                )
-
-    return wrapper
 
 
 def get_date_range(start, end, format):
@@ -113,15 +70,6 @@ def get_date_range(start, end, format):
         start = end.replace(hour=0, minute=0)
 
     return (start, end)
-
-
-def is_iterable(obj):
-    answer = True
-    try:
-        _ = iter(obj)
-    except TypeError:
-        answer = False
-    return answer
 
 
 def retrieve_group_items(request, queryset):

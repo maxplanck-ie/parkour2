@@ -190,43 +190,6 @@ def refresh_now_blocking(full_refresh: bool = True) -> None:
     _execute_full_refresh()
 
 
-def refresh_complete_data_materialized_views(
-    concurrently: bool = True,
-    library_ids: Iterable[int] | None = None,
-    sample_ids: Iterable[int] | None = None,
-    full_refresh: bool = False,
-) -> None:
-    """
-    Refresh the denormalized complete_*_data tables.
-
-    The concurrently flag is retained for backwards-compatibility and ignored.
-    """
-    if not full_refresh and not library_ids and not sample_ids:
-        full_refresh = True
-
-    _queue_refresh(
-        library_ids=library_ids,
-        sample_ids=sample_ids,
-        full_refresh=full_refresh,
-        delay=0.0,
-    )
-
-
-def refresh_immediately_non_blocking(
-    concurrently: bool = True,
-    library_ids: Iterable[int] | None = None,
-    sample_ids: Iterable[int] | None = None,
-    full_refresh: bool = False,
-) -> None:
-    """Queue a refresh in the background as soon as possible."""
-    refresh_complete_data_materialized_views(
-        concurrently=concurrently,
-        library_ids=library_ids,
-        sample_ids=sample_ids,
-        full_refresh=full_refresh,
-    )
-
-
 def refresh_batched(
     concurrently: bool = True,
     delay: float = 2.0,

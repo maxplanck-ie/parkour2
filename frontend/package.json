@@ -21,7 +21,7 @@
     "@fortawesome/vue-fontawesome": "3.3.3",
     "@vueuse/core": "^15.1.0",
     "@vueuse/motion": "^3.0.3",
-    "axios": "1.21.1",
+    "axios": "1.22.0",
     "bootstrap": "5.3.9",
     "echarts": "^6.1.0",
     "exceljs": "^4.4.0",
@@ -33,20 +33,20 @@
     "sass": "1.108.2",
     "serve": "14.2.8",
     "tabulator-tables": "6.7.1",
-    "vue": "3.5.46",
+    "vue": "3.5.47",
     "vue-echarts": "^8.3.2",
-    "vue-router": "5.5.3",
+    "vue-router": "5.6.1",
     "vue-toastification": "2.0.0-rc.5",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@vitejs/plugin-vue": "6.0.11",
-    "@vitejs/plugin-vue-jsx": "5.1.6",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vitejs/plugin-vue-jsx": "5.1.7",
     "eslint": "10.16.0",
-    "eslint-plugin-vue": "10.12.1",
-    "globals": "17.14.0",
-    "vite": "8.4.0",
-    "vue-eslint-parser": "10.4.2"
+    "eslint-plugin-vue": "10.13.0",
+    "globals": "17.15.0",
+    "vite": "8.4.1",
+    "vue-eslint-parser": "10.5.1"
   }
 }

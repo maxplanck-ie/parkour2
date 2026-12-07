@@ -220,16 +220,3 @@ def compute_plate_coords(request_names):
 def compute_plate_coord(request_name, record_type, pk):
     """Single-record convenience wrapper around compute_plate_coords."""
     return compute_plate_coords([request_name])[(request_name, record_type, pk)]
-
-
-def move_other_to_end(data):
-    """Move 'Other' option to the end of the list."""
-    result = []
-    result.extend(data)
-
-    other = [x for x in result if x["name"] == "Other"]
-    if other:
-        index = result.index(other[0])
-        result.append(result.pop(index))
-
-    return result
