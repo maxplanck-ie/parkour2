@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Security: when creating or editing a request, libraries, samples and files that already belong to another request are refused, so nobody can attach (and then see or change) other people's records by guessing their numbers. (PR #425)
 - Security: the approval link sent to PIs only approves a request when opened; the other actions on that address (creating requests, for example) are no longer reachable without logging in. (PR #424)
 - Dev tooling: pre-commit runs unref (dead-code finder) next to ruff. Configuration marks Django and Django REST Framework names (admin classes and their attributes, serializer methods, viewset hooks, settings, test classes) as used so it does not flag framework-called code. Removes 7 genuinely dead utility functions (verified by ugrep). Caveat: global `get_*` pattern is broad — hides real dead `get_*` functions if any are added; `frontend_testing_suite` override uses `used-names = ["*"]` wholesale — new dead code there goes unnoticed.
 - Security: the sample/library list and the requester's contact details of a request are only returned to its owner, the owner's PI group and staff; other users get "not found". (PR #422)
