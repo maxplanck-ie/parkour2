@@ -1356,6 +1356,7 @@
 <script>
 import { getCurrentInstance } from "vue";
 import { useEventListener, onKeyStroke } from "@vueuse/core";
+import { useUserStore } from "../stores/userStore";
 import TabulatorTable from "../components/TabulatorTableFull.vue";
 import {
   applyValueToAllRows,
@@ -1415,14 +1416,6 @@ export default {
       default: "create"
     },
     requestId: {
-      type: [Number, String],
-      default: null
-    },
-    isStaffUser: {
-      type: Boolean,
-      default: false
-    },
-    userId: {
       type: [Number, String],
       default: null
     },
@@ -1658,6 +1651,12 @@ export default {
     this.cancelFeatureHelpClose();
   },
   computed: {
+    isStaffUser() {
+      return useUserStore().isStaff;
+    },
+    userId() {
+      return useUserStore().id;
+    },
     isEditMode() {
       return this.mode === "edit";
     },

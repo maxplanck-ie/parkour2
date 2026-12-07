@@ -187,9 +187,6 @@ export default {
   data() {
     return {
       navNodes: [],
-      userName: "",
-      isStaff: false,
-      instanceVersion: "",
       openDropdown: null,
       navCollapsed: false,
       urlStringStart,
@@ -200,6 +197,17 @@ export default {
     await Promise.all([this.loadNavigationTree(), this.loadUserDetails()]);
     await this.$nextTick();
     this.updateNavCollapse();
+  },
+  computed: {
+    userName() {
+      return useUserStore().name;
+    },
+    isStaff() {
+      return useUserStore().isStaff;
+    },
+    instanceVersion() {
+      return useUserStore().instanceVersion;
+    }
   },
   methods: {
     navPath(node) {
@@ -250,16 +258,7 @@ export default {
     },
     async loadUserDetails() {
       try {
-        const response = await axiosRef.get(
-          `${urlStringStart}/api_user_details`
-        );
-        const payload = response.data?.USER;
-        const user =
-          typeof payload === "string" ? JSON.parse(payload) : payload;
-        this.userName = user?.name || "";
-        this.isStaff = user?.is_staff === true;
-        useUserStore().setStaff(this.isStaff);
-        this.instanceVersion = response.data?.INSTANCE_VERSION || "";
+        await useUserStore().loadUser();
       } catch (error) {
         handleError(error);
       }
