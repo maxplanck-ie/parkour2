@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Security: the approval link sent to PIs only approves a request when opened; the other actions on that address (creating requests, for example) are no longer reachable without logging in.
 - Security: the sample/library list and the requester's contact details of a request are only returned to its owner, the owner's PI group and staff; other users get "not found". (PR #422)
 - Security: researchers and PIs can no longer read, change or delete libraries and samples of other people's requests through the API. They see only their own requests (PIs: their group's); staff are unchanged. (PR #421)
 - Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date. (PR #416)

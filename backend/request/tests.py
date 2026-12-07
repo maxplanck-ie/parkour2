@@ -467,6 +467,32 @@ class TestApprovalFlow(BaseTestCase):
 # Views
 
 
+class TestApproveEndpointIsTokenOnly(BaseTestCase):
+    """Only the token link is anonymous; no other method or route is open."""
+
+    def test_anonymous_cannot_create_or_list_requests(self):
+        user = self.create_user("someone@bar.io", "foo-foo", is_staff=False)
+        before = Request.objects.count()
+        response = self.client.post(
+            "/api/approve/",
+            data=json.dumps(
+                {
+                    "user": user.pk,
+                    "records": [{"pk": create_library(get_random_name()).pk}],
+                }
+            ),
+            content_type="application/json",
+        )
+        self.assertIn(response.status_code, (404, 405))
+        self.assertEqual(Request.objects.count(), before)
+        self.assertIn(self.client.get("/api/approve/").status_code, (404, 405))
+
+    def test_this_is_still_anonymous(self):
+        """The approval link stays reachable without a session (bad token: 4xx)."""
+        response = self.client.get("/api/approve/this/", {"pk": 1, "token": "x"})
+        self.assertNotIn(response.status_code, (401, 403, 404, 405))
+
+
 class TestRequests(BaseTestCase):
     def setUp(self):
         self.user = self.create_user()
