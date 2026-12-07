@@ -46,6 +46,10 @@ repos:
     hooks:
       - id: ruff-format
         args: [--target-version, py312] # 3.12
+  - repo: https://github.com/Apakottur/unref-pre-commit
+    rev: v0.6.5
+    hooks:
+      - id: unref
   # - repo: https://github.com/dosisod/refurb
   #   rev: v2.0.0
   #   hooks:
