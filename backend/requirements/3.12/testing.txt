@@ -26,11 +26,11 @@ attrs==26.1.0
     #   -c backend/requirements/3.12/dev.txt
     #   jsonschema
     #   referencing
-boto3==1.44.14
+boto3==1.44.19
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/dev.in
-botocore==1.44.14
+botocore==1.44.19
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   boto3
@@ -62,7 +62,7 @@ contourpy==1.4.0
     #   matplotlib
 coverage==7.18.0
     # via pytest-cov
-cryptography==50.0.2
+cryptography==51.0.1
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   django-cryptography-django5
@@ -83,7 +83,7 @@ dj-database-url==3.1.2
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/base.in
-django==5.2.19
+django==5.2.20
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/base.in
@@ -200,11 +200,11 @@ h11==0.16.0 ; sys_platform != 'emscripten'
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   httpcore2
-httpcore2==2.16.2 ; sys_platform != 'emscripten'
+httpcore2==2.18.0 ; sys_platform != 'emscripten'
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   httpx2
-httpx2==2.16.2
+httpx2==2.18.0
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   openai
@@ -212,7 +212,7 @@ httpx2-jsfetch==1.0 ; sys_platform == 'emscripten'
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   httpx2
-idna==3.20
+idna==3.21
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   anyio
@@ -222,7 +222,7 @@ import-linter==2.17
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/dev.in
-inflection==0.5.1
+inflection==0.6.1
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   drf-spectacular
@@ -236,7 +236,7 @@ ipython==9.19.1
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   ipdb
-ipython-pygments-lexers==1.1.1
+ipython-pygments-lexers==1.2.0
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   ipython
@@ -296,7 +296,7 @@ numpy==2.5.5
     #   contourpy
     #   matplotlib
     #   pandas
-openai==3.60.0
+openai==3.65.0
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/dev.in
@@ -310,7 +310,7 @@ packaging==26.4
     #   matplotlib
     #   pytest
     #   pytest-rerunfailures
-pandas==3.1.1
+pandas==3.1.2
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/base.in
@@ -328,7 +328,7 @@ pillow==13.0.0
     #   -c backend/requirements/3.12/dev.txt
     #   fpdf2
     #   matplotlib
-playwright==1.65.2
+playwright==1.65.3
     # via pytest-playwright
 pluggy==1.7.0
     # via
@@ -408,7 +408,7 @@ python-docx==1.2.0
     #   -r backend/requirements/base.in
 python-slugify==9.2.0
     # via pytest-playwright
-pywatchman==4.0.0
+pywatchman==4.0.1
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/dev.in
@@ -421,7 +421,7 @@ referencing==0.37.0
     #   -c backend/requirements/3.12/dev.txt
     #   jsonschema
     #   jsonschema-specifications
-regex==2026.11.25
+regex==2026.12.6
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   tiktoken
@@ -456,7 +456,7 @@ sql-metadata==3.0.1
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   -r backend/requirements/dev.in
-sqlglot==30.35.0
+sqlglot==30.38.0
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   sql-metadata
@@ -523,7 +523,7 @@ urllib3==2.8.0
     #   -c backend/requirements/3.12/dev.txt
     #   botocore
     #   requests
-wcwidth==0.9.5
+wcwidth==0.9.6
     # via
     #   -c backend/requirements/3.12/dev.txt
     #   prompt-toolkit
