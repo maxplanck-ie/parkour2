@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Performance: data sent by the server (for example the Libraries and Samples table, about 7 MB) is now compressed in transit, about 19 times smaller, so pages load faster and fail less often on slow or unstable connections (VPN, Wi-Fi), where "Network Error" / "User details fetch failed" could appear.
 - Security: the sample/library list and the requester's contact details of a request are only returned to its owner, the owner's PI group and staff; other users get "not found". (PR #422)
 - Security: researchers and PIs can no longer read, change or delete libraries and samples of other people's requests through the API. They see only their own requests (PIs: their group's); staff are unchanged. (PR #421)
 - Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date. (PR #416)

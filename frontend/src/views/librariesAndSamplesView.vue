@@ -1747,7 +1747,8 @@ export default {
           this.fetchExportTemplates();
         }
         this.refreshGroupHeaders();
-      } catch {
+      } catch (error) {
+        console.error("User details fetch failed:", error.code, error.message);
         showNotification("User details fetch failed.", "error");
         this.isStaffUser = false;
       }
