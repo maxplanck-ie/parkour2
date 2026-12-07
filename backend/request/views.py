@@ -1066,8 +1066,12 @@ class RequestViewSet(viewsets.ModelViewSet):
             }
         except (KeyError, TypeError, ValueError):
             posted = None
-        current = {("Library", pk) for pk in instance.libraries.values_list("pk", flat=True)}
-        current |= {("Sample", pk) for pk in instance.samples.values_list("pk", flat=True)}
+        current = {
+            ("Library", pk) for pk in instance.libraries.values_list("pk", flat=True)
+        }
+        current |= {
+            ("Sample", pk) for pk in instance.samples.values_list("pk", flat=True)
+        }
         if posted != current:
             changed.append("records")
 

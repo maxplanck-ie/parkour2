@@ -1243,7 +1243,9 @@ class TestRequests(BaseTestCase):
 
     def test_pi_cannot_edit_locked_group_request(self):
         org = Organization.objects.create(name=get_random_name())
-        pi = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
+        pi = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
         pi_user = self.create_user("pi2@bar.io", "foo-foo", is_staff=False)
         self.non_staff.pi = pi
         self.non_staff.save()
@@ -1271,8 +1273,12 @@ class TestRequests(BaseTestCase):
         before = (req.filepaths, req.metapaths)
 
         response = self._edit_request(
-            req, library, description="new text", sequenced=True,
-            filepaths=[{"data": "/x"}], metapaths={"a": 1},
+            req,
+            library,
+            description="new text",
+            sequenced=True,
+            filepaths=[{"data": "/x"}],
+            metapaths={"a": 1},
         )
         self.assertEqual(response.status_code, 200)
         req.refresh_from_db()
