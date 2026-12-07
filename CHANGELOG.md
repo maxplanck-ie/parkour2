@@ -2,7 +2,7 @@
 
 Unreleased
 ==========
-- Security: when creating or editing a request, libraries, samples and files that already belong to another request are refused, so nobody can attach (and then see or change) other people's records by guessing their numbers.
+- Security: when creating or editing a request, libraries, samples and files that already belong to another request are refused, so nobody can attach (and then see or change) other people's records by guessing their numbers. (PR #425)
 - Security: the sample/library list and the requester's contact details of a request are only returned to its owner, the owner's PI group and staff; other users get "not found". (PR #422)
 - Security: researchers and PIs can no longer read, change or delete libraries and samples of other people's requests through the API. They see only their own requests (PIs: their group's); staff are unchanged. (PR #421)
 - Admin: the "Mark as archived" / "Mark as non-archived" actions and the Archived filter are back for Fixed, Library Preparation and Sequencing costs. An archived price counts as 0 only for flowcells dated after it was archived; earlier flowcells keep the price in force at their date. (PR #416)
