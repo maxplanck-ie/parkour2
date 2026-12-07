@@ -1210,6 +1210,49 @@ class TestRequests(BaseTestCase):
         response = self.client.delete("/api/requests/-1/")
         self.assertEqual(response.status_code, 404)
 
+    def test_put_and_patch_are_not_available(self):
+        """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        mine = create_request(self.non_staff)
+        library = create_library(get_random_name())
+        mine.libraries.add(library)
+        self.client.login(email="non-staff@test.io", password="test")
+        body = json.dumps(
+            {
+                "user": other.pk,
+                "description": "x",
+                "records": [{"pk": library.pk, "record_type": "Library"}],
+            }
+        )
+        for method in (self.client.put, self.client.patch):
+            response = method(
+                f"/api/requests/{mine.pk}/", body, content_type="application/json"
+            )
+            self.assertEqual(response.status_code, 405)
+        mine.refresh_from_db()
+        self.assertEqual(mine.user_id, self.non_staff.pk)
+
+    def test_owner_deletes_open_request_but_not_a_locked_one(self):
+        """Status 0 = still editable; once records advance, only staff delete."""
+        open_request = create_request(self.non_staff)
+        open_request.libraries.add(create_library(get_random_name(), status=0))
+        locked = create_request(self.non_staff)
+        locked.libraries.add(create_library(get_random_name(), status=2))
+        self.client.login(email="non-staff@test.io", password="test")
+
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{open_request.pk}/").status_code, 204
+        )
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{locked.pk}/").status_code, 403
+        )
+        self.assertTrue(Request.objects.filter(pk=locked.pk).exists())
+
+        self.login()  # staff
+        self.assertEqual(
+            self.client.delete(f"/api/requests/{locked.pk}/").status_code, 204
+        )
+
     def test_get_records(self):
         """Ensure get request's records behaves correctly."""
         request = create_request(self.user)

@@ -43,6 +43,7 @@ from library_sample_shared.serializers import LibraryProtocolSerializer
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
@@ -211,6 +212,9 @@ class Report(FPDF, HTMLMixin):
 class RequestViewSet(viewsets.ModelViewSet):
     serializer_class = RequestSerializer
     pagination_class = StandardResultsSetPagination
+    # No PUT/PATCH: the frontend saves through `edit`, which pins `user` and
+    # checks related requests; the default update would bypass both.
+    http_method_names = ["get", "post", "delete", "head", "options"]
 
     filter_backends = (filters.SearchFilter,)
     search_fields = (
@@ -289,6 +293,17 @@ class RequestViewSet(viewsets.ModelViewSet):
             .values_list("pk", flat=True)
         )
         return sorted(requested_ids - allowed_ids)
+
+    def destroy(self, request, *args, **kwargs):
+        """Owners may delete a request only while it is still editable."""
+        instance = self.get_object()
+        if not request.user.is_staff and self.get_serializer().get_restrict_permissions(
+            instance
+        ):
+            raise PermissionDenied(
+                "This request is already being processed; ask the facility."
+            )
+        return super().destroy(request, *args, **kwargs)
 
     def list(self, request):
         """Get the list of requests."""
