@@ -235,20 +235,27 @@
               <thead>
                 <tr>
                   <th>Name</th>
+                  <th>From</th>
+                  <th>To</th>
                   <th>Price</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="row in section.items" :key="row.id">
+                <tr
+                  v-for="(row, index) in section.items"
+                  :key="`${row.name}-${row.valid_from}-${index}`"
+                >
                   <td class="costs-name-cell" :title="row.name">
                     {{ row.name }}
                   </td>
+                  <td>{{ formatPeriodDate(row.valid_from) }}</td>
+                  <td>{{ formatPeriodDate(row.valid_to) }}</td>
                   <td class="costs-price-cell">
                     {{ formatInvoicingCurrency(row.price) }}
                   </td>
                 </tr>
                 <tr v-if="section.items.length === 0">
-                  <td colspan="2" class="costs-empty-row">No entries.</td>
+                  <td colspan="4" class="costs-empty-row">No entries.</td>
                 </tr>
               </tbody>
             </table>
@@ -500,6 +507,7 @@ import {
 import {
   isValidMonth,
   formatDateForInput,
+  formatDisplayDate,
   getToday
 } from "../utilities/dateUtils";
 import { useLocalStorage, useEventListener, onKeyStroke } from "@vueuse/core";
@@ -612,6 +620,7 @@ export default {
       dateChangeTimer: null,
       invoicingRequestId: 0,
       showCostsPanel: false,
+      costsRequestId: 0,
       costsPreviouslyFocusedElement: null,
       costsSections: COST_SECTION_DEFS.map((definition) => ({
         ...definition,
@@ -683,6 +692,9 @@ export default {
   watch: {
     billingMonth(newVal) {
       this.handleDateChange(newVal);
+      if (this.showCostsPanel && isValidMonth(newVal)) {
+        this.fetchAllCostSections();
+      }
     },
     searchQuery(newVal) {
       this.applySearchFilter(newVal);
@@ -832,25 +844,38 @@ export default {
       this.costsPreviouslyFocusedElement = null;
       this.$nextTick(() => returnFocusTo?.focus?.());
     },
-    async fetchAllCostSections() {
-      await Promise.all(
-        this.costsSections.map((section) => this.fetchCostSection(section))
+    // Prices in force during the selected month, one row per price period
+    // (archived costs included for the months before they were archived).
+    async fetchInvoicingPrices(month) {
+      const response = await axiosRef.get(
+        `${urlStringStart}/api/invoicing_prices/`,
+        { params: { start: month, end: month } }
       );
+      return response.data || {};
     },
-    async fetchCostSection(section) {
-      section.loading = true;
+    async fetchAllCostSections() {
+      const requestId = ++this.costsRequestId;
+      const month = this.billingMonth;
+      this.costsSections.forEach((section) => (section.loading = true));
       try {
-        const response = await axiosRef.get(
-          `${urlStringStart}/api/${section.endpoint}/`
-        );
-        section.items = response.data || [];
+        const prices = await this.fetchInvoicingPrices(month);
+        // Stale-response guard: the month may have changed meanwhile.
+        if (requestId !== this.costsRequestId) return;
+        this.costsSections.forEach((section) => {
+          section.items = prices[section.key] || [];
+        });
       } catch (error) {
         handleError(error);
       } finally {
-        section.loading = false;
+        if (requestId === this.costsRequestId) {
+          this.costsSections.forEach((section) => (section.loading = false));
+        }
       }
     },
     formatInvoicingCurrency,
+    formatPeriodDate(isoDate) {
+      return isoDate ? formatDisplayDate(new Date(`${isoDate}T00:00:00`)) : "";
+    },
     onBillingMonthChange(value) {
       this.billingMonth = `${this.monthPickerYear}-${value}`;
     },
@@ -1176,22 +1201,19 @@ export default {
             ? `${urlStringStart}/api/invoicing-templates/${this.selectedFile.id}/download/`
             : null;
 
-        // Fetch prices fresh (errors abort the export) so the report always
-        // shows current prices, never stale or empty ones.
-        const pricesRows = (
-          await Promise.all(
-            this.costsSections.map(async (section) => {
-              const response = await axiosRef.get(
-                `${urlStringStart}/api/${section.endpoint}/`
-              );
-              return (response.data || []).map((item) => ({
-                type: section.title,
-                name: item.name,
-                price: item.price
-              }));
-            })
-          )
-        ).flat();
+        // Fetch prices fresh (errors abort the export) for the selected
+        // month, so the sheet matches the invoice rows, archived costs
+        // included, one row per price period.
+        const prices = await this.fetchInvoicingPrices(this.billingMonth);
+        const pricesRows = this.costsSections.flatMap((section) =>
+          (prices[section.key] || []).map((item) => ({
+            type: section.title,
+            name: item.name,
+            price: item.price,
+            validFrom: item.valid_from,
+            validTo: item.valid_to
+          }))
+        );
 
         const blob = await createExcelExportBlob({
           rows: exportRows,

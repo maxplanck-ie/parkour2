@@ -13,6 +13,7 @@ from index_generator.views import (
 )
 from invoicing.views import (
     FixedCostsViewSet,
+    InvoicingPricesViewSet,
     InvoicingViewSet,
     LibraryPreparationCostsViewSet,
     SequencingCostsViewSet,
@@ -103,6 +104,9 @@ router.register(r"flowcells", FlowcellViewSet, basename="flowcells")
 router.register(r"pools", PoolViewSet, basename="pools")
 
 router.register(r"invoicing", InvoicingViewSet, basename="invoicing")
+router.register(
+    r"invoicing_prices", InvoicingPricesViewSet, basename="invoicing-prices"
+)
 router.register(r"fixed_costs", FixedCostsViewSet, basename="fixed-costs")
 router.register(
     r"library_preparation_costs",
