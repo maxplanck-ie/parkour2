@@ -44,6 +44,7 @@ from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
 from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
 
 from .models import DEFAULT_FILE_TYPE, FileRequest, Request, is_valid_file_type
@@ -214,6 +215,7 @@ class RequestViewSet(viewsets.ModelViewSet):
     # No PUT/PATCH: the frontend saves through `edit`, which pins `user` and
     # checks related requests; the default update would bypass both.
     http_method_names = ["get", "post", "delete", "head", "options"]
+    throttle_scope = None  # set per action (solicit_approval)
 
     filter_backends = (filters.SearchFilter,)
     search_fields = (
@@ -845,14 +847,27 @@ class RequestViewSet(viewsets.ModelViewSet):
 
         return response
 
-    @action(methods=["post"], detail=True)
+    @action(
+        methods=["post"],
+        detail=True,
+        throttle_classes=[ScopedRateThrottle],
+        throttle_scope="solicit_approval",
+    )
     def solicit_approval(self, request, pk=None):  # pragma: no cover
         """Send an email to the PI."""
         error = ""
         instance = self.get_object()
-        subject = f"[ {settings.INSTANCE_NAME} | pending approval ] "
-        subject += request.data.get("subject", "")
-        message = request.data.get("message", "")
+        raw_subject = str(request.data.get("subject", ""))
+        message = str(request.data.get("message", ""))
+        if len(raw_subject) > 150 or len(message) > 5000:
+            return JsonResponse(
+                {
+                    "success": False,
+                    "error": "Subject (150) or message (5000 characters) is too long.",
+                },
+                status=400,
+            )
+        subject = f"[ {settings.INSTANCE_NAME} | pending approval ] " + raw_subject
         include_records = json.loads(request.POST.get("include_records", "true"))
         records = []
         try:
@@ -1006,7 +1021,22 @@ class RequestViewSet(viewsets.ModelViewSet):
     @action(methods=["post"], detail=True)
     def put_metapaths(self, request, pk=None):
         instance = self.get_object()
-        instance.metapaths = request.data
+        data = request.data
+        if not isinstance(data, dict) or len(data) > 50 or not all(
+            isinstance(key, str)
+            and isinstance(value, str)
+            and len(key) <= 500
+            and len(value) <= 500
+            for key, value in data.items()
+        ):
+            return Response(
+                {
+                    "success": False,
+                    "message": "Paths must be at most 50 short text entries.",
+                },
+                400,
+            )
+        instance.metapaths = dict(data.items())
         instance.save(update_fields=["metapaths"])
         return Response({"success": True})
 
@@ -1217,11 +1247,15 @@ def protected_media(request, *args, **kwargs):
         allow_download = True
     elif request.user.is_pi:
         # Master/ PI accounts should be able to access attachments
-        allow_download = (
-            request.user.pi
-            == Request.objects.filter(
+        owner_request = (
+            Request.objects.filter(
                 Q(deep_seq_request=url_path) | Q(files__file=url_path), archived=False
-            )[0].user.pi
+            )
+            .select_related("user")
+            .first()
+        )
+        allow_download = (
+            owner_request is not None and request.user.pi == owner_request.user.pi
         )
     else:
         allow_download = Request.objects.filter(

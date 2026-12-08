@@ -6,7 +6,6 @@ import unicodedata
 
 from common.mixins import MultiEditMixin
 from common.utils import update_with_history
-from common.views import CsrfExemptSessionAuthentication
 from dateutil.relativedelta import relativedelta
 from datetime import datetime
 from django.apps import apps
@@ -310,11 +309,7 @@ class FlowcellViewSet(MultiEditMixin, viewsets.ReadOnlyModelViewSet):
 
         return Response({"success": True})
 
-    @action(
-        methods=["post"],
-        detail=False,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
+    @action(methods=["post"], detail=False)
     def download_benchtop_protocol(self, request):
         """Generate Benchtop Protocol as XLS file for selected lanes."""
         ids = json.loads(request.data.get("ids", "[]"))
@@ -386,11 +381,7 @@ class FlowcellViewSet(MultiEditMixin, viewsets.ReadOnlyModelViewSet):
 
         return response
 
-    @action(
-        methods=["post"],
-        detail=False,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
+    @action(methods=["post"], detail=False)
     def download_sample_sheet(self, request):
         """Generate SampleSheet as CSV file for selected lanes."""
 

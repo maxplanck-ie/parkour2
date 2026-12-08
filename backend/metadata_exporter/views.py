@@ -1,11 +1,8 @@
 import csv
 import io
 import json
-import os
 from zipfile import ZipFile
 
-# from bioblend.galaxy import GalaxyInstance
-from common.views import CsrfExemptSessionAuthentication
 from django.apps import apps
 from django.db.models import Prefetch
 from django.http import HttpResponse
@@ -104,23 +101,7 @@ class MetadataExporterViewSet(viewsets.ViewSet):
         data = sorted(data, key=lambda x: x["barcode"][3:])
         return Response(data)
 
-    @action(methods=["post"], detail=False)
-    def get_galaxy_status(self, request):
-        url = request.data.get("galaxy_url", "")
-        api_key = request.data.get("galaxy_api_key", "")
-
-        try:
-            gi = GalaxyInstance(url=url, key=api_key)
-            gi.histories.get_most_recently_used_history()
-            return Response({"success": True})
-        except Exception as e:
-            return Response({"success": False, "message": f"ERROR: {e}"})
-
-    @action(
-        methods=["post"],
-        detail=True,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
+    @action(methods=["post"], detail=True)
     def download(self, request, pk=None):
         samples = json.loads(request.data.get("samples", "[]"))
         study_type = request.data.get("study_type", "")
@@ -152,70 +133,6 @@ class MetadataExporterViewSet(viewsets.ViewSet):
         response.write(in_memory.read())
 
         return response
-
-    @action(
-        methods=["post"],
-        detail=True,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
-    def upload(self, request, pk=None):
-        url = request.data.get("galaxy_url", "")
-        api_key = request.data.get("galaxy_api_key", "")
-        samples = json.loads(request.data.get("samples", "[]"))
-        study_type = request.data.get("study_type", "")
-        study_title = request.data.get("study_title", "")
-        study_abstract = request.data.get("study_abstract", "")
-
-        experiments_file_path = "experiments.tsv"
-        samples_file_path = "samples.tsv"
-        studies_file_path = "studies.tsv"
-        runs_file_path = "runs.tsv"
-        new_history_name = "ENA"
-
-        try:
-            gi = GalaxyInstance(url=url, key=api_key)
-            gi.histories.get_most_recently_used_history()
-        except Exception as e:
-            return Response(
-                {
-                    "success": False,
-                    "message": f"Couldn't connect to Galaxy: {e}",
-                }
-            )
-
-        experiments_file, samples_file, studies_file, runs_file = self._generate_files(
-            samples,
-            study_data={
-                "title": study_title,
-                "study_type": study_type,
-                "study_abstract": study_abstract,
-                "alias": f"study_{study_title.replace(' ', '_')}",
-            },
-        )
-
-        files = {
-            experiments_file_path: experiments_file,
-            samples_file_path: samples_file,
-            studies_file_path: studies_file,
-            runs_file_path: runs_file,
-        }
-
-        # Save files locally
-        for file_path, file in files.items():
-            with open(file_path, "w") as f:
-                f.write(file.getvalue())
-
-        new_history = gi.histories.create_history(new_history_name)
-        try:
-            for file_path in files.keys():
-                gi.tools.upload_file(os.path.abspath(file_path), new_history["id"])
-        except Exception as e:
-            return Response({"success": False, "message": str(e)})
-        finally:
-            for file_path in files.keys():
-                if os.path.isfile(file_path):
-                    os.remove(file_path)
-        return Response({"success": True})
 
     @staticmethod
     def _generate_files(data, **kwargs):

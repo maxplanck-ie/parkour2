@@ -4,7 +4,6 @@ import logging
 import time
 
 from common.mixins import LibrarySampleMultiEditMixin
-from common.views import CsrfExemptSessionAuthentication
 from django.apps import apps
 from django.db import transaction
 from django.db.models import Prefetch, Q
@@ -286,11 +285,7 @@ class PoolingViewSet(LibrarySampleMultiEditMixin, viewsets.ModelViewSet):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-    @action(
-        methods=["post"],
-        detail=False,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
+    @action(methods=["post"], detail=False)
     def download_benchtop_protocol(self, request):
         """Generate Benchtop Protocol as XLS file for selected records."""
         response = HttpResponse(content_type="application/ms-excel")
@@ -676,11 +671,7 @@ class PoolingViewSet(LibrarySampleMultiEditMixin, viewsets.ModelViewSet):
         wb.save(response)
         return response
 
-    @action(
-        methods=["post"],
-        detail=False,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
+    @action(methods=["post"], detail=False)
     def download_pooling_template(self, request):
         """Generate Pooling Template as XLS file for selected records."""
         response = HttpResponse(content_type="application/ms-excel")

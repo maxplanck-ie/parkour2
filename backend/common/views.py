@@ -152,11 +152,13 @@ class CostUnitsViewSet(viewsets.ReadOnlyModelViewSet):
         user_id = self.request.query_params.get("user_id", None)
         try:
             user = get_object_or_404(User, id=user_id)
-            cost_units = user.cost_unit.values_list("pk", flat=True)
-            queryset = queryset.filter(pk__in=cost_units)
         except Exception:
-            pass
-        return queryset
+            return queryset
+        me = self.request.user
+        same_group = bool(me.is_pi and me.pi_id and user.pi_id == me.pi_id)
+        if not (me.is_staff or user.pk == me.pk or same_group):
+            return queryset.none()
+        return queryset.filter(pk__in=user.cost_unit.values_list("pk", flat=True))
 
 
 class AttachmentFileTypeViewSet(viewsets.ReadOnlyModelViewSet):
