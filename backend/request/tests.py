@@ -1531,11 +1531,7 @@ class TestRequests(BaseTestCase):
         reference = create_library(get_random_name())
         response = self.client.post(
             "/api/libraries/",
-            {
-                "data": json.dumps(
-                    [self._library_payload(reference, get_random_name())]
-                )
-            },
+            {"data": json.dumps([self._library_payload(reference, get_random_name())])},
         )
         self.assertEqual(response.status_code, 201, response.content)
         return Library.objects.get(pk=response.json()["data"][0]["pk"])
@@ -1588,7 +1584,12 @@ class TestRequests(BaseTestCase):
             "/api/libraries/edit/",
             {
                 "data": json.dumps(
-                    [{"pk": library.pk, **self._library_payload(library, "renamed_by_owner")}]
+                    [
+                        {
+                            "pk": library.pk,
+                            **self._library_payload(library, "renamed_by_owner"),
+                        }
+                    ]
                 )
             },
         )
