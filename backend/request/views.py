@@ -659,7 +659,9 @@ class RequestViewSet(viewsets.ModelViewSet):
             if not request.user.is_staff:
                 # Files just uploaded are not attached to a request yet; files of
                 # a request the caller cannot see are hidden.
-                hidden = Request.objects.exclude(pk__in=self.get_queryset().values("pk"))
+                hidden = Request.objects.exclude(
+                    pk__in=self.get_queryset().values("pk")
+                )
                 files = files.exclude(request__in=hidden)
 
             data = [
@@ -1022,12 +1024,16 @@ class RequestViewSet(viewsets.ModelViewSet):
     def put_metapaths(self, request, pk=None):
         instance = self.get_object()
         data = request.data
-        if not isinstance(data, dict) or len(data) > 50 or not all(
-            isinstance(key, str)
-            and isinstance(value, str)
-            and len(key) <= 500
-            and len(value) <= 500
-            for key, value in data.items()
+        if (
+            not isinstance(data, dict)
+            or len(data) > 50
+            or not all(
+                isinstance(key, str)
+                and isinstance(value, str)
+                and len(key) <= 500
+                and len(value) <= 500
+                for key, value in data.items()
+            )
         ):
             return Response(
                 {

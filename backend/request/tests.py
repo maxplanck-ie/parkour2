@@ -1387,7 +1387,9 @@ class TestRequests(BaseTestCase):
 
     def _pi_group(self, *users):
         org = Organization.objects.create(name=get_random_name())
-        pi = PrincipalInvestigator.objects.create(name=get_random_name(), organization=org)
+        pi = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
         for user in users:
             user.pi = pi
             user.save()
@@ -1412,7 +1414,11 @@ class TestRequests(BaseTestCase):
             response = self.client.get("/api/cost_units/", {"user_id": user.pk})
             self.assertEqual(response.status_code, 200)
             body = response.json()
-            rows = body["results"] if isinstance(body, dict) and "results" in body else body
+            rows = (
+                body["results"]
+                if isinstance(body, dict) and "results" in body
+                else body
+            )
             return [row["name"] for row in rows]
 
         self.assertEqual(listed("non-staff@test.io", "test", self.non_staff), ["MINE"])
@@ -1444,7 +1450,9 @@ class TestRequests(BaseTestCase):
         url = f"/api/requests/{req.pk}/put_metapaths/"
 
         def post(body):
-            return self.client.post(url, json.dumps(body), content_type="application/json")
+            return self.client.post(
+                url, json.dumps(body), content_type="application/json"
+            )
 
         self.assertEqual(post({"home": "/data/mine"}).status_code, 200)
         req.refresh_from_db()
@@ -1469,8 +1477,13 @@ class TestRequests(BaseTestCase):
         long_text = self.client.post(url, {"subject": "s" * 151, "message": "m"})
         self.assertEqual(long_text.status_code, 400)
         cache.clear()
-        with mock.patch.dict(ScopedRateThrottle.THROTTLE_RATES, {"solicit_approval": "2/hour"}):
-            codes = [self.client.post(url, {"subject": "s", "message": "m"}).status_code for _ in range(3)]
+        with mock.patch.dict(
+            ScopedRateThrottle.THROTTLE_RATES, {"solicit_approval": "2/hour"}
+        ):
+            codes = [
+                self.client.post(url, {"subject": "s", "message": "m"}).status_code
+                for _ in range(3)
+            ]
         self.assertEqual(codes[2], 429)
         self.assertNotIn(429, codes[:2])
         cache.clear()
