@@ -1353,6 +1353,162 @@ class TestRequests(BaseTestCase):
                 self.assertEqual(ok.status_code, 200, ok.content)
                 self.assertTrue(ok.json()["success"])
 
+    def test_get_files_after_upload_hides_other_users_files(self):
+        from django.test import override_settings
+
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+                own = FileRequest.objects.create(
+                    name="own.txt", file=SimpleUploadedFile("own.txt", b"x")
+                )
+                foreign = FileRequest.objects.create(
+                    name="foreign.txt", file=SimpleUploadedFile("foreign.txt", b"x")
+                )
+                fresh = FileRequest.objects.create(
+                    name="fresh.txt", file=SimpleUploadedFile("fresh.txt", b"x")
+                )
+                create_request(self.non_staff).files.add(own)
+                create_request(other).files.add(foreign)
+                ids = json.dumps([own.pk, foreign.pk, fresh.pk])
+
+                def names():
+                    response = self.client.get(
+                        "/api/requests/get_files_after_upload/", {"file_ids": ids}
+                    )
+                    self.assertTrue(response.json()["success"])
+                    return sorted(f["name"] for f in response.json()["data"])
+
+                self.client.login(email="non-staff@test.io", password="test")
+                self.assertEqual(names(), ["fresh.txt", "own.txt"])
+
+                self.login()  # staff
+                self.assertEqual(names(), ["foreign.txt", "fresh.txt", "own.txt"])
+
+    def _pi_group(self, *users):
+        org = Organization.objects.create(name=get_random_name())
+        pi = PrincipalInvestigator.objects.create(
+            name=get_random_name(), organization=org
+        )
+        for user in users:
+            user.pi = pi
+            user.save()
+        return pi
+
+    def test_cost_units_of_other_users_are_not_listed(self):
+        from common.models import CostUnit
+
+        other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        colleague = self.create_user("colleague@bar.io", "foo-foo", is_staff=False)
+        pi_user = self.create_user("pi3@bar.io", "foo-foo", is_staff=False)
+        pi_user.is_pi = True
+        pi = self._pi_group(self.non_staff, colleague, pi_user)
+        mine = CostUnit.objects.create(name="MINE", pi=pi)
+        theirs = CostUnit.objects.create(name="THEIRS", pi=pi)
+        self.non_staff.cost_unit.add(mine)
+        other.cost_unit.add(theirs)
+        colleague.cost_unit.add(theirs)
+
+        def listed(email, password, user):
+            self.client.login(email=email, password=password)
+            response = self.client.get("/api/cost_units/", {"user_id": user.pk})
+            self.assertEqual(response.status_code, 200)
+            body = response.json()
+            rows = (
+                body["results"]
+                if isinstance(body, dict) and "results" in body
+                else body
+            )
+            return [row["name"] for row in rows]
+
+        self.assertEqual(listed("non-staff@test.io", "test", self.non_staff), ["MINE"])
+        self.assertEqual(listed("non-staff@test.io", "test", other), [])
+        self.assertEqual(listed("pi3@bar.io", "foo-foo", colleague), ["THEIRS"])
+        self.assertEqual(listed("pi3@bar.io", "foo-foo", other), [])
+        self.login()  # staff
+        self.assertEqual(listed("test@test.io", "foo-bar", other), ["THEIRS"])
+
+    def test_openapi_schema_requires_login(self):
+        self.client.logout()
+        self.assertIn(self.client.get("/openapi/schema/").status_code, (401, 403))
+        self.assertIn(
+            self.client.get("/openapi/schema/swagger-ui/").status_code, (401, 403)
+        )
+        self.login()
+        self.assertEqual(self.client.get("/openapi/schema/").status_code, 200)
+
+    def test_media_of_unknown_path_is_404_for_pi_accounts(self):
+        pi_user = self.create_user("pi4@bar.io", "foo-foo", is_staff=False)
+        pi_user.is_pi = True
+        self._pi_group(pi_user)
+        self.client.login(email="pi4@bar.io", password="foo-foo")
+        self.assertEqual(self.client.get("/media/nothing/here.pdf").status_code, 404)
+
+    def test_put_metapaths_validates_the_payload(self):
+        req = create_request(self.non_staff)
+        self.client.login(email="non-staff@test.io", password="test")
+        url = f"/api/requests/{req.pk}/put_metapaths/"
+
+        def post(body):
+            return self.client.post(
+                url, json.dumps(body), content_type="application/json"
+            )
+
+        self.assertEqual(post({"home": "/data/mine"}).status_code, 200)
+        req.refresh_from_db()
+        self.assertEqual(req.metapaths, {"home": "/data/mine"})
+        self.assertEqual(post({"a": {"nested": "x"}}).status_code, 400)
+        self.assertEqual(post({"a": "x" * 501}).status_code, 400)
+        self.assertEqual(post({str(i): "x" for i in range(51)}).status_code, 400)
+        self.assertEqual(post(["not", "a", "dict"]).status_code, 400)
+        req.refresh_from_db()
+        self.assertEqual(req.metapaths, {"home": "/data/mine"})
+
+    def test_solicit_approval_limits_text_and_rate(self):
+        from unittest import mock
+
+        from django.core.cache import cache
+        from rest_framework.throttling import ScopedRateThrottle
+
+        cache.clear()
+        req = create_request(self.non_staff)
+        self.client.login(email="non-staff@test.io", password="test")
+        url = f"/api/requests/{req.pk}/solicit_approval/"
+        long_text = self.client.post(url, {"subject": "s" * 151, "message": "m"})
+        self.assertEqual(long_text.status_code, 400)
+        cache.clear()
+        with mock.patch.dict(
+            ScopedRateThrottle.THROTTLE_RATES, {"solicit_approval": "2/hour"}
+        ):
+            codes = [
+                self.client.post(url, {"subject": "s", "message": "m"}).status_code
+                for _ in range(3)
+            ]
+        self.assertEqual(codes[2], 429)
+        self.assertNotIn(429, codes[:2])
+        cache.clear()
+
+    def test_staff_download_actions_enforce_csrf(self):
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        client.login(email="test@test.io", password="foo-bar")
+        for url in (
+            "/api/flowcells/download_benchtop_protocol/",
+            "/api/flowcells/download_sample_sheet/",
+            "/api/pooling/download_benchtop_protocol/",
+            "/api/pooling/download_pooling_template/",
+            "/api/library_preparation/download_benchtop_protocol/",
+        ):
+            self.assertEqual(client.post(url, {}).status_code, 403, url)
+
+    def test_galaxy_actions_of_the_metadata_exporter_are_gone(self):
+        for url in (
+            "/api/metadata_exporter/get_galaxy_status/",
+            "/api/metadata_exporter/1/upload/",
+        ):
+            self.assertIn(self.client.post(url, {}).status_code, (404, 405), url)
+
     def test_put_and_patch_are_not_available(self):
         """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
         other = self.create_user("other@bar.io", "foo-foo", is_staff=False)

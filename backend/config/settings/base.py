@@ -267,6 +267,7 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
     "SEARCH_PARAM": "query",
+    "DEFAULT_THROTTLE_RATES": {"solicit_approval": "20/hour"},
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -275,6 +276,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Quickly jump to that information that you need!",
     "VERSION": "2",
     "SERVE_INCLUDE_SCHEMA": False,
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
     # OTHER SETTINGS
 }
 

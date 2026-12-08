@@ -2,7 +2,6 @@ import json
 import logging
 
 from common.mixins import MultiEditMixin
-from common.views import CsrfExemptSessionAuthentication
 from django.apps import apps
 from django.db.models import Q
 from django.http import HttpResponse
@@ -30,7 +29,6 @@ logger = logging.getLogger("db")
 
 class LibraryPreparationViewSet(MultiEditMixin, viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAdminUser]
-    # authentication_classes = [CsrfExemptSessionAuthentication]
     serializer_class = LibraryPreparationSerializer
 
     def get_queryset(self):
@@ -103,12 +101,7 @@ class LibraryPreparationViewSet(MultiEditMixin, viewsets.ReadOnlyModelViewSet):
         data = sorted(serializer.data, key=lambda x: x["barcode"][3:])
         return Response(data)
 
-    @action(
-        methods=["post"],
-        detail=False,
-        authentication_classes=[CsrfExemptSessionAuthentication],
-    )
-    # @authentication_classes((CsrfExemptSessionAuthentication))
+    @action(methods=["post"], detail=False)
     def download_benchtop_protocol(self, request):
         """Generate Benchtop Protocol as XLS file for selected samples."""
         ids = json.loads(request.data.get("ids", "[]"))
