@@ -651,7 +651,14 @@ class RequestViewSet(viewsets.ModelViewSet):
         data = []
 
         try:
-            files = [f for f in FileRequest.objects.all() if f.id in file_ids]
+            files = FileRequest.objects.filter(
+                pk__in=[int(file_id) for file_id in file_ids]
+            ).order_by("pk")
+            if not request.user.is_staff:
+                # Files just uploaded are not attached to a request yet; files of
+                # a request the caller cannot see are hidden.
+                hidden = Request.objects.exclude(pk__in=self.get_queryset().values("pk"))
+                files = files.exclude(request__in=hidden)
 
             data = [
                 {

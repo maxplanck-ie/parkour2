@@ -1353,6 +1353,38 @@ class TestRequests(BaseTestCase):
                 self.assertEqual(ok.status_code, 200, ok.content)
                 self.assertTrue(ok.json()["success"])
 
+    def test_get_files_after_upload_hides_other_users_files(self):
+        from django.test import override_settings
+
+        with tempfile.TemporaryDirectory() as media:
+            with override_settings(MEDIA_ROOT=media):
+                other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
+                own = FileRequest.objects.create(
+                    name="own.txt", file=SimpleUploadedFile("own.txt", b"x")
+                )
+                foreign = FileRequest.objects.create(
+                    name="foreign.txt", file=SimpleUploadedFile("foreign.txt", b"x")
+                )
+                fresh = FileRequest.objects.create(
+                    name="fresh.txt", file=SimpleUploadedFile("fresh.txt", b"x")
+                )
+                create_request(self.non_staff).files.add(own)
+                create_request(other).files.add(foreign)
+                ids = json.dumps([own.pk, foreign.pk, fresh.pk])
+
+                def names():
+                    response = self.client.get(
+                        "/api/requests/get_files_after_upload/", {"file_ids": ids}
+                    )
+                    self.assertTrue(response.json()["success"])
+                    return sorted(f["name"] for f in response.json()["data"])
+
+                self.client.login(email="non-staff@test.io", password="test")
+                self.assertEqual(names(), ["fresh.txt", "own.txt"])
+
+                self.login()  # staff
+                self.assertEqual(names(), ["foreign.txt", "fresh.txt", "own.txt"])
+
     def test_put_and_patch_are_not_available(self):
         """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
         other = self.create_user("other@bar.io", "foo-foo", is_staff=False)
