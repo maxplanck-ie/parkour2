@@ -80,3 +80,86 @@ class PriceBook:
         if protocol_id is None:
             return None
         return self.preparation(protocol_id, when)
+
+
+def _aware(value):
+    from datetime import timezone as _tz
+
+    return value.replace(tzinfo=_tz.utc) if value.tzinfo is None else value
+
+
+def _table_periods(model, key_fields, start, end):
+    """Price periods of one cost model inside [start, end].
+
+    Returns {key: [(valid_from, valid_to, price), ...]}. Periods that are
+    archived or deleted (priced 0) are left out, so costs archived later
+    still list the prices they had in the months before.
+    """
+    start, end = _aware(start), _aware(end)
+    rows = {}
+    qs = model.history.order_by("history_date", "history_id").values(
+        *key_fields, "price", "archived", "history_type", "history_date"
+    )
+    for row in qs:
+        key = tuple(row[f] for f in key_fields)
+        gone = row["history_type"] == "-" or row["archived"]
+        rows.setdefault(key, []).append((row["history_date"], row["price"], gone))
+
+    periods = {}
+    for key, items in rows.items():
+        # Index in force at start; before the first row, the first row's
+        # price applies (same rule as PriceBook.get).
+        first = max(bisect_right([i[0] for i in items], start) - 1, 0)
+        out = []
+        for idx in range(first, len(items)):
+            date, price, gone = items[idx]
+            if idx > first and date > end:
+                break
+            valid_from = start if idx == first else date
+            nxt = items[idx + 1][0] if idx + 1 < len(items) else None
+            valid_to = nxt if nxt is not None and nxt <= end else end
+            if not gone:
+                out.append((valid_from, valid_to, price))
+        if out:
+            periods[key] = out
+
+    # Rows without any history: priced as they are today.
+    for row in model.objects.all().values(*key_fields, "price", "archived"):
+        key = tuple(row[f] for f in key_fields)
+        if key not in rows and not row["archived"]:
+            periods[key] = [(start, end, row["price"])]
+    return periods
+
+
+def price_periods(start, end):
+    """All price periods in [start, end], per cost section (see views)."""
+    from flowcell.models import Sequencer
+    from library_sample_shared.models import LibraryProtocol, ReadLength
+
+    def names(model):
+        return dict(model.objects.values_list("pk", "name"))
+
+    sequencers = names(Sequencer)
+    read_lengths = names(ReadLength)
+    protocols = names(LibraryProtocol)
+    gone = "(deleted)"
+
+    result = {"fixed_costs": [], "preparation_costs": [], "sequencing_costs": []}
+    for (seq_id,), items in _table_periods(
+        FixedCosts, ("sequencer_id",), start, end
+    ).items():
+        name = sequencers.get(seq_id, gone)
+        result["fixed_costs"] += [(name, *i) for i in items]
+    for (proto_id,), items in _table_periods(
+        LibraryPreparationCosts, ("library_protocol_id",), start, end
+    ).items():
+        name = protocols.get(proto_id, gone)
+        result["preparation_costs"] += [(name, *i) for i in items]
+    for (seq_id, rl_id), items in _table_periods(
+        SequencingCosts, ("sequencer_id", "read_length_id"), start, end
+    ).items():
+        name = f"{sequencers.get(seq_id, gone)} {read_lengths.get(rl_id, gone)}"
+        result["sequencing_costs"] += [(name, *i) for i in items]
+    for rows in result.values():
+        rows.sort(key=lambda r: (r[0], r[1]))
+    return result
