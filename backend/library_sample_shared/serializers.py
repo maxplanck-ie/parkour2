@@ -152,10 +152,13 @@ class LibrarySampleBaseSerializer(ModelSerializer):
         extra_kwargs = {"barcode": {"required": False}}
 
     def get_request_id(self, obj):
-        return obj.request.get().pk
+        # `.first()`: records created but not yet attached to a request have none
+        request = obj.request.first()
+        return request.pk if request else None
 
     def get_request_name(self, obj):
-        return obj.request.get().name
+        request = obj.request.first()
+        return request.name if request else None
 
     def get_library_protocol_name(self, obj):
         return obj.library_protocol.name if obj.library_protocol_id else None

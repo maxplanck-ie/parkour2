@@ -149,6 +149,15 @@ class TestSamples(BaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(self.sample.name, data["name"])
 
+    def test_single_sample_without_request(self):
+        """A sample not yet attached to any request is readable, not a 500."""
+        orphan = create_sample(self._get_random_name())
+        response = self.client.get(reverse("samples-detail", kwargs={"pk": orphan.pk}))
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIsNone(data["request_id"])
+        self.assertIsNone(data["request_name"])
+
     def test_single_sample_invalid_id(self):
         """Ensure error is thrown if the id does not exist."""
         response = self.client.get(

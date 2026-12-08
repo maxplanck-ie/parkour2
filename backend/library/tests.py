@@ -515,6 +515,17 @@ class TestLibraries(BaseTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(self.library.name, data["name"])
 
+    def test_single_library_without_request(self):
+        """A library not yet attached to any request is readable, not a 500."""
+        orphan = create_library(self._get_random_name())
+        response = self.client.get(
+            reverse("libraries-detail", kwargs={"pk": orphan.pk})
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIsNone(data["request_id"])
+        self.assertIsNone(data["request_name"])
+
     def test_single_library_invalid_id(self):
         """Ensure error is thrown if the id does not exist."""
         response = self.client.get(
