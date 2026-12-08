@@ -132,7 +132,7 @@ clearpy:  ## Removes some files, created by 'prod' deployment and owned by root.
 	@docker compose exec parkour2-django find . -type d -name "__pycache__" -exec /bin/rm -rf {} +;
 	@#docker compose exec parkour2-vite find . -type d -name "dist" -exec /bin/rm -rf {} +;
 
-prod: check-not-bluegreen down set-prod check-prod-tls deploy-webapp deploy-nginx collect-static deploy-rsnapshot  ## Deploy Gunicorn instance with Nginx, and rsnapshot service (stop-everything process)
+prod: check-not-bluegreen check-disk down set-prod check-prod-tls deploy-webapp deploy-nginx collect-static deploy-rsnapshot  ## Deploy Gunicorn instance with Nginx, and rsnapshot service (stop-everything process)
 	@$(MAKE) clean
 
 check-not-bluegreen:  ## Refuse the stop-everything deploy on a host that already runs blue/green
@@ -143,6 +143,9 @@ check-not-bluegreen:  ## Refuse the stop-everything deploy on a host that alread
 		echo "  To go back to 'make prod' ('make prod' deletes the database volume: run 'make save-postgres' first and restore after, see wiki Blue-Green-Deployment): docker compose -f misc/bluegreen.yml --project-name=parkour2-bg down; rm misc/active/backend.conf"; \
 		exit 1; }
 
+check-disk:  ## Refuse to build when the Docker disk has less than PK2_MIN_FREE_GB (default 15) free
+	@misc/check-disk.sh
+
 check-prod-tls:
 	@test -e ./misc/cert.pem || { echo "ERROR: Missing TLS certificate: ./misc/cert.pem (required for 'make prod')."; exit 1; }
 	@test -e ./misc/key.pem || { echo "ERROR: Missing TLS private key: ./misc/key.pem (required for 'make prod')."; exit 1; }
@@ -151,10 +154,10 @@ prod-ci: down set-prod deploy-webapp collect-static apply-migrations
 	@docker exec parkour2-django python manage.py check
 	@$(MAKE) clean
 
-dev-easy: down set-dev deploy-webapp deploy-caddy collect-static  ## Deploy Werkzeug instance with Caddy
+dev-easy: check-disk down set-dev deploy-webapp deploy-caddy collect-static  ## Deploy Werkzeug instance with Caddy
 	@$(MAKE) clean
 
-dev: down set-dev deploy-webapp deploy-nginx collect-static  ## Deploy Werkzeug instance with Nginx (incl. TLS)
+dev: check-disk down set-dev deploy-webapp deploy-nginx collect-static  ## Deploy Werkzeug instance with Nginx (incl. TLS)
 	@$(MAKE) clean
 
 dev-fix: dev load-fixtures  ## Like 'dev', but loads demo fixture data instead of an empty DB

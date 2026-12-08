@@ -176,6 +176,24 @@ migration_gate() { # reads `migrate --plan` output on stdin; prints findings; re
 	return $blocking
 }
 
+cleanup_images() { # best effort after a successful deploy: never fails it
+	# Keep the images of the live and the previous color (rollback); remove other release images,
+	# dangling ones and build cache older than a week. On the `vfs` storage driver each of them
+	# is a full copy of its layers, so without this every release adds gigabytes for good.
+	local used c img
+	used=$(for c in "$LEGACY" "${PREFIX}blue" "${PREFIX}green"; do
+		docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null || true
+	done)
+	while read -r img; do
+		[[ -n $img && $img != *:'<none>' ]] || continue
+		grep -qxF "$img" <<<"$used" && continue
+		log "removing unused image $img"
+		docker rmi "$img" >/dev/null 2>&1 || log "WARN: could not remove $img"
+	done < <(docker images --format '{{.Repository}}:{{.Tag}}' parkour2-django 2>/dev/null || true)
+	docker image prune -f >/dev/null 2>&1 || true
+	docker builder prune -f --filter until=168h >/dev/null 2>&1 || true
+}
+
 final_backup() {
 	make --no-print-directory save-postgres tar-old-migras
 	if exists "$RSNAPSHOT"; then
@@ -215,6 +233,8 @@ cmd_deploy() {
 	if running "$idle"; then
 		log "$idle is running but not live (previous attempt?): it gets replaced below"
 	fi
+
+	misc/check-disk.sh || die "not enough free disk space for the build (see above); nothing was changed"
 
 	log "backup before touching anything"
 	make --no-print-directory save-postgres
@@ -263,6 +283,7 @@ cmd_deploy() {
 	retire "$old"
 
 	final_backup
+	cleanup_images
 	{
 		date
 		docker ps
