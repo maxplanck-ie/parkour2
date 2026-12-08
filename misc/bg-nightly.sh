@@ -44,12 +44,22 @@ main() {
 	# 3. load it: all-or-nothing (one transaction), so a failure leaves the old data untouched.
 	#    It carries the schema and django_migrations of production, so the deploy below applies
 	#    exactly the migrations of the new release.
+	#    The public schema is dropped and rebuilt instead of using `pg_restore --clean`: after a
+	#    deploy the database is ahead of the dump (new foreign keys), and --clean fails as soon as one
+	#    of them depends on an object it drops (seen with secondary_organism). The SQL is written to
+	#    a file first, so a failing pg_restore aborts before psql runs anything. This host's own
+	#    logins (django_session rows) are kept across the rebuild.
 	docker cp "$dump" parkour2-postgres:/tmp/nightly.dump
-	# keep this host's own logins: leave django_session (table, data, indexes) out of the restore
-	docker exec parkour2-postgres sh -c "pg_restore -l /tmp/nightly.dump | grep -v django_session > /tmp/nightly.list"
-	docker exec parkour2-postgres pg_restore --clean --if-exists --no-owner --single-transaction --exit-on-error \
-		-L /tmp/nightly.list -U postgres -d postgres /tmp/nightly.dump
-	docker exec parkour2-postgres rm -f /tmp/nightly.dump /tmp/nightly.list
+	docker exec parkour2-postgres sh -ec "
+		pg_restore -l /tmp/nightly.dump | grep -v 'TABLE DATA public django_session' > /tmp/nightly.list
+		{
+			echo 'CREATE TEMP TABLE pk2_keep_sessions AS TABLE public.django_session;'
+			echo 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+			pg_restore --no-owner -L /tmp/nightly.list -f - /tmp/nightly.dump
+			echo 'INSERT INTO public.django_session SELECT * FROM pg_temp.pk2_keep_sessions;'
+		} > /tmp/nightly.sql
+		psql -q -1 -v ON_ERROR_STOP=1 -U postgres -d postgres -f /tmp/nightly.sql"
+	docker exec parkour2-postgres rm -f /tmp/nightly.dump /tmp/nightly.list /tmp/nightly.sql
 
 	# 4. new release next to the live color, migrate, flip
 	misc/bg-deploy.sh deploy --yes "${flags[@]}"
