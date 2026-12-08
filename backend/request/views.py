@@ -357,7 +357,7 @@ class RequestViewSet(viewsets.ModelViewSet):
                 400,
             )
 
-        serializer = self.serializer_class(data=post_data)
+        serializer = self.serializer_class(data=post_data, context={"request": request})
 
         if serializer.is_valid():
             serializer.save()

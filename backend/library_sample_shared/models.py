@@ -322,6 +322,19 @@ class GenericLibrarySample(DateTimeMixin):
 
     status = models.SmallIntegerField(default=0)
 
+    # Who created the record. Libraries and samples are created before they are
+    # attached to a request, so until then this is their only owner. Null for
+    # records created before this field existed.
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="Created by",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="+",
+    )
+
     library_protocol = models.ForeignKey(
         LibraryProtocol,
         verbose_name="Library Protocol",
