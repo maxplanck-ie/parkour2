@@ -140,6 +140,8 @@ class RequestSerializer(ModelSerializer):
         self._reject_attached_elsewhere(
             Request.samples.through, "sample_id", samples, "records"
         )
+        self._reject_unowned_records(Request.libraries.field.related_model, libraries)
+        self._reject_unowned_records(Request.samples.field.related_model, samples)
         try:
             file_ids = [int(file_id) for file_id in files]
         except (TypeError, ValueError):
@@ -171,6 +173,22 @@ class RequestSerializer(ModelSerializer):
         if taken.exists():
             raise ValidationError(
                 {key: ["Some selected items already belong to another request."]}
+            )
+
+    def _reject_unowned_records(self, model, ids):
+        """A record not yet attached to any request can only be attached by the
+        user who created it (or by staff). Records without a creator (created
+        before the field existed) are staff-only."""
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user is None or user.is_staff or not ids:
+            return
+        unowned = model.objects.filter(pk__in=ids, request__isnull=True).exclude(
+            created_by=user
+        )
+        if unowned.exists():
+            raise ValidationError(
+                {"records": ["Some selected items were created by someone else."]}
             )
 
     @staticmethod

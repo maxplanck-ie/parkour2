@@ -1509,6 +1509,98 @@ class TestRequests(BaseTestCase):
         ):
             self.assertIn(self.client.post(url, {}).status_code, (404, 405), url)
 
+    def _library_payload(self, reference, name):
+        return {
+            "name": name,
+            "organism": reference.organism.pk,
+            "measured_value": 1.0,
+            "read_length": reference.read_length.pk,
+            "sequencing_depth": 1,
+            "library_protocol": reference.library_protocol.pk,
+            "analysis_type": reference.analysis_type.pk,
+            "index_type": reference.index_type.pk,
+            "index_reads": 0,
+            "mean_fragment_size": 1,
+        }
+
+    def _create_library_as(self, email, password):
+        """Create a library through the API, as the front end does."""
+        from library.models import Library
+
+        self.client.login(email=email, password=password)
+        reference = create_library(get_random_name())
+        response = self.client.post(
+            "/api/libraries/",
+            {
+                "data": json.dumps(
+                    [self._library_payload(reference, get_random_name())]
+                )
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.content)
+        return Library.objects.get(pk=response.json()["data"][0]["pk"])
+
+    def _attach_as(self, email, password, library):
+        self.client.login(email=email, password=password)
+        return self.client.post(
+            "/api/requests/",
+            {
+                "data": json.dumps(
+                    {
+                        "description": get_random_name(),
+                        "records": [{"pk": library.pk, "record_type": "Library"}],
+                    }
+                )
+            },
+        )
+
+    def test_only_the_creator_can_attach_an_unattached_record(self):
+        self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        library = self._create_library_as("non-staff@test.io", "test")
+        self.assertEqual(library.created_by_id, self.non_staff.pk)
+
+        stolen = self._attach_as("other@bar.io", "foo-foo", library)
+        self.assertEqual(stolen.status_code, 400)
+        self.assertEqual(library.request.count(), 0)
+
+        own = self._attach_as("non-staff@test.io", "test", library)
+        self.assertEqual(own.status_code, 201, own.content)
+        self.assertEqual(library.request.count(), 1)
+
+    def test_records_without_a_creator_are_staff_only_to_attach(self):
+        legacy = create_library(get_random_name())
+        self.assertIsNone(legacy.created_by_id)
+        refused = self._attach_as("non-staff@test.io", "test", legacy)
+        self.assertEqual(refused.status_code, 400)
+        self.assertEqual(legacy.request.count(), 0)
+
+        allowed = self._attach_as("test@test.io", "foo-bar", legacy)  # staff
+        self.assertEqual(allowed.status_code, 201, allowed.content)
+        self.assertEqual(legacy.request.count(), 1)
+
+    def test_creator_reaches_own_unattached_record(self):
+        self.create_user("other@bar.io", "foo-foo", is_staff=False)
+        library = self._create_library_as("non-staff@test.io", "test")
+        url = f"/api/libraries/{library.pk}/"
+
+        self.assertEqual(self.client.get(url).status_code, 200)
+        edit = self.client.post(
+            "/api/libraries/edit/",
+            {
+                "data": json.dumps(
+                    [{"pk": library.pk, **self._library_payload(library, "renamed_by_owner")}]
+                )
+            },
+        )
+        self.assertEqual(edit.status_code, 200, edit.content)
+        library.refresh_from_db()
+        self.assertEqual(library.name, "renamed_by_owner")
+
+        self.client.login(email="other@bar.io", password="foo-foo")
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.login()  # staff
+        self.assertEqual(self.client.get(url).status_code, 200)
+
     def test_put_and_patch_are_not_available(self):
         """The default PUT/PATCH would bypass `edit` (e.g. to reassign `user`)."""
         other = self.create_user("other@bar.io", "foo-foo", is_staff=False)

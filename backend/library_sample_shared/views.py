@@ -5,6 +5,7 @@ from common.utils import retrieve_group_items
 from common.views import StandardResultsSetPagination
 from django.apps import apps
 from django.conf import settings
+from django.db.models import Q
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -236,7 +237,8 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
         return queryset.filter(user=request.user)
 
     def get_queryset(self):
-        """Only the records attached to a request the user may see.
+        """The records attached to a request the user may see, plus the user's
+        own records that are not attached to a request yet.
 
         Used by retrieve/update/destroy and by `edit`, so a foreign pk is a 404.
         """
@@ -244,7 +246,10 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
         if self.request.user.is_staff:
             return queryset
         visible = self._visible_requests(self.request, Request.objects.all())
-        return queryset.filter(request__in=visible).distinct()
+        return queryset.filter(
+            Q(request__in=visible)
+            | Q(request__isnull=True, created_by=self.request.user)
+        ).distinct()
 
     # TODO: add pagination
     def list(self, request):
@@ -302,7 +307,7 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
 
         serializer = self.serializer_class(data=post_data, many=True)
         if serializer.is_valid():
-            objects = serializer.save()
+            objects = serializer.save(created_by=request.user)
             data = [
                 {
                     "pk": obj.pk,
@@ -411,6 +416,8 @@ class LibrarySampleBaseViewSet(viewsets.ModelViewSet):
                 data=valid_data, instance=objects, many=True
             )
         serializer.is_valid()
+        if not ids:
+            return serializer.save(created_by=self.request.user)
         return serializer.save()
 
     def _get_model(self):
