@@ -13,7 +13,6 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils import timezone
 from rest_framework import status, viewsets
-from rest_framework.authentication import SessionAuthentication
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAdminUser
@@ -166,11 +165,6 @@ class AttachmentFileTypeViewSet(viewsets.ReadOnlyModelViewSet):
 
     serializer_class = AttachmentFileTypeSerializer
     queryset = AttachmentFileType.objects.filter(archived=False).order_by("name")
-
-
-class CsrfExemptSessionAuthentication(SessionAuthentication):
-    def enforce_csrf(self, request):
-        return  # To not perform the csrf check previously happening
 
 
 class StandardResultsSetPagination(PageNumberPagination):
