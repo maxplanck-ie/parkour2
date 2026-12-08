@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Invoicing: the Costs panel and the "Prices" sheet of the Excel export now list the prices in force during the selected month, one row per price period with Valid From / Valid To, including costs that were archived afterwards (for example a retired platform or prep kit). Past months' price lists are complete again, without un-archiving anything. (PR #420)
 - Security and robustness fixes from the API audit. (PR #433)
   - Opening a library or sample that is not yet attached to a request no longer fails with a server error.
   - The list of attachments shown after uploading files only includes your own and not yet attached files, not other people's.
@@ -12,7 +13,6 @@ Unreleased
   - Opening a file that does not exist as a PI account shows "not found" instead of an error.
   - Sample sheet, benchtop protocol and pooling template downloads now require the CSRF token the application already sends.
   - The unused Galaxy upload actions of the metadata exporter were removed.
-- Invoicing: the Costs panel and the "Prices" sheet of the Excel export now list the prices in force during the selected month, one row per price period with Valid From / Valid To, including costs that were archived afterwards (for example a retired platform or prep kit). Past months' price lists are complete again, without un-archiving anything. (PR #420)
 - Security: uploading request attachments now requires the CSRF token the application already sends, so another website cannot upload files in a logged-in user's name. (PR #432)
 - Libraries and Samples: the page now asks the server who is logged in once instead of twice, so a staff user can no longer be shown the non-staff view when the second request fails. If the request fails, the error message now includes the technical cause (error code, HTTP status, message) for all users, so screenshots help us diagnose it. (PR #429)
 - Performance: data sent by the server (for example the Libraries and Samples table, about 7 MB) is now compressed in transit, about 19 times smaller, so pages load faster and fail less often on slow or unstable connections (VPN, Wi-Fi), where "Network Error" / "User details fetch failed" could appear. (PR #428)
