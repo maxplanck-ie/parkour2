@@ -804,8 +804,6 @@
       :mode="requestModalMode"
       :request-id="requestModalRequestId"
       :request-meta="activeRequestMeta"
-      :is-staff-user="isStaffUser"
-      :user-id="userId"
       :saving="requestEditorSyncing"
       :close-on-save="false"
       :notify-on-save="false"
@@ -1329,8 +1327,6 @@
     <RequestActionsPopups
       :active-action="activeRequestAction"
       :request-context="activeRequestContext"
-      :is-staff-user="isStaffUser"
-      :paperless-approval="paperlessApproval"
       @close="closeRequestActionModal"
       @refresh="handleRequestActionRefresh"
     />
@@ -1492,8 +1488,6 @@ export default {
       selectedFile: "without-file",
       exportSelection: "selected",
       hasSelectedRows: false,
-      isStaffUser: false,
-      userId: null,
       pagination: {
         currentPage: 1,
         pageSize: 300,
@@ -1628,9 +1622,9 @@ export default {
               protocolLabel,
               relatedProjectsLabel,
               showStaffActions: this.isStaffUser,
-              showSolicitApproval: requiresApproval && this.paperlessApproval,
+              showSolicitApproval: requiresApproval,
               allowDelete,
-              showApprovalTag: requiresApproval && this.paperlessApproval,
+              showApprovalTag: requiresApproval,
               hasAttachments,
               canDownloadRequestForm: canDownloadUpload,
               canUploadSignedRequest: canDownloadUpload
@@ -1692,7 +1686,6 @@ export default {
       requestEditorSyncAttempts: 0,
       pendingSavedRequestId: null,
       pendingSavedMode: null,
-      paperlessApproval: false,
       requestMetaById: {}
     };
   },
@@ -1717,6 +1710,9 @@ export default {
   computed: {
     statusMap() {
       return statusMap;
+    },
+    isStaffUser() {
+      return useUserStore().isStaff;
     }
   },
   watch: {
@@ -1734,31 +1730,14 @@ export default {
     getStatusClass,
     async fetchStaffStatus() {
       try {
-        const response = await axiosRef.get(
-          `${urlStringStart}/api_user_details`
-        );
-        const payload = response.data ? response.data.USER : null;
-        const user =
-          typeof payload === "string" ? JSON.parse(payload) : payload;
-        const staffFlag = user?.is_staff;
-        this.userId = user?.id;
-        this.isStaffUser = staffFlag === true;
-        this.paperlessApproval = user?.paperless_approval === true;
+        await useUserStore().loadUser();
         if (this.isStaffUser) {
           this.fetchExportTemplates();
         }
         this.refreshGroupHeaders();
       } catch (error) {
+        // AppShell reports the failure to the user (same shared request).
         console.error("User details fetch failed:", error.code, error.message);
-        // Staff get the technical cause in the toast, so screenshots they
-        // share carry the diagnostic info.
-        const detail = useUserStore().isStaff
-          ? ` (${[error.code, error.response?.status, error.message]
-              .filter(Boolean)
-              .join(", ")})`
-          : "";
-        showNotification(`User details fetch failed.${detail}`, "error");
-        this.isStaffUser = false;
       }
     },
     async getLibrariesSamples(page = 1, exportOnly, silent = false) {
@@ -2847,10 +2826,6 @@ export default {
           break;
         case "solicitApproval":
         case "requestApproval":
-          if (!this.paperlessApproval) {
-            showNotification("Email approval is not enabled.", "warning");
-            break;
-          }
           this.openRequestActionModal("solicitApproval", {
             id: requestId,
             name: requestName

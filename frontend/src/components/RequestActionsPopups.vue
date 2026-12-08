@@ -727,6 +727,7 @@
 <script>
 import { onKeyStroke, useClipboard } from "@vueuse/core";
 import { getCurrentInstance } from "vue";
+import { useUserStore } from "../stores/userStore";
 import {
   showNotification,
   handleError,
@@ -844,14 +845,6 @@ export default {
     requestContext: {
       type: Object,
       default: null
-    },
-    isStaffUser: {
-      type: Boolean,
-      default: false
-    },
-    paperlessApproval: {
-      type: Boolean,
-      default: false
     }
   },
   setup() {
@@ -920,6 +913,9 @@ export default {
     };
   },
   computed: {
+    isStaffUser() {
+      return useUserStore().isStaff;
+    },
     uploadFileName() {
       return this.uploadFile ? this.uploadFile.name : "";
     },
