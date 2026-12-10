@@ -2,12 +2,21 @@ import axios from "axios";
 import Cookies from "js-cookie";
 import { showNotification } from "./notificationUtils";
 
+function isAuthFailure(data) {
+  return (
+    typeof data?.detail === "string" &&
+    data.detail.includes("Authentication credentials were not provided")
+  );
+}
+
 export function handleError(error) {
-  if (
-    error.response &&
-    error.response.status &&
-    error.response.status === 403
-  ) {
+  if (error.response?.status === 403 && !isAuthFailure(error.response.data)) {
+    const detail = error.response.data?.detail;
+    showNotification(
+      `Error: ${typeof detail === "string" && detail.trim() ? detail : "Forbidden"}\nYour session changed in another tab. Please reload the page.`,
+      "error"
+    );
+  } else if (error.response?.status === 403) {
     let slices = window.location.href.split("/vue/");
     window.location.href =
       urlStringStartsWith() + "/login/?next=/vue/" + slices[1];
@@ -47,11 +56,15 @@ export function urlStringStartsWith() {
 }
 
 export function createAxiosObject() {
-  return axios.create({
+  const instance = axios.create({
     withCredentials: true,
-    headers: {
-      "content-type": "application/json",
-      "X-CSRFToken": Cookies.get("csrftoken")
-    }
+    headers: { "content-type": "application/json" }
   });
+  // Django rotates the CSRF cookie on login, so read it on every request.
+  instance.interceptors.request.use((config) => {
+    const token = Cookies.get("csrftoken");
+    if (token) config.headers["X-CSRFToken"] = token;
+    return config;
+  });
+  return instance;
 }

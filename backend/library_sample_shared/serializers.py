@@ -19,7 +19,8 @@ from .models import (
 class OrganismSerializer(ModelSerializer):
     class Meta:
         model = Organism
-        fields = ("id", "name")
+        fields = ("id", "name", "allowed_secondary_organisms")
+        read_only_fields = fields
 
 
 class ReadLengthSerializer(ModelSerializer):
