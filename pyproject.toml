@@ -162,6 +162,7 @@ paths = [
     "backend/index_generator/tests.py", "backend/invoicing/tests.py",
     "backend/library/tests.py", "backend/library_preparation/tests.py",
     "backend/library_sample_shared/tests.py", "backend/library_sample_shared/tests_m2m.py",
+    "backend/library_sample_shared/tests_cleanup.py",
     "backend/pooling/tests.py", "backend/request/tests.py", "backend/sample/tests.py",
     "backend/stats/tests.py", "backend/usage/tests.py",
     "backend/extra/test_middleware.py",

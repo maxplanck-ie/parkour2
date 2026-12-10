@@ -2,6 +2,7 @@
 
 Unreleased
 ==========
+- Libraries and Samples: new admin command `manage.py cleanup_unattached_records` removes libraries and samples that were created but never added to a request (abandoned drafts). It only touches records with status 0 that nothing refers to and that are older than 90 days (`--older-than-days`), and only reports unless `--yes` is given. (PR #440)
 - Saving on a page that was already open no longer sends you to the login page after you logged in again in another tab. A changed session is now reported with a message asking you to reload the page, and nothing is lost silently. (PR #439)
 - Libraries and Samples: a library or sample you created but have not put into a request yet can only be added to a request by you (or by staff), so nobody else can claim it by guessing its number. Records created before this change can only be added by staff. (PR #436)
 - Deployments: the nightly refresh of a blue/green staging host (`misc/bg-nightly.sh`) no longer fails when the database is already ahead of the production dump, for example after a release that added foreign keys. It now rebuilds the schema from the dump in one transaction (a failure still leaves the old data untouched) instead of `pg_restore --clean`, and keeps the staging host's own logins. (PR #435)
