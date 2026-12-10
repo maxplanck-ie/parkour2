@@ -472,7 +472,8 @@ class TestInvoicingPricesPeriods(BaseAPITestCase):
         # After the archiving the price is not billable: not listed.
         self.assertEqual(self._get("2026-07")["fixed_costs"], [])
 
-    def test_price_change_inside_month_gives_two_periods(self):
+    def test_price_change_inside_month_is_the_price_of_the_whole_month(self):
+        """Prices change per month: a change on the 16th counts from the 1st."""
         d = self.datetime
         self.seq.price = "250.00"
         self.seq.save()
@@ -482,13 +483,14 @@ class TestInvoicingPricesPeriods(BaseAPITestCase):
             d(2026, 1, 1, tzinfo=self.utc),
             d(2026, 5, 16, tzinfo=self.utc),
         )
-        rows = self._get("2026-05")["sequencing_costs"]
+        may = self._get("2026-05")["sequencing_costs"]
         self.assertEqual(
-            [(r["name"], r["price"], r["valid_from"], r["valid_to"]) for r in rows],
-            [
-                ("TestSeq 2x150", 200.0, "2026-05-01", "2026-05-16"),
-                ("TestSeq 2x150", 250.0, "2026-05-16", "2026-05-31"),
-            ],
+            [(r["name"], r["price"], r["valid_from"], r["valid_to"]) for r in may],
+            [("TestSeq 2x150", 250.0, "2026-05-01", "2026-05-31")],
+        )
+        april = self._get("2026-04")["sequencing_costs"]
+        self.assertEqual(
+            [(r["price"], r["valid_to"]) for r in april], [(200.0, "2026-04-30")]
         )
 
     def test_requires_admin(self):
@@ -498,3 +500,65 @@ class TestInvoicingPricesPeriods(BaseAPITestCase):
             response.status_code,
             (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN),
         )
+
+
+class TestPriceChangesPerMonth(BaseTestCase):
+    """A history row counts from the first day of its (Berlin) month."""
+
+    def setUp(self):
+        self.sequencer = create_sequencer("TestSeq")
+        self.cost = create_fixed_cost(self.sequencer, "100.00")
+
+    def _at(self, *args):
+        from datetime import datetime, timezone as dt_timezone
+
+        return datetime(*args, tzinfo=dt_timezone.utc)
+
+    def _history(self, *dates):
+        """Date the history rows of the cost, oldest first."""
+        rows = list(FixedCosts.history.filter(id=self.cost.pk).order_by("history_id"))
+        self.assertEqual(len(rows), len(dates))
+        for row, date in zip(rows, dates):
+            FixedCosts.history.filter(history_id=row.history_id).update(
+                history_date=date
+            )
+
+    def _price(self, when):
+        return str(PriceBook().fixed(self.sequencer.pk, when))
+
+    def _change_to(self, price):
+        self.cost.price = price
+        self.cost.save()
+
+    def test_a_change_on_the_15th_is_the_price_of_the_whole_month(self):
+        self._change_to("120.00")
+        self._history(self._at(2026, 3, 2, 12), self._at(2026, 5, 15, 10))
+        self.assertEqual(self._price(self._at(2026, 4, 30, 12)), "100.00")
+        # before the 15th, even in the first hours of the month (UTC midnight is 02:00 in Berlin)
+        self.assertEqual(self._price(self._at(2026, 5, 1, 0, 30)), "120.00")
+        self.assertEqual(self._price(self._at(2026, 5, 14, 12)), "120.00")
+        self.assertEqual(self._price(self._at(2026, 5, 31, 12)), "120.00")
+        self.assertEqual(self._price(self._at(2026, 6, 2, 12)), "120.00")
+
+    def test_the_last_change_of_a_month_is_the_price_of_the_month(self):
+        self._change_to("120.00")
+        self._change_to("130.00")
+        self._history(
+            self._at(2026, 3, 2), self._at(2026, 5, 15), self._at(2026, 5, 20)
+        )
+        self.assertEqual(self._price(self._at(2026, 5, 3)), "130.00")
+        self.assertEqual(self._price(self._at(2026, 4, 3)), "100.00")
+
+    def test_the_month_is_the_berlin_month(self):
+        """31 May 22:30 UTC is 1 June 00:30 in Berlin: the change belongs to June."""
+        self._change_to("120.00")
+        self._history(self._at(2026, 3, 2), self._at(2026, 5, 31, 22, 30))
+        self.assertEqual(self._price(self._at(2026, 5, 31, 12)), "100.00")
+        self.assertEqual(self._price(self._at(2026, 6, 1, 12)), "120.00")
+
+    def test_an_archiving_counts_for_the_whole_month_too(self):
+        self.cost.archived = True
+        self.cost.save()
+        self._history(self._at(2026, 3, 2), self._at(2026, 6, 10))
+        self.assertEqual(self._price(self._at(2026, 5, 31, 12)), "100.00")
+        self.assertEqual(self._price(self._at(2026, 6, 1, 12)), "0")

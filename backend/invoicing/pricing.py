@@ -5,12 +5,26 @@ change (including the first one) is a history row, so the price in force on a
 date is the latest row at or before it. A date before the first row gets the
 first row's price: nothing earlier is known, and that is what invoicing used
 before history existed. Archived rows are priced 0, as before.
+
+Prices change per month: a row counts from the first day of the month it was
+written in (Europe/Berlin, the month invoicing uses), so a price changed on the
+15th is the price of that whole month, and of every flowcell in it. The row
+keeps its real time in the history; only the lookup rounds it down. When there
+are several rows in one month, the last one is the price of the month.
 """
 
 from bisect import bisect_right
 from collections import defaultdict
 
+from django.utils import timezone
+
 from .models import FixedCosts, LibraryPreparationCosts, SequencingCosts
+
+
+def month_start(moment):
+    """First instant of the (local) month `moment` falls in, as an aware datetime."""
+    local = timezone.localtime(moment) if timezone.is_aware(moment) else moment
+    return local.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
 
 class _Table:
@@ -24,7 +38,7 @@ class _Table:
         )
         for row in rows:
             dates, prices = self.history[tuple(row[f] for f in key_fields)]
-            dates.append(row["history_date"])
+            dates.append(month_start(row["history_date"]))
             gone = row["history_type"] == "-" or row["archived"]
             prices.append(0 if gone else row["price"])
 
@@ -83,9 +97,8 @@ class PriceBook:
 
 
 def _aware(value):
-    from datetime import timezone as _tz
-
-    return value.replace(tzinfo=_tz.utc) if value.tzinfo is None else value
+    """Naive datetimes are local (Berlin) wall-clock time, like the month the view builds."""
+    return timezone.make_aware(value) if timezone.is_naive(value) else value
 
 
 def _table_periods(model, key_fields, start, end):
@@ -103,10 +116,14 @@ def _table_periods(model, key_fields, start, end):
     for row in qs:
         key = tuple(row[f] for f in key_fields)
         gone = row["history_type"] == "-" or row["archived"]
-        rows.setdefault(key, []).append((row["history_date"], row["price"], gone))
+        rows.setdefault(key, []).append(
+            (month_start(row["history_date"]), row["price"], gone)
+        )
 
     periods = {}
     for key, items in rows.items():
+        # several rows in one month: the last one is the price of the month
+        items = list({item[0]: item for item in items}.values())
         # Index in force at start; before the first row, the first row's
         # price applies (same rule as PriceBook.get).
         first = max(bisect_right([i[0] for i in items], start) - 1, 0)
