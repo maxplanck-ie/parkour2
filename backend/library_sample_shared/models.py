@@ -1,5 +1,6 @@
 from common.models import DateTimeMixin
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, MaxValueValidator, RegexValidator
 from django.db import models
 from django.utils import timezone
@@ -41,6 +42,16 @@ class Organism(models.Model):
         null=True,
     )
     archived = models.BooleanField("Archived", default=False)
+    # Spike-in genomes that may be combined with this organism as its host.
+    # Directional: mm10 -> dm6 does not allow dm6 -> mm10. Empty means the
+    # organism cannot have a secondary organism.
+    allowed_secondary_organisms = models.ManyToManyField(
+        "self",
+        symmetrical=False,
+        blank=True,
+        related_name="allowed_as_secondary_for",
+        verbose_name="Allowed Secondary Organisms",
+    )
     history = HistoricalRecords()
 
     def __str__(self):
@@ -430,6 +441,22 @@ class GenericLibrarySample(DateTimeMixin):
         null=True,
         blank=True,
     )  # This field is not in use
+
+    def clean(self):
+        super().clean()
+        if self.secondary_organism_id and not (
+            self.organism_id
+            and self.organism.allowed_secondary_organisms.filter(
+                pk=self.secondary_organism_id
+            ).exists()
+        ):
+            raise ValidationError(
+                {
+                    "secondary_organism": "%s is not an allowed secondary organism "
+                    "for %s."
+                    % (self.secondary_organism, self.organism or "this record")
+                }
+            )
 
     @property
     def index_i7_id(self):

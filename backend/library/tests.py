@@ -491,6 +491,41 @@ class TestCompleteDataSecondaryOrganism(BaseTestCase):
         self.assertEqual(sample_row.secondary_organism_name, "Spike-in organism")
 
 
+class TestAllowedSecondaryOrganisms(BaseTestCase):
+    """A secondary organism must be listed on its host organism."""
+
+    def setUp(self):
+        super().setUp()
+        self.host = Organism.objects.create(name="Host genome")
+        self.spike_in = Organism.objects.create(name="Spike-in genome")
+        self.host.allowed_secondary_organisms.add(self.spike_in)
+
+    def _library(self, organism, secondary_organism):
+        library = create_library(self._get_random_name(), save=False)
+        library.organism = organism
+        library.secondary_organism = secondary_organism
+        return library
+
+    def test_allowed_pair_and_no_secondary_are_valid(self):
+        self._library(self.host, self.spike_in).clean()
+        self._library(self.host, None).clean()
+        self._library(self.spike_in, None).clean()
+
+    def test_pair_is_directional(self):
+        from django.core.exceptions import ValidationError
+
+        with self.assertRaises(ValidationError) as ctx:
+            self._library(self.spike_in, self.host).clean()
+        self.assertIn("secondary_organism", ctx.exception.message_dict)
+
+    def test_host_without_allowed_list_has_no_secondary(self):
+        from django.core.exceptions import ValidationError
+
+        other = Organism.objects.create(name="Other genome")
+        with self.assertRaises(ValidationError):
+            self._library(other, self.spike_in).clean()
+
+
 class TestLibraries(BaseTestCase):
     """Tests for libraries."""
 
