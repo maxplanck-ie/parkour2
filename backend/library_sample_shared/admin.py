@@ -48,6 +48,8 @@ class OrganismAdmin(ReferencedGuardedDeleteMixin, SimpleHistoryAdmin):
 
     list_filter = (ArchivedFilter,)
 
+    filter_horizontal = ("allowed_secondary_organisms",)
+
     actions = (
         "mark_as_archived",
         "mark_as_non_archived",

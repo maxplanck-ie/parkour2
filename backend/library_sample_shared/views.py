@@ -69,7 +69,11 @@ class MoveOtherMixin:
 class OrganismViewSet(MoveOtherMixin, viewsets.ReadOnlyModelViewSet):
     """Get the list of organisms."""
 
-    queryset = Organism.objects.filter(archived=False).order_by("name")
+    queryset = (
+        Organism.objects.filter(archived=False)
+        .prefetch_related("allowed_secondary_organisms")
+        .order_by("name")
+    )
     serializer_class = OrganismSerializer
 
 
