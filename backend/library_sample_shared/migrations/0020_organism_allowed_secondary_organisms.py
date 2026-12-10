@@ -4,15 +4,19 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('library_sample_shared', '0019_historicalindexi5_historicalindexi7'),
+        ("library_sample_shared", "0019_historicalindexi5_historicalindexi7"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='organism',
-            name='allowed_secondary_organisms',
-            field=models.ManyToManyField(blank=True, related_name='allowed_as_secondary_for', to='library_sample_shared.organism', verbose_name='Allowed Secondary Organisms'),
+            model_name="organism",
+            name="allowed_secondary_organisms",
+            field=models.ManyToManyField(
+                blank=True,
+                related_name="allowed_as_secondary_for",
+                to="library_sample_shared.organism",
+                verbose_name="Allowed Secondary Organisms",
+            ),
         ),
     ]
