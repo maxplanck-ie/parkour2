@@ -51,7 +51,7 @@ class TestCleanupUnattachedRecords(BaseTestCase):
         self.assertTrue(Sample.objects.filter(pk=self.draft_sample.pk).exists())
 
     def test_deletes_only_old_unused_drafts(self):
-        output = self.run_command("--yes")
+        output = self.run_command("--rm-unsubmitted")
         self.assertIn("Deleted 2 records", output)
         # the abandoned drafts are gone
         self.assertFalse(Library.objects.filter(pk=self.draft_library.pk).exists())
@@ -66,7 +66,7 @@ class TestCleanupUnattachedRecords(BaseTestCase):
             self.assertTrue(model.objects.filter(pk=obj.pk).exists(), obj)
 
     def test_age_limit_is_configurable(self):
-        self.run_command("--older-than-days", "400", "--yes")
+        self.run_command("--older-than-days", "400", "--rm-all")
         self.assertTrue(Library.objects.filter(pk=self.draft_library.pk).exists())
 
 
@@ -146,15 +146,17 @@ class TestCleanupSummary(BaseTestCase):
         recent = create_library(get_random_name())  # a draft newer than the age limit
         Library.objects.filter(pk=recent.pk).update(created_by=self.user_a)
         out = self.run_command()
-        # 2022-03: one failed library and one processed sample, none of them deleted
-        self.assertEqual(self.row(out, "    2022-03 "), [1, 0, 0, 0, 0, 1, 1, 0, 1, 0])
+        # 2022-03: one failed library and one processed sample; with no --rm-* option the
+        # delete column shows what --rm-all would remove
+        self.assertEqual(self.row(out, "    2022-03 "), [1, 0, 0, 0, 0, 1, 1, 0, 1, 2])
         this_month = f"{timezone.localtime():%Y-%m}"
         self.assertEqual(
             self.row(out, f"    {this_month} "), [0, 1, 0, 0, 0, 0, 0, 1, 0, 0]
         )
-        # PI A: 2 old drafts to delete, 1 failed, 1 processed, 1 recent draft
-        self.assertEqual(self.row(out, "  PI A "), [1, 3, 0, 0, 0, 1, 1, 3, 1, 2])
-        self.run_command("--yes")
+        # PI A: 2 old drafts, 1 failed, 1 processed, 1 recent draft
+        self.assertEqual(self.row(out, "  PI A "), [1, 3, 0, 0, 0, 1, 1, 3, 1, 4])
+        out = self.run_command("--rm-unsubmitted")
+        self.assertIn("Deleted 6 records.", out)
         self.assertTrue(Library.objects.filter(pk=failed.pk).exists())
         self.assertTrue(Sample.objects.filter(pk=processed.pk).exists())
         self.assertTrue(Library.objects.filter(pk=recent.pk).exists())
@@ -164,24 +166,47 @@ class TestCleanupSummary(BaseTestCase):
 
     def test_deleting_run_skips_the_tables(self):
         self.make_drafts()
-        out = self.run_command("--yes")
+        out = self.run_command("--rm-unsubmitted")
         self.assertNotIn("by creation year and month", out)
         self.assertIn("Deleted 6 records.", out)
         self.assertEqual(Library.objects.count() + Sample.objects.count(), 0)
 
-    def test_failed_and_processed_records_are_kept_and_reported(self):
+    def test_each_kind_is_removed_only_by_its_own_option(self):
         """Status below 0 (taken off a request by staff) and above 0 are facility history."""
-        failed = self.draft(Library, create_library, (2022, 3, 1), self.user_a)
-        processed = self.draft(Sample, create_sample, (2022, 3, 2), self.user_a)
-        draft = self.draft(Library, create_library, (2022, 3, 3), self.user_a)
+
+        def make():
+            failed = self.draft(Library, create_library, (2022, 3, 1), self.user_a)
+            processed = self.draft(Sample, create_sample, (2022, 3, 2), self.user_a)
+            draft = self.draft(Library, create_library, (2022, 3, 3), self.user_a)
+            Library.objects.filter(pk=failed.pk).update(status=-1)
+            Sample.objects.filter(pk=processed.pk).update(status=2)
+            return failed, processed, draft
+
+        failed, processed, draft = make()
+        out = self.run_command()
+        self.assertIn("nothing deleted", out)
+        self.assertIn("--rm-unsubmitted", out)
+        self.assertIn("[1]", out)
+        self.assertIn("--rm-all  all of the above [3]", out)
+        self.assertTrue(Library.objects.filter(pk=failed.pk).exists())
+
+        self.run_command("--rm-failed")
+        self.assertFalse(Library.objects.filter(pk=failed.pk).exists())
+        self.assertTrue(Sample.objects.filter(pk=processed.pk).exists())
+        self.assertTrue(Library.objects.filter(pk=draft.pk).exists())
+        self.run_command("--rm-processed", "--rm-unsubmitted")
+        self.assertFalse(Sample.objects.filter(pk=processed.pk).exists())
+        self.assertFalse(Library.objects.filter(pk=draft.pk).exists())
+
+    def test_rm_all_removes_the_three_kinds_but_not_recent_or_used_ones(self):
+        failed, processed, draft = (
+            self.draft(Library, create_library, (2022, 3, 1), self.user_a),
+            self.draft(Sample, create_sample, (2022, 3, 2), self.user_a),
+            self.draft(Library, create_library, (2022, 3, 3), self.user_a),
+        )
         Library.objects.filter(pk=failed.pk).update(status=-1)
         Sample.objects.filter(pk=processed.pk).update(status=2)
-        out = self.run_command()
-        self.assertIn("Library: 1 to delete", out)
-        self.assertIn("Kept: 1 failed (status below 0), 0 processed", out)
-        self.assertIn("Sample: 0 to delete", out)
-        self.assertIn("Kept: 0 failed (status below 0), 1 processed", out)
-        self.run_command("--yes")
-        self.assertTrue(Library.objects.filter(pk=failed.pk).exists())
-        self.assertTrue(Sample.objects.filter(pk=processed.pk).exists())
-        self.assertFalse(Library.objects.filter(pk=draft.pk).exists())
+        recent = create_library(get_random_name())
+        out = self.run_command("--rm-all")
+        self.assertIn("Deleted 3 records.", out)
+        self.assertTrue(Library.objects.filter(pk=recent.pk).exists())

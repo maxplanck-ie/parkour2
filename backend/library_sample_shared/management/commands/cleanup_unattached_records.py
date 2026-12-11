@@ -53,7 +53,7 @@ def summary_lines(plan, days):
     """Tables of every unattached record: by creation year and month, and by PI of the creator.
 
     `plan` is [(model, eligible, unattached)]: all unattached records of the model, and the
-    ones a run with --yes deletes. Libraries, samples and the total are each split by status
+    ones the chosen --rm-* options delete. Libraries, samples and the total are each split by status
     (<0 failed, 0 draft, >0 processed); the last column is what would be deleted. Counts are
     one per barcode.
     """
@@ -95,7 +95,7 @@ def summary_lines(plan, days):
 
     legend = (
         "Status: <0 failed (taken off a request by staff), 0 draft, >0 processed. "
-        f"'delete' = drafts older than {days} days that nothing refers to: what --yes deletes."
+        f"'delete' = older than {days} days and nothing refers to them: what the chosen --rm-* options delete (all kinds when none is chosen)."
     )
     lines = ["", "Unattached records, by creation year and month.", legend]
     lines += header(8)
@@ -123,16 +123,23 @@ def summary_lines(plan, days):
     return lines
 
 
+FLAGS = (  # option, status group, what it removes
+    ("rm_unsubmitted", "0", "unsubmitted drafts (status 0)"),
+    ("rm_failed", "<0", "failed records (status below 0)"),
+    ("rm_processed", ">0", "processed records (status above 0)"),
+)
+
+
 class Command(BaseCommand):
     help = (
-        "Delete libraries and samples that were created but never added to a "
-        "request (abandoned drafts of the Add Request dialog). Only records with "
-        "status 0 that nothing refers to and that are older than "
-        "--older-than-days are deleted. Failed records (status below 0, taken off a "
-        "request by staff to be resequenced) and processed ones (status above 0) "
-        "are part of what happened in the facility and are never deleted. Dry run "
-        "unless --yes is given; the dry run also lists how many would go per "
-        "creation year and month and per PI of the creator."
+        "Report, and optionally delete, libraries and samples that were created but never "
+        "added to a request. Only records older than --older-than-days that nothing refers "
+        "to are ever deleted. Without an --rm-* option nothing is deleted: the command "
+        "prints how many records each option would remove, plus tables per creation year "
+        "and month and per PI of the creator. Choose what to delete: --rm-unsubmitted "
+        "(abandoned drafts of the Add Request dialog, status 0), --rm-failed (status below "
+        "0: taken off a request by staff, e.g. to be resequenced), --rm-processed (status "
+        "above 0), or --rm-all (the three together). Options can be combined."
     )
 
     def add_arguments(self, parser):
@@ -143,9 +150,24 @@ class Command(BaseCommand):
             help="Only records created more than this many days ago (default 90).",
         )
         parser.add_argument(
-            "--yes",
+            "--rm-unsubmitted",
             action="store_true",
-            help="Actually delete. Without it the command only reports.",
+            help="Delete unsubmitted drafts (status 0).",
+        )
+        parser.add_argument(
+            "--rm-failed",
+            action="store_true",
+            help="Delete failed records (status below 0).",
+        )
+        parser.add_argument(
+            "--rm-processed",
+            action="store_true",
+            help="Delete processed records (status above 0).",
+        )
+        parser.add_argument(
+            "--rm-all",
+            action="store_true",
+            help="Delete all three kinds above.",
         )
 
     def handle(self, *args, **options):
@@ -153,44 +175,54 @@ class Command(BaseCommand):
         if days < 1:
             raise CommandError("--older-than-days must be at least 1.")
         cutoff = timezone.now() - timedelta(days=days)
+        chosen = {
+            group
+            for option, group, _what in FLAGS
+            if options[option] or options["rm_all"]
+        }
 
-        plan = []
+        plan = []  # (model, removable of the chosen kinds, unattached)
+        counts = Counter()  # status group -> removable records of any kind
         for model in (Library, Sample):
             unattached = list(
                 model.objects.filter(request__isnull=True).select_related(
                     "created_by__pi"
                 )
             )
-            candidates = [
+            removable = [
                 obj
                 for obj in unattached
-                if obj.status == 0 and obj.create_time < cutoff
+                if obj.create_time < cutoff and not is_in_use(obj)
             ]
-            eligible = [obj for obj in candidates if not is_in_use(obj)]
-            failed = sum(obj.status < 0 for obj in unattached)
-            processed = sum(obj.status > 0 for obj in unattached)
-            recent = sum(
-                obj.status == 0 and obj.create_time >= cutoff for obj in unattached
-            )
-            plan.append((model, eligible, unattached))
+            counts.update(status_group(obj.status) for obj in removable)
+            # with nothing chosen the tables show what --rm-all would delete
+            picked = [
+                obj for obj in removable if not chosen or status_group(obj.status) in chosen
+            ]
+            plan.append((model, picked, unattached))
             self.stdout.write(
-                f"{model.__name__}: {len(eligible)} to delete (drafts, status 0, "
-                f"older than {days} days, nothing refers to them). Kept: "
-                f"{failed} failed (status below 0), {processed} processed "
-                f"(status above 0), {len(candidates) - len(eligible)} old drafts that "
-                f"are in use, {recent} drafts newer than {days} days."
+                f"{model.__name__}: {len(unattached)} unattached, "
+                f"{len(removable)} older than {days} days and not in use."
             )
 
-        if not options["yes"]:
+        if not chosen:
             for line in summary_lines(plan, days):
                 self.stdout.write(line)
-            self.stdout.write("\nDry run: nothing deleted. Run again with --yes.")
+            self.stdout.write(
+                "\nDry run: nothing deleted. Choose what to delete (the number of "
+                "records is in brackets; each option applies to libraries and samples):"
+            )
+            for option, group, what in FLAGS:
+                self.stdout.write(
+                    f"  --{option.replace('_', '-')}  {what} [{counts[group]}]"
+                )
+            self.stdout.write(f"  --rm-all  all of the above [{sum(counts.values())}]")
             return
 
         with transaction.atomic():
-            for _model, eligible, _unattached in plan:
-                for obj in eligible:
+            for _model, picked, _unattached in plan:
+                for obj in picked:
                     obj.delete()
         self.stdout.write(
-            f"Deleted {sum(len(eligible) for _m, eligible, _u in plan)} records."
+            f"Deleted {sum(len(picked) for _m, picked, _u in plan)} records."
         )
