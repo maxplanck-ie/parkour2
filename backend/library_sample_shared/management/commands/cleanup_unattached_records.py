@@ -49,8 +49,9 @@ def status_group(status):
     return "<0" if status < 0 else (">0" if status > 0 else "0")
 
 
-def summary_lines(plan, days):
-    """Tables of every unattached record: by creation year and month, and by PI of the creator.
+def summary_lines(plan, days, per_month=False):
+    """Tables of every unattached record: by creation year (and month when `per_month`), and by
+    PI of the creator.
 
     `plan` is [(model, eligible, unattached)]: all unattached records of the model, and the
     ones the chosen --rm-* options delete. Libraries, samples and the total are each split by status
@@ -97,13 +98,15 @@ def summary_lines(plan, days):
         "Status: <0 failed (taken off a request by staff), 0 draft, >0 processed. "
         f"'delete' = older than {days} days and nothing refers to them: what the chosen --rm-* options delete (all kinds when none is chosen)."
     )
-    lines = ["", "Unattached records, by creation year and month.", legend]
+    when = "year and month" if per_month else "year"
+    lines = ["", f"Unattached records, by creation {when}.", legend]
     lines += header(8)
     for year in sorted({month[:4] for month in months}):
         in_year = [m for m in sorted(months) if m.startswith(year)]
         total = sum((months[m] for m in in_year), Counter())
         lines.append(f"  {year:<8}{cells(total)}")
-        lines += [f"    {m:<6}{cells(months[m])}" for m in in_year]
+        if per_month:
+            lines += [f"    {m:<6}{cells(months[m])}" for m in in_year]
     width = max(len(name) for name in pis) + 2
     lines += ["", "Unattached records, by PI of the creator.", legend]
     lines += [
@@ -136,7 +139,7 @@ class Command(BaseCommand):
         "added to a request. Only records older than --older-than-days that nothing refers "
         "to are ever deleted. Without an --rm-* option nothing is deleted: the command "
         "prints how many records each option would remove, plus tables per creation year "
-        "and month and per PI of the creator. Choose what to delete: --rm-unsubmitted "
+        "(add --summary-per-month for months too) and per PI of the creator. Choose what to delete: --rm-unsubmitted "
         "(abandoned drafts of the Add Request dialog, status 0), --rm-failed (status below "
         "0: taken off a request by staff, e.g. to be resequenced), --rm-processed (status "
         "above 0), or --rm-all (the three together). Options can be combined."
@@ -148,6 +151,11 @@ class Command(BaseCommand):
             type=int,
             default=90,
             help="Only records created more than this many days ago (default 90).",
+        )
+        parser.add_argument(
+            "--summary-per-month",
+            action="store_true",
+            help="In the report, also break each year down by month.",
         )
         parser.add_argument(
             "--rm-unsubmitted",
@@ -206,7 +214,7 @@ class Command(BaseCommand):
             )
 
         if not chosen:
-            for line in summary_lines(plan, days):
+            for line in summary_lines(plan, days, options["summary_per_month"]):
                 self.stdout.write(line)
             self.stdout.write(
                 "\nDry run: nothing deleted. Choose what to delete (the number of "

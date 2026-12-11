@@ -113,7 +113,10 @@ class TestCleanupSummary(BaseTestCase):
 
     def test_dry_run_counts_by_year_month_and_pi(self):
         self.make_drafts()
-        out = self.run_command()
+        plain = self.run_command()
+        self.assertIn("Unattached records, by creation year.", plain)
+        self.assertNotIn("    2024-03 ", plain)
+        out = self.run_command("--summary-per-month")
         self.assertIn("Unattached records, by creation year and month.", out)
         self.assertIn("Libraries", out)
         # [libraries <0 0 >0] [samples <0 0 >0] [total <0 0 >0] delete
@@ -145,7 +148,7 @@ class TestCleanupSummary(BaseTestCase):
         Sample.objects.filter(pk=processed.pk).update(status=2)
         recent = create_library(get_random_name())  # a draft newer than the age limit
         Library.objects.filter(pk=recent.pk).update(created_by=self.user_a)
-        out = self.run_command()
+        out = self.run_command("--summary-per-month")
         # 2022-03: one failed library and one processed sample; with no --rm-* option the
         # delete column shows what --rm-all would remove
         self.assertEqual(self.row(out, "    2022-03 "), [1, 0, 0, 0, 0, 1, 1, 0, 1, 2])
