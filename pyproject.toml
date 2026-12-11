@@ -160,6 +160,7 @@ paths = [
     "backend/frontend_testing_suite", "backend/common/tests",
     "backend/flowcell/tests.py", "backend/incoming_libraries/tests.py",
     "backend/index_generator/tests.py", "backend/invoicing/tests.py",
+    "backend/invoicing/tests_history_import.py",
     "backend/library/tests.py", "backend/library_preparation/tests.py",
     "backend/library_sample_shared/tests.py", "backend/library_sample_shared/tests_m2m.py",
     "backend/library_sample_shared/tests_cleanup.py",
