@@ -2,6 +2,7 @@ from django.conf import settings
 from rest_framework.exceptions import ValidationError
 from rest_framework.serializers import ModelSerializer, SerializerMethodField
 
+from .file_provenance import archive, hard_delete, is_draft
 from .models import FileRequest, Request, is_valid_file_type
 
 
@@ -83,6 +84,7 @@ class RequestSerializer(ModelSerializer):
                 "file_type": file.file_type,
             }
             for file in obj.files.all()
+            if file.archived_at is None
         ]
         return files
 
@@ -194,7 +196,8 @@ class RequestSerializer(ModelSerializer):
     @staticmethod
     def _apply_file_types(instance, file_types):
         attached_files = {
-            str(file_obj.pk): file_obj for file_obj in instance.files.all()
+            str(file_obj.pk): file_obj
+            for file_obj in instance.files.filter(archived_at__isnull=True)
         }
         for file_id, file_type in file_types.items():
             file_obj = attached_files.get(str(file_id))
@@ -210,20 +213,38 @@ class RequestSerializer(ModelSerializer):
 
     def update(self, instance, validated_data):
         file_types = validated_data.pop("_file_types", {})
-        # Remember old files
-        old_files = set(instance.files.all())
+        request = self.context.get("request")
+        all_files = list(instance.files.all())
+        old_files = [f for f in all_files if f.archived_at is None]
+        archived_files = [f for f in all_files if f.archived_at is not None]
+        draft = is_draft(instance)
         instance.files.clear()
 
         # Update the request with new values
         instance = super().update(instance, validated_data)
+        # Old versions stay attached, so access to them follows the request.
+        instance.files.add(*archived_files)
 
-        # Get new files
-        new_files = set(instance.files.all())
-
-        # Delete files which are not in the list of request's files anymore
-        files_to_delete = list(old_files - new_files)
-        for file in files_to_delete:
-            file.delete()
+        current = list(instance.files.filter(archived_at__isnull=True))
+        removed = [f for f in old_files if f not in current]
+        added = [f for f in current if f not in old_files]
+        for file in removed:
+            if draft:
+                hard_delete(file, instance, request)
+                continue
+            # A new file with the same name and type is a new version of it.
+            successor = next(
+                (
+                    a
+                    for a in added
+                    if a.replaces_id is None
+                    and a.name == file.name
+                    and a.file_type == file.file_type
+                ),
+                None,
+            )
+            archive(file, request, replaced_by=successor)
+            instance.files.add(file)
 
         self._apply_file_types(instance, file_types)
         return instance
