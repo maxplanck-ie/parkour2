@@ -19,13 +19,13 @@ from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 # from django.core.files.base import ContentFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 from library.tests import create_library
 from sample.tests import create_sample
 
-from .models import FileRequest, Request, is_valid_file_type
+from .models import FileRequest, FileRequestDeletion, Request, is_valid_file_type
 from .submission_forms import (
     load_submission_forms,
     normalize_submission_form_name,
@@ -2262,3 +2262,117 @@ class TestRequestDownloadEndpoints(BaseTestCase):
         self.assertGreater(len(response.content), 0)
         # PDF files start with %PDF
         self.assertTrue(response.content.startswith(b"%PDF"))
+
+
+class FileHistoryTest(BaseTestCase):
+    """Provenance of attachments: checksums, hard-delete log, archived versions."""
+
+    def setUp(self):
+        self.user = self.create_user()
+        self.login()
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+        override = override_settings(MEDIA_ROOT=self.media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.request_obj = create_request(self.user)
+        self.library = create_library(get_random_name())
+        self.request_obj.libraries.add(self.library)
+
+    def _upload(self, name, content, file_type="Biosafety"):
+        response = self.client.post(
+            "/api/requests/upload_files/",
+            {
+                "files": [SimpleUploadedFile(name, content)],
+                "file_types": json.dumps([file_type]),
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        return FileRequest.objects.get(pk=response.json()["fileIds"][0])
+
+    def _save_files(self, *files):
+        response = self.client.post(
+            f"/api/requests/{self.request_obj.pk}/edit/",
+            {
+                "data": json.dumps(
+                    {
+                        "description": self.request_obj.description,
+                        "records": [{"pk": self.library.pk, "record_type": "Library"}],
+                        "files": [f.pk for f in files],
+                    }
+                )
+            },
+        )
+        self.assertEqual(response.status_code, 200, response.content)
+
+    def _approve(self):
+        self.library.status = 1
+        self.library.save()
+
+    def test_upload_records_checksum_and_metadata(self):
+        file = self._upload("form.pdf", b"abc")
+        self.assertEqual(
+            file.sha256,
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        )
+        self.assertEqual(file.size, 3)
+        self.assertEqual(file.uploaded_by, self.user)
+        self.assertIsNotNone(file.uploaded_at)
+        self.assertEqual(file.upload_meta["USER"]["id"], self.user.pk)
+        self.assertIn("REMOTE_ADDR", file.upload_meta)
+        self.assertIn("HTTP_USER_AGENT", file.upload_meta)
+
+    def test_draft_removal_hard_deletes_and_logs(self):
+        file = self._upload("form.pdf", b"abc")
+        self._save_files(file)
+        path = file.file.path
+        self.assertTrue(os.path.exists(path))
+
+        self._save_files()
+
+        self.assertFalse(FileRequest.objects.filter(pk=file.pk).exists())
+        self.assertFalse(os.path.exists(path))
+        log = FileRequestDeletion.objects.get()
+        self.assertEqual(log.name, "form.pdf")
+        self.assertEqual(log.sha256, file.sha256)
+        self.assertEqual(log.deleted_by, self.user)
+        self.assertEqual(log.request, self.request_obj)
+        self.assertEqual(log.delete_meta["USER"]["id"], self.user.pk)
+        history = self.client.get(f"/api/requests/{self.request_obj.pk}/file_history/")
+        self.assertEqual(history.json()["deleted"][0]["sha256"], file.sha256)
+
+    def test_removal_after_approval_archives_the_file(self):
+        old = self._upload("form.pdf", b"v1")
+        self._save_files(old)
+        self._approve()
+        new = self._upload("form.pdf", b"v2")
+
+        self._save_files(new)
+
+        old.refresh_from_db()
+        new.refresh_from_db()
+        self.assertIsNotNone(old.archived_at)
+        self.assertEqual(old.archived_by, self.user)
+        self.assertTrue(os.path.exists(old.file.path))
+        self.assertEqual(new.replaces, old)
+        self.assertEqual(FileRequestDeletion.objects.count(), 0)
+        # The old version stays attached to the request, hidden from the files.
+        self.assertIn(old, self.request_obj.files.all())
+        files = self.client.get(f"/api/requests/{self.request_obj.pk}/get_files/")
+        self.assertEqual([f["id"] for f in files.json()], [new.pk])
+        history = self.client.get(
+            f"/api/requests/{self.request_obj.pk}/file_history/"
+        ).json()
+        self.assertEqual([v["pk"] for v in history["versions"]], [old.pk])
+        self.assertEqual(history["versions"][0]["replaced_by"], new.pk)
+        self.assertEqual(history["versions"][0]["sha256"], old.sha256)
+
+    def test_archived_files_survive_later_saves(self):
+        old = self._upload("form.pdf", b"v1")
+        self._save_files(old)
+        self._approve()
+        self._save_files()
+        self._save_files()
+        old.refresh_from_db()
+        self.assertIn(old, self.request_obj.files.all())
+        self.assertIsNotNone(old.archived_at)

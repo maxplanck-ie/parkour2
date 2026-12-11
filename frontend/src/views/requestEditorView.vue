@@ -832,6 +832,15 @@
                     </small>
                   </div>
                   <button
+                    v-if="requestId"
+                    class="header-button ghost"
+                    type="button"
+                    @click="openFileHistory"
+                  >
+                    <font-awesome-icon icon="fa-solid fa-clock-rotate-left" />
+                    <span>File history</span>
+                  </button>
+                  <button
                     v-if="canEditRequest"
                     class="header-button ghost request-file-add-button"
                     type="button"
@@ -1209,6 +1218,66 @@
       </div>
     </div>
     <div
+      v-if="showFileHistory"
+      v-motion
+      :initial="{ opacity: 0 }"
+      :enter="{ opacity: 1, transition: { duration: 180, ease: 'easeOut' } }"
+      class="confirm-overlay"
+      tabindex="0"
+      @keydown.esc.prevent.stop="closeFileHistory"
+      @click.self="closeFileHistory"
+      ref="fileHistoryOverlay"
+    >
+      <div
+        v-motion
+        :initial="{ opacity: 0, scale: 0.95 }"
+        :enter="{
+          opacity: 1,
+          scale: 1,
+          transition: { duration: 220, ease: 'easeOut' }
+        }"
+        class="confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="file-history-title"
+        @keydown="trapFileHistoryFocus"
+        style="width: min(1100px, 95vw)"
+      >
+        <div class="confirm-header">
+          <span id="file-history-title" class="confirm-title"
+            >File history</span
+          >
+          <button
+            class="popup-close-button"
+            type="button"
+            aria-label="Close"
+            @click="closeFileHistory"
+          >
+            &times;
+          </button>
+        </div>
+        <div class="confirm-body">
+          <div v-if="fileHistoryLoading">Loading...</div>
+          <div v-else-if="fileHistoryError">
+            Could not load the file history.
+          </div>
+          <div v-else-if="!fileHistoryRows.length">
+            No file was replaced or removed after approval, and no draft file
+            was deleted.
+          </div>
+          <LiteTabulatorTable
+            v-else
+            tableId="fileHistoryTable"
+            :rowData="fileHistoryRows"
+            :columnDefs="fileHistoryColumns"
+            :tableOptions="{ layout: 'fitColumns', persistenceMode: false }"
+            :groupBy="null"
+            :enableDefaultFilters="false"
+          />
+        </div>
+      </div>
+    </div>
+    <div
       v-if="showFileDeleteConfirm"
       v-motion
       :initial="{ opacity: 0 }"
@@ -1239,7 +1308,9 @@
         </div>
         <div class="confirm-body">
           Are you sure you want to remove "{{ pendingFileDelete?.name }}" from
-          this request?
+          this request? Until the request is approved the file is deleted for
+          good (the deletion is logged); after approval it is kept in the file
+          history.
         </div>
         <div class="confirm-footer">
           <button
@@ -1358,6 +1429,7 @@ import { getCurrentInstance } from "vue";
 import { useEventListener, onKeyStroke } from "@vueuse/core";
 import { useUserStore } from "../stores/userStore";
 import TabulatorTable from "../components/TabulatorTableFull.vue";
+import LiteTabulatorTable from "../components/TabulatorTableLite.vue";
 import {
   applyValueToAllRows,
   showNotification,
@@ -1365,9 +1437,12 @@ import {
   createAxiosObject,
   urlStringStartsWith,
   trackModalOpen,
-  trackModalSave
+  trackModalSave,
+  trapFocus,
+  focusFirstElement
 } from "../utilities/utilityFunctions";
 import {
+  getFileHistoryColumns,
   getRequestEditorLibraryColumns,
   getRequestEditorSampleColumns,
   LIBRARY_REQUIRED_FIELDS,
@@ -1392,7 +1467,8 @@ const AUTOCOMPLETE_BLUR_CLOSE_DELAY_MS = 150;
 export default {
   name: "RequestEditorView",
   components: {
-    TabulatorTable
+    TabulatorTable,
+    LiteTabulatorTable
   },
   props: {
     show: {
@@ -1481,6 +1557,12 @@ export default {
       showDeleteConfirm: false,
       showCloseConfirm: false,
       showFileDeleteConfirm: false,
+      showFileHistory: false,
+      fileHistoryLoading: false,
+      fileHistoryError: false,
+      fileHistoryRows: [],
+      fileHistoryRequestId: 0,
+      fileHistoryOpener: null,
       showShortcutHelp: false,
       showFeatureHelp: false,
       pendingToggleMode: null,
@@ -1651,6 +1733,9 @@ export default {
     this.cancelFeatureHelpClose();
   },
   computed: {
+    fileHistoryColumns() {
+      return getFileHistoryColumns((row) => this.downloadUploadedFile(row));
+    },
     isStaffUser() {
       return useUserStore().isStaff;
     },
@@ -4348,6 +4433,53 @@ export default {
     },
     requestFileTypesPayload() {
       return requestFileTypesPayload(this.uploadedRequestFiles);
+    },
+    async openFileHistory() {
+      if (!this.requestId) return;
+      this.fileHistoryOpener = document.activeElement;
+      this.showFileHistory = true;
+      this.fileHistoryLoading = true;
+      this.fileHistoryError = false;
+      this.$nextTick(() => focusFirstElement(this.$refs.fileHistoryOverlay));
+      // A slow earlier response must not overwrite a newer one.
+      const requestId = ++this.fileHistoryRequestId;
+      try {
+        const response = await axiosRef.get(
+          `${urlStringStart}/api/requests/${this.requestId}/file_history/`
+        );
+        if (requestId !== this.fileHistoryRequestId) return;
+        const { versions, deleted } = response.data;
+        this.fileHistoryRows = [
+          ...versions.map((v) => ({
+            ...v,
+            event: v.replaced_by ? "Replaced" : "Removed",
+            ended_at: v.archived_at,
+            ended_by: v.archived_by
+          })),
+          ...deleted.map((d) => ({
+            ...d,
+            event: "Deleted",
+            ended_at: d.deleted_at,
+            ended_by: d.deleted_by
+          }))
+        ].sort((a, b) => String(b.ended_at).localeCompare(String(a.ended_at)));
+      } catch (error) {
+        if (requestId !== this.fileHistoryRequestId) return;
+        this.fileHistoryError = true;
+        handleError(error);
+      } finally {
+        if (requestId === this.fileHistoryRequestId) {
+          this.fileHistoryLoading = false;
+        }
+      }
+    },
+    trapFileHistoryFocus(event) {
+      trapFocus(event, this.$refs.fileHistoryOverlay);
+    },
+    closeFileHistory() {
+      this.showFileHistory = false;
+      this.fileHistoryRequestId++;
+      this.fileHistoryOpener?.focus?.();
     },
     requestRemoveUploadedFile(file) {
       if (!file?.id) return;

@@ -1239,3 +1239,70 @@ export function getRequestEditorSampleColumns(
 
   return columns;
 }
+
+// Read-only history of a request's attachments: old versions (kept after the
+// request was approved) and drafts that were deleted (logged, file gone).
+export function getFileHistoryColumns(onDownload) {
+  const cell = (field) => (cellComponent) =>
+    ellipsisContainer(cellComponent.getValue() ?? "") || "";
+  const withPerson = (atField, byField) => (cellComponent) => {
+    const data = cellComponent.getData();
+    const when = data[atField] ? new Date(data[atField]).toLocaleString() : "";
+    return ellipsisContainer([when, data[byField]].filter(Boolean).join(" · "));
+  };
+  return [
+    { title: "Event", field: "event", width: 110, formatter: cell("event") },
+    { title: "File", field: "name", minWidth: 180, formatter: cell("name") },
+    {
+      title: "Type",
+      field: "file_type",
+      width: 150,
+      formatter: cell("file_type")
+    },
+    {
+      title: "Size",
+      field: "size",
+      width: 90,
+      formatter: (cellComponent) => {
+        const size = cellComponent.getValue();
+        return ellipsisContainer(
+          size === null || size === undefined
+            ? ""
+            : `${Math.round(size / 1024)} KB`
+        );
+      }
+    },
+    {
+      title: "Uploaded",
+      field: "uploaded_at",
+      minWidth: 190,
+      formatter: withPerson("uploaded_at", "uploaded_by")
+    },
+    {
+      title: "Removed",
+      field: "ended_at",
+      minWidth: 190,
+      formatter: withPerson("ended_at", "ended_by")
+    },
+    {
+      title: "SHA-256",
+      field: "sha256",
+      minWidth: 200,
+      formatter: cell("sha256")
+    },
+    {
+      title: "",
+      field: "path",
+      width: 100,
+      headerSort: false,
+      formatter: (cellComponent) =>
+        cellComponent.getValue()
+          ? "<div style='padding: 12px 8px'><a href='#'>Download</a></div>"
+          : "",
+      cellClick: (event, cellComponent) => {
+        event.preventDefault();
+        if (cellComponent.getValue()) onDownload(cellComponent.getData());
+      }
+    }
+  ];
+}
