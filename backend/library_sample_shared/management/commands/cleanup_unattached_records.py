@@ -41,49 +41,80 @@ def pi_name(obj):
     return user.pi.name if user.pi_id else NO_PI
 
 
-def summary_lines(plan):
-    """Tables of what would be deleted: by creation year and month, and by PI of the creator.
+STATUS_GROUPS = ("<0", "0", ">0")  # failed, draft, processed
+PLURAL = {"Library": "Libraries", "Sample": "Samples"}
 
-    `plan` is [(model, records, kept)]. Counts are libraries and samples, one per barcode.
+
+def status_group(status):
+    return "<0" if status < 0 else (">0" if status > 0 else "0")
+
+
+def summary_lines(plan, days):
+    """Tables of every unattached record: by creation year and month, and by PI of the creator.
+
+    `plan` is [(model, eligible, unattached)]: all unattached records of the model, and the
+    ones a run with --yes deletes. Libraries, samples and the total are each split by status
+    (<0 failed, 0 draft, >0 processed); the last column is what would be deleted. Counts are
+    one per barcode.
     """
-    kinds = [model.__name__ for model, _records, _kept in plan]
-    months = defaultdict(Counter)  # "YYYY-MM" -> {model name: count}
-    pis = defaultdict(Counter)  # PI -> {model name: count}
-    pi_years = defaultdict(Counter)  # PI -> {year: count}
-    for model, records, _kept in plan:
-        for obj in records:
+    kinds = [model.__name__ for model, _eligible, _unattached in plan]
+    months = defaultdict(
+        Counter
+    )  # "YYYY-MM" -> {(kind, status group) or ("delete", ""): n}
+    pis = defaultdict(Counter)
+    pi_years = defaultdict(Counter)  # PI -> {year: records to delete}
+    for model, eligible, unattached in plan:
+        deletable = {obj.pk for obj in eligible}
+        for obj in unattached:
             created = timezone.localtime(obj.create_time)
-            months[f"{created:%Y-%m}"][model.__name__] += 1
-            pis[pi_name(obj)][model.__name__] += 1
-            pi_years[pi_name(obj)][f"{created:%Y}"] += 1
+            keys = [
+                (model.__name__, status_group(obj.status)),
+                ("Total", status_group(obj.status)),
+            ]
+            if obj.pk in deletable:
+                keys.append(("delete", ""))
+                pi_years[pi_name(obj)][f"{created:%Y}"] += 1
+            for table, key in ((months, f"{created:%Y-%m}"), (pis, pi_name(obj))):
+                table[key].update(keys)
     if not months:
-        return ["Nothing to delete."]
+        return ["", "No unattached records."]
 
-    def row(label, counts, width, extra=""):
-        cells = "".join(f"{counts[kind]:>10}" for kind in kinds)
-        return f"  {label:<{width}}{cells}{sum(counts.values()):>10}{extra}"
+    def cells(counts):
+        blocks = []
+        for kind in kinds + ["Total"]:
+            blocks.append(
+                "".join(f"{counts[(kind, g)] or '-':>6}" for g in STATUS_GROUPS)
+            )
+        return "  ".join(blocks) + f"  {counts[('delete', '')] or '-':>7}"
 
-    plural = {"Library": "Libraries", "Sample": "Samples"}
-    header = (
-        "".join(f"{plural.get(kind, kind + 's'):>10}" for kind in kinds)
-        + f"{'total':>10}"
+    def header(width):
+        titles = [PLURAL.get(kind, kind + "s") for kind in kinds] + ["Total"]
+        top = "  ".join(f"{title:^18}" for title in titles) + f"  {'':>7}"
+        sub = "  ".join("".join(f"{g:>6}" for g in STATUS_GROUPS) for _ in titles)
+        return [f"  {'':<{width}}{top}", f"  {'':<{width}}{sub}  {'delete':>7}"]
+
+    legend = (
+        "Status: <0 failed (taken off a request by staff), 0 draft, >0 processed. "
+        f"'delete' = drafts older than {days} days that nothing refers to: what --yes deletes."
     )
-    lines = ["", "To delete, by creation year and month:", f"  {'':<8}{header}"]
-    years = sorted({month[:4] for month in months})
-    for year in years:
+    lines = ["", "Unattached records, by creation year and month.", legend]
+    lines += header(8)
+    for year in sorted({month[:4] for month in months}):
         in_year = [m for m in sorted(months) if m.startswith(year)]
         total = sum((months[m] for m in in_year), Counter())
-        lines.append(row(year, total, 8))
-        lines += [row(f"  {m}", months[m], 8) for m in in_year]
+        lines.append(f"  {year:<8}{cells(total)}")
+        lines += [f"    {m:<6}{cells(months[m])}" for m in in_year]
     width = max(len(name) for name in pis) + 2
+    lines += ["", "Unattached records, by PI of the creator.", legend]
     lines += [
-        "",
-        "To delete, by PI of the creator:",
-        f"  {'':<{width}}{header}  per year",
+        line + ("  to delete, per year" if i == 1 else "")
+        for i, line in enumerate(header(width))
     ]
-    for name in sorted(pis, key=lambda n: (-sum(pis[n].values()), n)):
+    for name in sorted(
+        pis, key=lambda n: (-pis[n][("delete", "")], -sum(pis[n].values()), n)
+    ):
         per_year = ", ".join(f"{y}: {c}" for y, c in sorted(pi_years[name].items()))
-        lines.append(row(name, pis[name], width, f"  {per_year}"))
+        lines.append(f"  {name:<{width}}{cells(pis[name])}  {per_year}")
     if NO_CREATOR in pis:
         lines.append(
             f"  {NO_CREATOR}: created before the creator was recorded; "
@@ -125,34 +156,41 @@ class Command(BaseCommand):
 
         plan = []
         for model in (Library, Sample):
-            unattached = model.objects.filter(request__isnull=True)
-            candidates = unattached.filter(
-                status=0, create_time__lt=cutoff
-            ).select_related("created_by__pi")
-            eligible = [obj for obj in candidates.iterator() if not is_in_use(obj)]
-            failed = unattached.filter(status__lt=0).count()
-            processed = unattached.filter(status__gt=0).count()
-            in_use = candidates.count() - len(eligible)
-            recent = unattached.filter(status=0, create_time__gte=cutoff).count()
-            plan.append((model, eligible, failed + processed + in_use + recent))
+            unattached = list(
+                model.objects.filter(request__isnull=True).select_related(
+                    "created_by__pi"
+                )
+            )
+            candidates = [
+                obj
+                for obj in unattached
+                if obj.status == 0 and obj.create_time < cutoff
+            ]
+            eligible = [obj for obj in candidates if not is_in_use(obj)]
+            failed = sum(obj.status < 0 for obj in unattached)
+            processed = sum(obj.status > 0 for obj in unattached)
+            recent = sum(
+                obj.status == 0 and obj.create_time >= cutoff for obj in unattached
+            )
+            plan.append((model, eligible, unattached))
             self.stdout.write(
                 f"{model.__name__}: {len(eligible)} to delete (drafts, status 0, "
                 f"older than {days} days, nothing refers to them). Kept: "
                 f"{failed} failed (status below 0), {processed} processed "
-                f"(status above 0), {in_use} old drafts that are in use, "
-                f"{recent} drafts newer than {days} days."
+                f"(status above 0), {len(candidates) - len(eligible)} old drafts that "
+                f"are in use, {recent} drafts newer than {days} days."
             )
 
         if not options["yes"]:
-            for line in summary_lines(plan):
+            for line in summary_lines(plan, days):
                 self.stdout.write(line)
             self.stdout.write("\nDry run: nothing deleted. Run again with --yes.")
             return
 
         with transaction.atomic():
-            for _model, eligible, _kept in plan:
+            for _model, eligible, _unattached in plan:
                 for obj in eligible:
                     obj.delete()
         self.stdout.write(
-            f"Deleted {sum(len(eligible) for _m, eligible, _k in plan)} records."
+            f"Deleted {sum(len(eligible) for _m, eligible, _u in plan)} records."
         )

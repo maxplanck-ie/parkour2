@@ -103,37 +103,64 @@ class TestCleanupSummary(BaseTestCase):
         self.draft(Library, create_library, (2025, 7, 2), None)
         self.draft(Sample, create_sample, (2025, 8, 9), self.user_nopi)
 
+    def row(self, out, label):
+        """Numbers of a table row: libraries, samples, total (each <0, 0, >0), then delete."""
+        for line in out.splitlines():
+            if line.startswith(label):
+                tokens = line[len(label) :].split()
+                return [0 if t == "-" else int(t) for t in tokens[:10]]
+        self.fail(f"no row {label!r} in:\n{out}")
+
     def test_dry_run_counts_by_year_month_and_pi(self):
         self.make_drafts()
         out = self.run_command()
-        self.assertIn("To delete, by creation year and month:", out)
-        # year rows have the month rows under them: libraries, samples, total
-        self.assertRegex(out, r"\n  2024 +2 +1 +3\n")
-        self.assertRegex(out, r"\n    2024-03 +2 +1 +3\n")
-        self.assertRegex(out, r"\n  2025 +2 +1 +3\n")
-        self.assertRegex(out, r"\n    2025-07 +2 +0 +2\n")
-        self.assertRegex(out, r"\n    2025-08 +0 +1 +1\n")
-        self.assertIn("To delete, by PI of the creator:", out)
-        self.assertRegex(out, r"\n  PI A +2 +0 +2 +2024: 2\n")
-        self.assertRegex(out, r"\n  PI B +1 +1 +2 +2024: 1, 2025: 1\n")
-        self.assertRegex(out, r"\n  \(creator not recorded\) +1 +0 +1 +2025: 1\n")
+        self.assertIn("Unattached records, by creation year and month.", out)
         self.assertIn("Libraries", out)
+        # [libraries <0 0 >0] [samples <0 0 >0] [total <0 0 >0] delete
+        self.assertEqual(self.row(out, "  2024 "), [0, 2, 0, 0, 1, 0, 0, 3, 0, 3])
+        self.assertEqual(self.row(out, "    2024-03 "), [0, 2, 0, 0, 1, 0, 0, 3, 0, 3])
+        self.assertEqual(self.row(out, "  2025 "), [0, 2, 0, 0, 1, 0, 0, 3, 0, 3])
+        self.assertEqual(self.row(out, "    2025-07 "), [0, 2, 0, 0, 0, 0, 0, 2, 0, 2])
+        self.assertEqual(self.row(out, "    2025-08 "), [0, 0, 0, 0, 1, 0, 0, 1, 0, 1])
+        self.assertIn("Unattached records, by PI of the creator.", out)
+        self.assertEqual(self.row(out, "  PI A "), [0, 2, 0, 0, 0, 0, 0, 2, 0, 2])
+        self.assertIn("2024: 2", out)
+        self.assertEqual(self.row(out, "  PI B "), [0, 1, 0, 0, 1, 0, 0, 2, 0, 2])
+        self.assertIn("2024: 1, 2025: 1", out)
+        self.assertEqual(
+            self.row(out, "  (creator not recorded) "), [0, 1, 0, 0, 0, 0, 0, 1, 0, 1]
+        )
+        self.assertEqual(
+            self.row(out, "  (creator has no PI) "), [0, 0, 0, 0, 1, 0, 0, 1, 0, 1]
+        )
         self.assertIn("their PI cannot be told.", out)
-        self.assertRegex(out, r"\n  \(creator has no PI\) +0 +1 +1 +2025: 1\n")
         self.assertEqual(Library.objects.count(), 4)  # a dry run deletes nothing
 
-    def test_nothing_to_delete(self):
-        self.assertIn("Nothing to delete.", self.run_command())
-
-    def test_records_that_stay_are_not_counted(self):
+    def test_status_sub_columns_show_what_stays(self):
+        """Failed (<0) and processed (>0) records and recent drafts are counted, not deleted."""
         self.make_drafts()
-        kept = self.draft(Library, create_library, (2024, 4, 1), self.user_a)
-        Library.objects.filter(pk=kept.pk).update(status=2)
-        recent = create_library(get_random_name())  # newer than the age limit
+        failed = self.draft(Library, create_library, (2022, 3, 1), self.user_a)
+        processed = self.draft(Sample, create_sample, (2022, 3, 2), self.user_a)
+        Library.objects.filter(pk=failed.pk).update(status=-1)
+        Sample.objects.filter(pk=processed.pk).update(status=2)
+        recent = create_library(get_random_name())  # a draft newer than the age limit
         Library.objects.filter(pk=recent.pk).update(created_by=self.user_a)
         out = self.run_command()
-        self.assertNotIn("2024-04", out)
-        self.assertRegex(out, r"\n  PI A +2 +0 +2 +2024: 2\n")
+        # 2022-03: one failed library and one processed sample, none of them deleted
+        self.assertEqual(self.row(out, "    2022-03 "), [1, 0, 0, 0, 0, 1, 1, 0, 1, 0])
+        this_month = f"{timezone.localtime():%Y-%m}"
+        self.assertEqual(
+            self.row(out, f"    {this_month} "), [0, 1, 0, 0, 0, 0, 0, 1, 0, 0]
+        )
+        # PI A: 2 old drafts to delete, 1 failed, 1 processed, 1 recent draft
+        self.assertEqual(self.row(out, "  PI A "), [1, 3, 0, 0, 0, 1, 1, 3, 1, 2])
+        self.run_command("--yes")
+        self.assertTrue(Library.objects.filter(pk=failed.pk).exists())
+        self.assertTrue(Sample.objects.filter(pk=processed.pk).exists())
+        self.assertTrue(Library.objects.filter(pk=recent.pk).exists())
+
+    def test_nothing_to_delete(self):
+        self.assertIn("No unattached records.", self.run_command())
 
     def test_deleting_run_skips_the_tables(self):
         self.make_drafts()
