@@ -1,3 +1,4 @@
+from collections import Counter, defaultdict
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand, CommandError
@@ -28,12 +29,76 @@ def is_in_use(obj):
     return False
 
 
+NO_CREATOR = "(creator not recorded)"
+NO_PI = "(creator has no PI)"
+
+
+def pi_name(obj):
+    """PI of the user who created the record (the only owner of an unattached one)."""
+    user = obj.created_by
+    if user is None:
+        return NO_CREATOR
+    return user.pi.name if user.pi_id else NO_PI
+
+
+def summary_lines(plan):
+    """Tables of what would be deleted: by creation year and month, and by PI of the creator.
+
+    `plan` is [(model, records, kept)]. Counts are libraries and samples, one per barcode.
+    """
+    kinds = [model.__name__ for model, _records, _kept in plan]
+    months = defaultdict(Counter)  # "YYYY-MM" -> {model name: count}
+    pis = defaultdict(Counter)  # PI -> {model name: count}
+    pi_years = defaultdict(Counter)  # PI -> {year: count}
+    for model, records, _kept in plan:
+        for obj in records:
+            created = timezone.localtime(obj.create_time)
+            months[f"{created:%Y-%m}"][model.__name__] += 1
+            pis[pi_name(obj)][model.__name__] += 1
+            pi_years[pi_name(obj)][f"{created:%Y}"] += 1
+    if not months:
+        return ["Nothing to delete."]
+
+    def row(label, counts, width, extra=""):
+        cells = "".join(f"{counts[kind]:>10}" for kind in kinds)
+        return f"  {label:<{width}}{cells}{sum(counts.values()):>10}{extra}"
+
+    plural = {"Library": "Libraries", "Sample": "Samples"}
+    header = (
+        "".join(f"{plural.get(kind, kind + 's'):>10}" for kind in kinds)
+        + f"{'total':>10}"
+    )
+    lines = ["", "To delete, by creation year and month:", f"  {'':<8}{header}"]
+    years = sorted({month[:4] for month in months})
+    for year in years:
+        in_year = [m for m in sorted(months) if m.startswith(year)]
+        total = sum((months[m] for m in in_year), Counter())
+        lines.append(row(year, total, 8))
+        lines += [row(f"  {m}", months[m], 8) for m in in_year]
+    width = max(len(name) for name in pis) + 2
+    lines += [
+        "",
+        "To delete, by PI of the creator:",
+        f"  {'':<{width}}{header}  per year",
+    ]
+    for name in sorted(pis, key=lambda n: (-sum(pis[n].values()), n)):
+        per_year = ", ".join(f"{y}: {c}" for y, c in sorted(pi_years[name].items()))
+        lines.append(row(name, pis[name], width, f"  {per_year}"))
+    if NO_CREATOR in pis:
+        lines.append(
+            f"  {NO_CREATOR}: created before the creator was recorded; "
+            "their PI cannot be told."
+        )
+    return lines
+
+
 class Command(BaseCommand):
     help = (
         "Delete libraries and samples that were created but never added to a "
         "request (abandoned drafts of the Add Request dialog). Only records with "
         "status 0 that nothing refers to and that are older than "
-        "--older-than-days are deleted. Dry run unless --yes is given."
+        "--older-than-days are deleted. Dry run unless --yes is given; the dry run also "
+        "lists how many would go per creation year and month and per PI of the creator."
     )
 
     def add_arguments(self, parser):
@@ -58,7 +123,9 @@ class Command(BaseCommand):
         plan = []
         for model in (Library, Sample):
             unattached = model.objects.filter(request__isnull=True)
-            candidates = unattached.filter(status=0, create_time__lt=cutoff)
+            candidates = unattached.filter(
+                status=0, create_time__lt=cutoff
+            ).select_related("created_by__pi")
             eligible = [obj for obj in candidates.iterator() if not is_in_use(obj)]
             plan.append((model, eligible, unattached.count() - len(eligible)))
             self.stdout.write(
@@ -68,7 +135,9 @@ class Command(BaseCommand):
             )
 
         if not options["yes"]:
-            self.stdout.write("Dry run: nothing deleted. Run again with --yes.")
+            for line in summary_lines(plan):
+                self.stdout.write(line)
+            self.stdout.write("\nDry run: nothing deleted. Run again with --yes.")
             return
 
         with transaction.atomic():
