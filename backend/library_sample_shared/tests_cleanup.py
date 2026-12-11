@@ -141,3 +141,20 @@ class TestCleanupSummary(BaseTestCase):
         self.assertNotIn("by creation year and month", out)
         self.assertIn("Deleted 6 records.", out)
         self.assertEqual(Library.objects.count() + Sample.objects.count(), 0)
+
+    def test_failed_and_processed_records_are_kept_and_reported(self):
+        """Status below 0 (taken off a request by staff) and above 0 are facility history."""
+        failed = self.draft(Library, create_library, (2022, 3, 1), self.user_a)
+        processed = self.draft(Sample, create_sample, (2022, 3, 2), self.user_a)
+        draft = self.draft(Library, create_library, (2022, 3, 3), self.user_a)
+        Library.objects.filter(pk=failed.pk).update(status=-1)
+        Sample.objects.filter(pk=processed.pk).update(status=2)
+        out = self.run_command()
+        self.assertIn("Library: 1 to delete", out)
+        self.assertIn("Kept: 1 failed (status below 0), 0 processed", out)
+        self.assertIn("Sample: 0 to delete", out)
+        self.assertIn("Kept: 0 failed (status below 0), 1 processed", out)
+        self.run_command("--yes")
+        self.assertTrue(Library.objects.filter(pk=failed.pk).exists())
+        self.assertTrue(Sample.objects.filter(pk=processed.pk).exists())
+        self.assertFalse(Library.objects.filter(pk=draft.pk).exists())

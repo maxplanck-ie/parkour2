@@ -97,8 +97,11 @@ class Command(BaseCommand):
         "Delete libraries and samples that were created but never added to a "
         "request (abandoned drafts of the Add Request dialog). Only records with "
         "status 0 that nothing refers to and that are older than "
-        "--older-than-days are deleted. Dry run unless --yes is given; the dry run also "
-        "lists how many would go per creation year and month and per PI of the creator."
+        "--older-than-days are deleted. Failed records (status below 0, taken off a "
+        "request by staff to be resequenced) and processed ones (status above 0) "
+        "are part of what happened in the facility and are never deleted. Dry run "
+        "unless --yes is given; the dry run also lists how many would go per "
+        "creation year and month and per PI of the creator."
     )
 
     def add_arguments(self, parser):
@@ -127,11 +130,17 @@ class Command(BaseCommand):
                 status=0, create_time__lt=cutoff
             ).select_related("created_by__pi")
             eligible = [obj for obj in candidates.iterator() if not is_in_use(obj)]
-            plan.append((model, eligible, unattached.count() - len(eligible)))
+            failed = unattached.filter(status__lt=0).count()
+            processed = unattached.filter(status__gt=0).count()
+            in_use = candidates.count() - len(eligible)
+            recent = unattached.filter(status=0, create_time__gte=cutoff).count()
+            plan.append((model, eligible, failed + processed + in_use + recent))
             self.stdout.write(
-                f"{model.__name__}: {len(eligible)} to delete, "
-                f"{unattached.count() - len(eligible)} unattached kept "
-                f"(status above 0, in use, or newer than {days} days)."
+                f"{model.__name__}: {len(eligible)} to delete (drafts, status 0, "
+                f"older than {days} days, nothing refers to them). Kept: "
+                f"{failed} failed (status below 0), {processed} processed "
+                f"(status above 0), {in_use} old drafts that are in use, "
+                f"{recent} drafts newer than {days} days."
             )
 
         if not options["yes"]:
