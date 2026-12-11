@@ -1,6 +1,7 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
 from io import StringIO
 
+from common.models import Organization, PrincipalInvestigator, User
 from common.tests import BaseTestCase
 from common.utils import get_random_name
 from django.core.management import call_command
@@ -67,3 +68,76 @@ class TestCleanupUnattachedRecords(BaseTestCase):
     def test_age_limit_is_configurable(self):
         self.run_command("--older-than-days", "400", "--yes")
         self.assertTrue(Library.objects.filter(pk=self.draft_library.pk).exists())
+
+
+class TestCleanupSummary(BaseTestCase):
+    """The dry run says how many go, per creation month and per PI of the creator."""
+
+    def setUp(self):
+        org = Organization.objects.create(name="Org")
+        self.pi_a = PrincipalInvestigator.objects.create(name="PI A", organization=org)
+        self.pi_b = PrincipalInvestigator.objects.create(name="PI B", organization=org)
+        self.user_a = self.create_user(email="a@test.io")
+        self.user_b = self.create_user(email="b@test.io")
+        self.user_nopi = self.create_user(email="c@test.io")
+        User.objects.filter(pk=self.user_a.pk).update(pi=self.pi_a)
+        User.objects.filter(pk=self.user_b.pk).update(pi=self.pi_b)
+
+    def draft(self, model, make, created, user):
+        obj = make(get_random_name())
+        model.objects.filter(pk=obj.pk).update(
+            create_time=datetime(*created, tzinfo=dt_timezone.utc), created_by=user
+        )
+        return obj
+
+    def run_command(self, *args):
+        out = StringIO()
+        call_command("cleanup_unattached_records", *args, stdout=out)
+        return out.getvalue()
+
+    def make_drafts(self):
+        self.draft(Library, create_library, (2024, 3, 10), self.user_a)
+        self.draft(Library, create_library, (2024, 3, 20), self.user_a)
+        self.draft(Sample, create_sample, (2024, 3, 5), self.user_b)
+        self.draft(Library, create_library, (2025, 7, 1), self.user_b)
+        self.draft(Library, create_library, (2025, 7, 2), None)
+        self.draft(Sample, create_sample, (2025, 8, 9), self.user_nopi)
+
+    def test_dry_run_counts_by_year_month_and_pi(self):
+        self.make_drafts()
+        out = self.run_command()
+        self.assertIn("To delete, by creation year and month:", out)
+        # year rows have the month rows under them: libraries, samples, total
+        self.assertRegex(out, r"\n  2024 +2 +1 +3\n")
+        self.assertRegex(out, r"\n    2024-03 +2 +1 +3\n")
+        self.assertRegex(out, r"\n  2025 +2 +1 +3\n")
+        self.assertRegex(out, r"\n    2025-07 +2 +0 +2\n")
+        self.assertRegex(out, r"\n    2025-08 +0 +1 +1\n")
+        self.assertIn("To delete, by PI of the creator:", out)
+        self.assertRegex(out, r"\n  PI A +2 +0 +2 +2024: 2\n")
+        self.assertRegex(out, r"\n  PI B +1 +1 +2 +2024: 1, 2025: 1\n")
+        self.assertRegex(out, r"\n  \(creator not recorded\) +1 +0 +1 +2025: 1\n")
+        self.assertIn("Libraries", out)
+        self.assertIn("their PI cannot be told.", out)
+        self.assertRegex(out, r"\n  \(creator has no PI\) +0 +1 +1 +2025: 1\n")
+        self.assertEqual(Library.objects.count(), 4)  # a dry run deletes nothing
+
+    def test_nothing_to_delete(self):
+        self.assertIn("Nothing to delete.", self.run_command())
+
+    def test_records_that_stay_are_not_counted(self):
+        self.make_drafts()
+        kept = self.draft(Library, create_library, (2024, 4, 1), self.user_a)
+        Library.objects.filter(pk=kept.pk).update(status=2)
+        recent = create_library(get_random_name())  # newer than the age limit
+        Library.objects.filter(pk=recent.pk).update(created_by=self.user_a)
+        out = self.run_command()
+        self.assertNotIn("2024-04", out)
+        self.assertRegex(out, r"\n  PI A +2 +0 +2 +2024: 2\n")
+
+    def test_deleting_run_skips_the_tables(self):
+        self.make_drafts()
+        out = self.run_command("--yes")
+        self.assertNotIn("by creation year and month", out)
+        self.assertIn("Deleted 6 records.", out)
+        self.assertEqual(Library.objects.count() + Sample.objects.count(), 0)
