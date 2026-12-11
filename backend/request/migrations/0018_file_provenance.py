@@ -6,84 +6,154 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('request', '0017_remove_milestone_fields'),
+        ("request", "0017_remove_milestone_fields"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='filerequest',
-            name='archive_meta',
+            model_name="filerequest",
+            name="archive_meta",
             field=models.JSONField(blank=True, default=dict),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='archived_at',
+            model_name="filerequest",
+            name="archived_at",
             field=models.DateTimeField(blank=True, null=True),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='archived_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL),
+            model_name="filerequest",
+            name="archived_by",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='content_type',
-            field=models.CharField(blank=True, default='', max_length=255),
+            model_name="filerequest",
+            name="content_type",
+            field=models.CharField(blank=True, default="", max_length=255),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='replaces',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='replaced_by', to='request.filerequest'),
+            model_name="filerequest",
+            name="replaces",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="replaced_by",
+                to="request.filerequest",
+            ),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='sha256',
-            field=models.CharField(blank=True, default='', max_length=64, verbose_name='SHA-256'),
+            model_name="filerequest",
+            name="sha256",
+            field=models.CharField(
+                blank=True, default="", max_length=64, verbose_name="SHA-256"
+            ),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='size',
-            field=models.BigIntegerField(blank=True, null=True, verbose_name='Size (bytes)'),
+            model_name="filerequest",
+            name="size",
+            field=models.BigIntegerField(
+                blank=True, null=True, verbose_name="Size (bytes)"
+            ),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='upload_meta',
+            model_name="filerequest",
+            name="upload_meta",
             field=models.JSONField(blank=True, default=dict),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='uploaded_at',
+            model_name="filerequest",
+            name="uploaded_at",
             field=models.DateTimeField(blank=True, null=True),
         ),
         migrations.AddField(
-            model_name='filerequest',
-            name='uploaded_by',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL),
+            model_name="filerequest",
+            name="uploaded_by",
+            field=models.ForeignKey(
+                blank=True,
+                null=True,
+                on_delete=django.db.models.deletion.SET_NULL,
+                related_name="+",
+                to=settings.AUTH_USER_MODEL,
+            ),
         ),
         migrations.CreateModel(
-            name='FileRequestDeletion',
+            name="FileRequestDeletion",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('request_name', models.CharField(blank=True, default='', max_length=100)),
-                ('name', models.CharField(max_length=200, verbose_name='File name')),
-                ('stored_path', models.CharField(blank=True, default='', max_length=500)),
-                ('file_type', models.CharField(blank=True, max_length=100)),
-                ('sha256', models.CharField(blank=True, default='', max_length=64, verbose_name='SHA-256')),
-                ('size', models.BigIntegerField(blank=True, null=True)),
-                ('content_type', models.CharField(blank=True, default='', max_length=255)),
-                ('uploaded_at', models.DateTimeField(blank=True, null=True)),
-                ('upload_meta', models.JSONField(blank=True, default=dict)),
-                ('deleted_at', models.DateTimeField(auto_now_add=True)),
-                ('delete_meta', models.JSONField(blank=True, default=dict)),
-                ('deleted_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL)),
-                ('request', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='request.request')),
-                ('uploaded_by', models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "request_name",
+                    models.CharField(blank=True, default="", max_length=100),
+                ),
+                ("name", models.CharField(max_length=200, verbose_name="File name")),
+                (
+                    "stored_path",
+                    models.CharField(blank=True, default="", max_length=500),
+                ),
+                ("file_type", models.CharField(blank=True, max_length=100)),
+                (
+                    "sha256",
+                    models.CharField(
+                        blank=True, default="", max_length=64, verbose_name="SHA-256"
+                    ),
+                ),
+                ("size", models.BigIntegerField(blank=True, null=True)),
+                (
+                    "content_type",
+                    models.CharField(blank=True, default="", max_length=255),
+                ),
+                ("uploaded_at", models.DateTimeField(blank=True, null=True)),
+                ("upload_meta", models.JSONField(blank=True, default=dict)),
+                ("deleted_at", models.DateTimeField(auto_now_add=True)),
+                ("delete_meta", models.JSONField(blank=True, default=dict)),
+                (
+                    "deleted_by",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
+                (
+                    "request",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to="request.request",
+                    ),
+                ),
+                (
+                    "uploaded_by",
+                    models.ForeignKey(
+                        blank=True,
+                        null=True,
+                        on_delete=django.db.models.deletion.SET_NULL,
+                        related_name="+",
+                        to=settings.AUTH_USER_MODEL,
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-deleted_at'],
+                "ordering": ["-deleted_at"],
             },
         ),
     ]

@@ -1253,7 +1253,12 @@ export function getFileHistoryColumns(onDownload) {
   return [
     { title: "Event", field: "event", width: 110, formatter: cell("event") },
     { title: "File", field: "name", minWidth: 180, formatter: cell("name") },
-    { title: "Type", field: "file_type", width: 150, formatter: cell("file_type") },
+    {
+      title: "Type",
+      field: "file_type",
+      width: 150,
+      formatter: cell("file_type")
+    },
     {
       title: "Size",
       field: "size",
@@ -1261,7 +1266,9 @@ export function getFileHistoryColumns(onDownload) {
       formatter: (cellComponent) => {
         const size = cellComponent.getValue();
         return ellipsisContainer(
-          size === null || size === undefined ? "" : `${Math.round(size / 1024)} KB`
+          size === null || size === undefined
+            ? ""
+            : `${Math.round(size / 1024)} KB`
         );
       }
     },
@@ -1277,7 +1284,12 @@ export function getFileHistoryColumns(onDownload) {
       minWidth: 190,
       formatter: withPerson("ended_at", "ended_by")
     },
-    { title: "SHA-256", field: "sha256", minWidth: 200, formatter: cell("sha256") },
+    {
+      title: "SHA-256",
+      field: "sha256",
+      minWidth: 200,
+      formatter: cell("sha256")
+    },
     {
       title: "",
       field: "path",

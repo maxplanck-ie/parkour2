@@ -116,8 +116,10 @@ def hard_delete(file_request, request_obj, request):
     sha256 = file_request.sha256 or sha256_of_file(file_request) or ""
     stored_path = file_request.file.name
     try:
-        size = file_request.size if file_request.size is not None else (
-            file_request.file.size
+        size = (
+            file_request.size
+            if file_request.size is not None
+            else (file_request.file.size)
         )
     except (OSError, ValueError):
         size = None

@@ -1244,7 +1244,9 @@
         style="width: min(1100px, 95vw)"
       >
         <div class="confirm-header">
-          <span id="file-history-title" class="confirm-title">File history</span>
+          <span id="file-history-title" class="confirm-title"
+            >File history</span
+          >
           <button
             class="popup-close-button"
             type="button"
@@ -4438,9 +4440,7 @@ export default {
       this.showFileHistory = true;
       this.fileHistoryLoading = true;
       this.fileHistoryError = false;
-      this.$nextTick(() =>
-        focusFirstElement(this.$refs.fileHistoryOverlay)
-      );
+      this.$nextTick(() => focusFirstElement(this.$refs.fileHistoryOverlay));
       // A slow earlier response must not overwrite a newer one.
       const requestId = ++this.fileHistoryRequestId;
       try {
