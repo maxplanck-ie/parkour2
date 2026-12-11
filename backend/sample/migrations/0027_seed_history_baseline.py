@@ -34,10 +34,10 @@ class Migration(migrations.Migration):
         ("flowcell", "0006_historicalsequencer"),
         ("index_generator", "0006_historicalpoolsize"),
         ("invoicing", "0007_historicalfixedcosts_and_more"),
-        ("library", "0019_complete_library_data_secondary_organism"),
-        ("library_sample_shared", "0019_historicalindexi5_historicalindexi7"),
+        ("library", "0020_record_created_by"),
+        ("library_sample_shared", "0020_organism_allowed_secondary_organisms"),
         ("request", "0017_remove_milestone_fields"),
-        ("sample", "0025_complete_sample_data_secondary_organism"),
+        ("sample", "0026_record_created_by"),
     ]
 
     operations = [

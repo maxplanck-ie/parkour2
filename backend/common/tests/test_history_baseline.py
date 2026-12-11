@@ -166,7 +166,7 @@ class TestHistoryBaseline(BaseTestCase):
         """The release migration runs the same code on the migration state."""
         forget_history(FixedCosts, Sequencer)
         migration = importlib.import_module(
-            "sample.migrations.0026_seed_history_baseline"
+            "sample.migrations.0027_seed_history_baseline"
         )
         migration.seed_history_baseline(apps, None)
         self.assertEqual(FixedCosts.history.filter(id=self.fixed.pk).count(), 1)
