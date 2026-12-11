@@ -205,7 +205,9 @@ class Command(BaseCommand):
             counts.update(status_group(obj.status) for obj in removable)
             # with nothing chosen the tables show what --rm-all would delete
             picked = [
-                obj for obj in removable if not chosen or status_group(obj.status) in chosen
+                obj
+                for obj in removable
+                if not chosen or status_group(obj.status) in chosen
             ]
             plan.append((model, picked, unattached))
             self.stdout.write(
