@@ -106,6 +106,15 @@ Prevent recurring regressions. No deviate without explicit ask.
   fragment>" -i` or `git log origin/develop --oneline -S"<code fragment>" --
   <file>` — then correct the bullet, don't just drop the reference.
 
+- User manual: it lives in the wiki repo (`../parkour2.wiki/user-manual/`, a
+  plain git repo with only `master`, no PRs; every push goes live at once).
+  Once a PR with a user-visible bullet is merged, offer to update the matching
+  manual page(s) from that bullet (the page names match the app pages, e.g.
+  `Requests.md`, `Statistics.md`). Edit only, then let the user review the
+  diff (`gd` from inside the wiki) before you commit there; never push the
+  wiki without the user's confirmation. Admin-only and deployment bullets
+  belong to the wiki's DevOps pages, not the user manual.
+
 ## Submission forms (Add Request dialog)
 
 - Downloadable documents shown in the "Submission forms" checklist live in
