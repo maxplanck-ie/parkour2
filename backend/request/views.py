@@ -47,7 +47,14 @@ from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.response import Response
 
-from .models import DEFAULT_FILE_TYPE, FileRequest, Request, is_valid_file_type
+from .file_provenance import deletion_entry, file_history_entry, new_file_request
+from .models import (
+    DEFAULT_FILE_TYPE,
+    FileRequest,
+    FileRequestDeletion,
+    Request,
+    is_valid_file_type,
+)
 from .resources import LibrariesResource, SamplesResource
 from .serializers import RequestFileSerializer, RequestSerializer
 from .submission_forms import (
@@ -600,9 +607,31 @@ class RequestViewSet(viewsets.ModelViewSet):
     def get_files(self, request, pk=None):
         """Get the list of attached files for a request with a given id."""
         instance = self.get_object()
-        files = instance.files.all().order_by("name")
+        files = instance.files.filter(archived_at__isnull=True).order_by("name")
         serializer = RequestFileSerializer(files, many=True)
         return Response(serializer.data)
+
+    @action(methods=["get"], detail=True)
+    def file_history(self, request, pk=None):
+        """Old versions and hard-deleted drafts of the request's attachments."""
+        instance = self.get_object()
+        archived = (
+            instance.files.filter(archived_at__isnull=False)
+            .select_related("uploaded_by", "archived_by")
+            .prefetch_related("replaced_by")
+            .order_by("-archived_at")
+        )
+        deletions = (
+            FileRequestDeletion.objects.filter(request=instance)
+            .select_related("uploaded_by", "deleted_by")
+            .order_by("-deleted_at")
+        )
+        return Response(
+            {
+                "versions": [file_history_entry(f) for f in archived],
+                "deleted": [deletion_entry(d) for d in deletions],
+            }
+        )
 
     @action(methods=["post"], detail=False)
     def upload_files(self, request):
@@ -640,8 +669,7 @@ class RequestViewSet(viewsets.ModelViewSet):
             )
 
         for file, file_type in zip(files, file_types, strict=True):
-            f = FileRequest(name=file.name, file=file, file_type=file_type)
-            f.save()
+            f = new_file_request(file, file_type, request)
             file_ids.append(f.id)
 
         return JsonResponse({"success": True, "fileIds": file_ids})
@@ -1121,7 +1149,10 @@ class RequestViewSet(viewsets.ModelViewSet):
         if posted != current:
             changed.append("records")
 
-        current_files = {str(f.pk): f.file_type for f in instance.files.all()}
+        current_files = {
+            str(f.pk): f.file_type
+            for f in instance.files.filter(archived_at__isnull=True)
+        }
         posted_files = {str(f) for f in post_data.get("files", [])}
         if posted_files != set(current_files):
             changed.append("files")
