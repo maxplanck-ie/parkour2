@@ -1244,7 +1244,7 @@ export function getRequestEditorSampleColumns(
 // Read-only history of a request's attachments: old versions (kept after the
 // request was approved) and drafts that were deleted (logged, file gone).
 export function getFileHistoryColumns(onDownload) {
-  const cell = (field) => (cellComponent) =>
+  const cell = (cellComponent) =>
     ellipsisContainer(cellComponent.getValue() ?? "") || "";
   const withPerson = (atField, byField) => (cellComponent) => {
     const data = cellComponent.getData();
@@ -1254,13 +1254,13 @@ export function getFileHistoryColumns(onDownload) {
     return ellipsisContainer([when, data[byField]].filter(Boolean).join(" · "));
   };
   return [
-    { title: "Event", field: "event", minWidth: 80, formatter: cell("event") },
-    { title: "File", field: "name", minWidth: 130, formatter: cell("name") },
+    { title: "Event", field: "event", minWidth: 80, formatter: cell },
+    { title: "File", field: "name", minWidth: 130, formatter: cell },
     {
       title: "Type",
       field: "file_type",
       minWidth: 90,
-      formatter: cell("file_type")
+      formatter: cell
     },
     {
       title: "Size",
@@ -1292,7 +1292,7 @@ export function getFileHistoryColumns(onDownload) {
       title: "SHA-256",
       field: "sha256",
       minWidth: 120,
-      formatter: cell("sha256")
+      formatter: cell
     },
     {
       title: "",
