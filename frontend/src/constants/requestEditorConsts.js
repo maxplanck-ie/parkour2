@@ -1248,7 +1248,9 @@ export function getFileHistoryColumns(onDownload) {
     ellipsisContainer(cellComponent.getValue() ?? "") || "";
   const withPerson = (atField, byField) => (cellComponent) => {
     const data = cellComponent.getData();
-    const when = data[atField] ? formatDisplayDate(new Date(data[atField])) : "";
+    const when = data[atField]
+      ? formatDisplayDate(new Date(data[atField]))
+      : "";
     return ellipsisContainer([when, data[byField]].filter(Boolean).join(" · "));
   };
   return [
