@@ -1236,12 +1236,11 @@
           scale: 1,
           transition: { duration: 220, ease: 'easeOut' }
         }"
-        class="confirm-modal"
+        class="confirm-modal file-history-modal"
         role="dialog"
         aria-modal="true"
         aria-labelledby="file-history-title"
         @keydown="trapFileHistoryFocus"
-        style="width: min(1100px, 95vw)"
       >
         <div class="confirm-header">
           <span id="file-history-title" class="confirm-title"
@@ -1272,7 +1271,6 @@
             :columnDefs="fileHistoryColumns"
             :tableOptions="{ layout: 'fitColumns', persistenceMode: false }"
             :groupBy="null"
-            :enableDefaultFilters="false"
           />
         </div>
       </div>
@@ -5768,6 +5766,10 @@ export default {
   justify-content: flex-end;
   gap: 8px;
   padding: 12px 16px 16px;
+}
+
+.confirm-modal.file-history-modal {
+  width: min(1100px, 95vw);
 }
 
 .confirm-modal .popup-close-button {

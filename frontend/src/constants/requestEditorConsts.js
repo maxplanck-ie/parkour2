@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "../utilities/dateUtils";
 import {
   cellContextMenu,
   ellipsisContainer,
@@ -1247,7 +1248,7 @@ export function getFileHistoryColumns(onDownload) {
     ellipsisContainer(cellComponent.getValue() ?? "") || "";
   const withPerson = (atField, byField) => (cellComponent) => {
     const data = cellComponent.getData();
-    const when = data[atField] ? new Date(data[atField]).toLocaleString() : "";
+    const when = data[atField] ? formatDisplayDate(new Date(data[atField])) : "";
     return ellipsisContainer([when, data[byField]].filter(Boolean).join(" · "));
   };
   return [
@@ -1297,7 +1298,7 @@ export function getFileHistoryColumns(onDownload) {
       headerSort: false,
       formatter: (cellComponent) =>
         cellComponent.getValue()
-          ? "<div style='padding: 12px 8px'><a href='#'>Download</a></div>"
+          ? "<div class='px-2 py-2'><a href='#'>Download</a></div>"
           : "",
       cellClick: (event, cellComponent) => {
         event.preventDefault();

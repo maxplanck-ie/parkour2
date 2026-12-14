@@ -25,6 +25,8 @@ from django.utils import timezone
 from library.tests import create_library
 from sample.tests import create_sample
 
+from .serializers import RequestSerializer
+from .views import RequestViewSet
 from .models import FileRequest, FileRequestDeletion, Request, is_valid_file_type
 from .submission_forms import (
     load_submission_forms,
@@ -2328,9 +2330,13 @@ class FileHistoryTest(BaseTestCase):
         path = file.file.path
         self.assertTrue(os.path.exists(path))
 
-        self._save_files()
-
+        # The disk file goes only after the commit.
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            self._save_files()
         self.assertFalse(FileRequest.objects.filter(pk=file.pk).exists())
+        self.assertTrue(os.path.exists(path))
+        for callback in callbacks:
+            callback()
         self.assertFalse(os.path.exists(path))
         log = FileRequestDeletion.objects.get()
         self.assertEqual(log.name, "form.pdf")
@@ -2376,3 +2382,37 @@ class FileHistoryTest(BaseTestCase):
         old.refresh_from_db()
         self.assertIn(old, self.request_obj.files.all())
         self.assertIsNotNone(old.archived_at)
+
+    def test_removal_after_approval_without_replacement(self):
+        old = self._upload("form.pdf", b"v1")
+        self._save_files(old)
+        self._approve()
+
+        self._save_files()
+
+        old.refresh_from_db()
+        self.assertIsNotNone(old.archived_at)
+        self.assertEqual(old.replaced_by.count(), 0)
+        history = self.client.get(
+            f"/api/requests/{self.request_obj.pk}/file_history/"
+        ).json()
+        self.assertIsNone(history["versions"][0]["replaced_by"])
+
+    def test_locked_request_ignores_archived_files(self):
+        """A non-staff owner re-saving an approved request unchanged is not
+        a 'files' change just because an old version is attached."""
+        owner = self.create_user("owner@test.io", "test", False)
+        request_obj = create_request(owner)
+        old = FileRequest.objects.create(
+            name="old.pdf", archived_at=timezone.now(), archived_by=owner
+        )
+        request_obj.files.add(old)
+        changed = RequestViewSet._changed_locked_fields(
+            request_obj, {"records": [], "files": []}
+        )
+        self.assertNotIn("files", changed)
+
+    def test_update_requires_the_http_request_in_the_serializer_context(self):
+        serializer = RequestSerializer(self.request_obj)
+        with self.assertRaises(KeyError):
+            serializer.update(self.request_obj, {})

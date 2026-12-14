@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.db import transaction
 from rest_framework.exceptions import ValidationError
 from rest_framework.serializers import ModelSerializer, SerializerMethodField
 
@@ -211,9 +212,11 @@ class RequestSerializer(ModelSerializer):
         self._apply_file_types(instance, file_types)
         return instance
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         file_types = validated_data.pop("_file_types", {})
-        request = self.context.get("request")
+        # archive() and hard_delete() record who did it: the request is required.
+        request = self.context["request"]
         all_files = list(instance.files.all())
         old_files = [f for f in all_files if f.archived_at is None]
         archived_files = [f for f in all_files if f.archived_at is not None]

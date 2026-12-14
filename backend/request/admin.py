@@ -13,6 +13,20 @@ class FileRequestAdmin(admin.ModelAdmin):
     search_fields = ("name", "file_type", "file", "sha256")
     list_filter = ("file_type",)
     ordering = ("-id",)
+    # The audit trail must not be editable.
+    readonly_fields = (
+        "file",
+        "sha256",
+        "size",
+        "content_type",
+        "uploaded_at",
+        "uploaded_by",
+        "upload_meta",
+        "replaces",
+        "archived_at",
+        "archived_by",
+        "archive_meta",
+    )
 
 
 @admin.register(FileRequestDeletion)

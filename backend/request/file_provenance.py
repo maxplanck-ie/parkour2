@@ -13,6 +13,7 @@ import hashlib
 import logging
 
 from django.conf import settings
+from django.db import transaction
 from django.utils import dateformat, timezone
 
 from .models import FileRequest, FileRequestDeletion
@@ -145,8 +146,11 @@ def hard_delete(file_request, request_obj, request):
         request_obj.pk,
         request.user.pk,
     )
-    file_request.file.delete(save=False)
+    # The disk file goes only once the database change is committed.
+    storage, name = file_request.file.storage, file_request.file.name
     file_request.delete()
+    if name:
+        transaction.on_commit(lambda: storage.delete(name))
 
 
 def archive(file_request, request, replaced_by=None):

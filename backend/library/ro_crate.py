@@ -1102,7 +1102,7 @@ class SimpleROCrateBuilder:
         return study
 
     def _add_request_files(self, request_obj):
-        for request_file in request_obj.files.all():
+        for request_file in request_obj.files.filter(archived_at__isnull=True):
             file_field = getattr(request_file, "file", None)
             try:
                 disk_path = file_field.path if file_field else None
