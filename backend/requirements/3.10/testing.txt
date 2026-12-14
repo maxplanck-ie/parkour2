@@ -30,11 +30,11 @@ attrs==26.1.0
     #   -c backend/requirements/3.10/dev.txt
     #   jsonschema
     #   referencing
-boto3==1.44.19
+boto3==1.44.23
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-botocore==1.44.19
+botocore==1.44.23
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   boto3
@@ -137,7 +137,7 @@ django-cryptography-django5==2.2
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   django-sql-explorer
-django-debug-toolbar==8.0.0
+django-debug-toolbar==9.0.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
@@ -149,7 +149,7 @@ django-extensions==4.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
-django-import-export==4.4.6
+django-import-export==4.4.7
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
@@ -230,7 +230,7 @@ grimp==3.18 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   import-linter
-grimp==3.20 ; python_full_version >= '3.11'
+grimp==3.21 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   import-linter
@@ -246,7 +246,7 @@ httpcore2==2.14.0 ; python_full_version < '3.11' and sys_platform != 'emscripten
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   httpx2
-httpcore2==2.18.0 ; python_full_version >= '3.11' and sys_platform != 'emscripten'
+httpcore2==2.18.1 ; python_full_version >= '3.11' and sys_platform != 'emscripten'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   httpx2
@@ -254,7 +254,7 @@ httpx2==2.14.0 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   openai
-httpx2==2.18.0 ; python_full_version >= '3.11'
+httpx2==2.18.1 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   openai
@@ -262,7 +262,7 @@ httpx2-jsfetch==1.0 ; python_full_version >= '3.12' and sys_platform == 'emscrip
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   httpx2
-idna==3.21
+idna==3.22
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   anyio
@@ -302,7 +302,7 @@ ipython-pygments-lexers==1.2.0 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   ipython
-jedi==0.20.1
+jedi==0.20.2
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   ipython
@@ -373,7 +373,7 @@ numpy==2.5.5 ; python_full_version >= '3.12'
     #   contourpy
     #   matplotlib
     #   pandas
-openai==3.65.0
+openai==3.68.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
@@ -397,7 +397,7 @@ pandas==3.1.2 ; python_full_version >= '3.12'
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
     #   -r backend/requirements/dev.in
-parso==0.8.7
+parso==0.8.8
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   jedi
@@ -415,12 +415,13 @@ pillow==13.0.0 ; python_full_version >= '3.11'
     #   -c backend/requirements/3.10/dev.txt
     #   fpdf2
     #   matplotlib
-playwright==1.65.3
+playwright==1.66.0
     # via pytest-playwright
 pluggy==1.7.0
     # via
     #   pytest
     #   pytest-cov
+    #   pytest-xdist
 prompt-toolkit==3.0.53
     # via
     #   -c backend/requirements/3.10/dev.txt
@@ -483,7 +484,7 @@ pytest-playwright==0.10.0
     # via -r backend/requirements/testing.in
 pytest-rerunfailures==16.7
     # via -r backend/requirements/testing.in
-pytest-xdist==3.8.0
+pytest-xdist==3.9.0
     # via -r backend/requirements/testing.in
 python-dateutil==2.9.0.post0
     # via
@@ -497,7 +498,7 @@ python-docx==1.2.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
-python-slugify==9.2.0
+python-slugify==9.2.1
     # via pytest-playwright
 pytz==2026.6 ; python_full_version < '3.12'
     # via
@@ -520,7 +521,7 @@ regex==2026.9.29 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   tiktoken
-regex==2026.12.6 ; python_full_version >= '3.11'
+regex==2026.12.10 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   tiktoken
@@ -560,7 +561,7 @@ sql-metadata==3.0.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-sqlglot==30.38.0
+sqlglot==30.40.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   sql-metadata
@@ -651,7 +652,7 @@ werkzeug==3.1.9
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-xlsxwriter==3.3.5
+xlsxwriter==3.3.6
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
