@@ -833,12 +833,13 @@
                   </div>
                   <button
                     v-if="requestId"
-                    class="header-button ghost"
+                    class="header-button ghost request-file-history-button"
                     type="button"
+                    title="File history"
+                    aria-label="File history"
                     @click="openFileHistory"
                   >
                     <font-awesome-icon icon="fa-solid fa-clock-rotate-left" />
-                    <span>File history</span>
                   </button>
                   <button
                     v-if="canEditRequest"
@@ -6588,6 +6589,18 @@ export default {
   font-size: 13px;
   font-weight: 600;
   line-height: 1;
+}
+
+.request-file-history-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
 }
 
 .request-file-add-button span {

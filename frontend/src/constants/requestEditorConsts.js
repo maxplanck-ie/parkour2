@@ -1254,53 +1254,55 @@ export function getFileHistoryColumns(onDownload) {
     return ellipsisContainer([when, data[byField]].filter(Boolean).join(" · "));
   };
   return [
-    { title: "Event", field: "event", width: 110, formatter: cell("event") },
-    { title: "File", field: "name", minWidth: 180, formatter: cell("name") },
+    { title: "Event", field: "event", minWidth: 80, formatter: cell("event") },
+    { title: "File", field: "name", minWidth: 130, formatter: cell("name") },
     {
       title: "Type",
       field: "file_type",
-      width: 150,
+      minWidth: 90,
       formatter: cell("file_type")
     },
     {
       title: "Size",
       field: "size",
-      width: 90,
+      minWidth: 70,
       formatter: (cellComponent) => {
         const size = cellComponent.getValue();
-        return ellipsisContainer(
-          size === null || size === undefined
-            ? ""
-            : `${Math.round(size / 1024)} KB`
-        );
+        if (size === null || size === undefined) return ellipsisContainer("");
+        if (size < 1024) return ellipsisContainer(`${size} B`);
+        if (size < 1024 * 1024) {
+          return ellipsisContainer(`${Math.round(size / 1024)} KB`);
+        }
+        return ellipsisContainer(`${(size / 1024 / 1024).toFixed(1)} MB`);
       }
     },
     {
       title: "Uploaded",
       field: "uploaded_at",
-      minWidth: 190,
+      minWidth: 140,
       formatter: withPerson("uploaded_at", "uploaded_by")
     },
     {
       title: "Removed",
       field: "ended_at",
-      minWidth: 190,
+      minWidth: 140,
       formatter: withPerson("ended_at", "ended_by")
     },
     {
       title: "SHA-256",
       field: "sha256",
-      minWidth: 200,
+      minWidth: 120,
       formatter: cell("sha256")
     },
     {
       title: "",
       field: "path",
-      width: 100,
+      minWidth: 100,
+      widthShrink: 0,
       headerSort: false,
       formatter: (cellComponent) =>
         cellComponent.getValue()
-          ? "<div class='px-2 py-2'><a href='#'>Download</a></div>"
+          ? "<a href='#' class='file-history-download'>Download</a>"
           : "",
       cellClick: (event, cellComponent) => {
         event.preventDefault();

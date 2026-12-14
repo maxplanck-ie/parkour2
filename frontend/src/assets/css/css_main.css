@@ -1379,3 +1379,12 @@ input[type="radio"]:checked::after {
   border: 1px solid #ddd;
   border-radius: 8px;
 }
+
+/* Download link inside a Tabulator cell (file history dialog). */
+.file-history-download {
+  display: block;
+  padding: 12px 8px 12px 12px;
+  color: var(--app-link-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
