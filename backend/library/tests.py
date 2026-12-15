@@ -2526,3 +2526,31 @@ class TestLibraryObjectPermissions(BaseTestCase):
             reverse("libraries-detail", kwargs={"pk": self.foreign_library.pk})
         )
         self.assertEqual(response.status_code, 200)
+
+
+class RoCrateArchivedRequestFilesTest(TestCase):
+    """Archived versions of a request file stay out of the RO-Crate export."""
+
+    def test_only_current_request_files_are_exported(self):
+        from library.ro_crate import SimpleROCrateBuilder
+        from request.tests import create_request
+
+        user = get_user_model().objects.create_user("u@test.io", "x")
+        request_obj = create_request(user)
+        current = FileRequest(name="form.pdf")
+        current.file.save("form.pdf", ContentFile(b"v2"), save=True)
+        old = FileRequest(name="form.pdf", archived_at=timezone.now())
+        old.file.save("form.pdf", ContentFile(b"v1"), save=True)
+        request_obj.files.add(current, old)
+        self.addCleanup(current.file.delete, save=False)
+        self.addCleanup(old.file.delete, save=False)
+
+        builder = SimpleROCrateBuilder.__new__(SimpleROCrateBuilder)
+        builder.file_entries = []
+        builder._add = lambda entity, *args: entity
+        builder._mention = builder._has_part = lambda *args: None
+        builder._add_request_files(request_obj)
+
+        names = [archive_path for archive_path, _ in builder.file_entries]
+        self.assertEqual(len(names), 1)
+        self.assertIn(f"/{current.id}_", names[0])

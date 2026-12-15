@@ -69,8 +69,79 @@ class FileRequest(models.Model):
         validators=[file_type_validator],
     )
 
+    # Provenance. Empty on files uploaded before the history existed.
+    sha256 = models.CharField("SHA-256", max_length=64, blank=True, default="")
+    size = models.BigIntegerField("Size (bytes)", null=True, blank=True)
+    content_type = models.CharField(max_length=255, blank=True, default="")
+    uploaded_at = models.DateTimeField(null=True, blank=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    upload_meta = models.JSONField(default=dict, blank=True)
+    # The version this file replaced (same name and type, re-uploaded).
+    replaces = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="replaced_by",
+    )
+    # Set when the file left the request after approval: kept, not deleted.
+    archived_at = models.DateTimeField(null=True, blank=True)
+    archived_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    archive_meta = models.JSONField(default=dict, blank=True)
+
     def __str__(self):
         return self.name
+
+
+class FileRequestDeletion(models.Model):
+    """Log of attachments hard-deleted while their request was still a draft."""
+
+    request = models.ForeignKey(
+        "Request", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    request_name = models.CharField(max_length=100, blank=True, default="")
+    name = models.CharField("File name", max_length=200)
+    stored_path = models.CharField(max_length=500, blank=True, default="")
+    file_type = models.CharField(max_length=FILE_TYPE_MAX_LENGTH, blank=True)
+    sha256 = models.CharField("SHA-256", max_length=64, blank=True, default="")
+    size = models.BigIntegerField(null=True, blank=True)
+    content_type = models.CharField(max_length=255, blank=True, default="")
+    uploaded_at = models.DateTimeField(null=True, blank=True)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    upload_meta = models.JSONField(default=dict, blank=True)
+    deleted_at = models.DateTimeField(auto_now_add=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    delete_meta = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["-deleted_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.sha256[:12]})"
 
 
 class Request(DateTimeMixin):

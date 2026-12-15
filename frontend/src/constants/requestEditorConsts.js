@@ -1,3 +1,4 @@
+import { formatDisplayDate } from "../utilities/dateUtils";
 import {
   cellContextMenu,
   ellipsisContainer,
@@ -1238,4 +1239,75 @@ export function getRequestEditorSampleColumns(
   });
 
   return columns;
+}
+
+// Read-only history of a request's attachments: old versions (kept after the
+// request was approved) and drafts that were deleted (logged, file gone).
+export function getFileHistoryColumns(onDownload) {
+  const cell = (cellComponent) =>
+    ellipsisContainer(cellComponent.getValue() ?? "") || "";
+  const withPerson = (atField, byField) => (cellComponent) => {
+    const data = cellComponent.getData();
+    const when = data[atField]
+      ? formatDisplayDate(new Date(data[atField]))
+      : "";
+    return ellipsisContainer([when, data[byField]].filter(Boolean).join(" · "));
+  };
+  return [
+    { title: "Event", field: "event", minWidth: 80, formatter: cell },
+    { title: "File", field: "name", minWidth: 130, formatter: cell },
+    {
+      title: "Type",
+      field: "file_type",
+      minWidth: 90,
+      formatter: cell
+    },
+    {
+      title: "Size",
+      field: "size",
+      minWidth: 70,
+      formatter: (cellComponent) => {
+        const size = cellComponent.getValue();
+        if (size === null || size === undefined) return ellipsisContainer("");
+        if (size < 1024) return ellipsisContainer(`${size} B`);
+        if (size < 1024 * 1024) {
+          return ellipsisContainer(`${Math.round(size / 1024)} KB`);
+        }
+        return ellipsisContainer(`${(size / 1024 / 1024).toFixed(1)} MB`);
+      }
+    },
+    {
+      title: "Uploaded",
+      field: "uploaded_at",
+      minWidth: 140,
+      formatter: withPerson("uploaded_at", "uploaded_by")
+    },
+    {
+      title: "Removed",
+      field: "ended_at",
+      minWidth: 140,
+      formatter: withPerson("ended_at", "ended_by")
+    },
+    {
+      title: "SHA-256",
+      field: "sha256",
+      minWidth: 120,
+      formatter: cell
+    },
+    {
+      title: "",
+      field: "path",
+      minWidth: 100,
+      widthShrink: 0,
+      headerSort: false,
+      formatter: (cellComponent) =>
+        cellComponent.getValue()
+          ? "<a href='#' class='file-history-download'>Download</a>"
+          : "",
+      cellClick: (event, cellComponent) => {
+        event.preventDefault();
+        if (cellComponent.getValue()) onDownload(cellComponent.getData());
+      }
+    }
+  ];
 }
