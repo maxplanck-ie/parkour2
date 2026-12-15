@@ -420,6 +420,46 @@ class TestInvoicingHistoricalPrices(BaseAPITestCase):
         # Total reflects old fixed cost
         self.assertIn("total_costs", row)
 
+    def test_preparation_billed_once_when_flowcells_span_months(self):
+        """A request with a library on a later-month flowcell pays prep once."""
+        from datetime import datetime, timezone as dt_timezone
+        from django.urls import reverse
+        from flowcell.models import Flowcell
+        from index_generator.tests import create_pool
+        from library.models import Library
+
+        flowcell = Flowcell.objects.create(
+            flowcell_id="HISTFC002", sequencer=self.sequencer
+        )
+        Flowcell.objects.filter(pk=flowcell.pk).update(
+            create_time=datetime(2026, 2, 3, tzinfo=dt_timezone.utc)
+        )
+        flowcell.requests.add(self.request)
+        pool = create_pool(self.user)
+        flowcell.lanes.create(name="1", pool=pool)
+        library = Library.objects.create(
+            library_protocol=self.protocol,
+            read_length=self.read_length,
+            sequencing_depth=100,
+        )
+        self.request.libraries.add(library)
+        pool.libraries.add(library)
+
+        def prep(start, end):
+            response = self.client.get(
+                reverse("invoicing-list"), {"start": start, "end": end}
+            )
+            row = next(r for r in response.data if r["request"] == self.request.name)
+            return row["preparation_costs"]
+
+        # 2 libraries x Quality Control price, in the month of the first flowcell
+        from decimal import Decimal
+
+        two_preps = Decimal("172.64")
+        self.assertEqual(prep("2026-01", "2026-01"), two_preps)
+        self.assertEqual(prep("2026-02", "2026-02"), 0)
+        self.assertEqual(prep("2026-01", "2026-02"), two_preps)
+
 
 class TestInvoicingPricesPeriods(BaseAPITestCase):
     """/api/invoicing_prices/: prices per period, archived costs included."""
