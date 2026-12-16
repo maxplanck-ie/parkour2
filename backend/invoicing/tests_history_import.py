@@ -281,3 +281,18 @@ class TestImportCostHistory(BaseTestCase):
         path = self.write("prices_Jan_2025.xlsx", fixed={"Cur Seq": 180})
         with self.assertRaisesMessage(CommandError, "is not a month"):
             self.run_command(path, "--last-list-month", "June")
+
+    def test_warns_when_a_run_deletes_rows_of_lists_it_does_not_contain(self):
+        jan, feb = self.lists()
+        args = ("--last-list-month", "2025-06", "--apply")
+        self.run_command(jan, feb, *args)
+        # only January now: the February and "state after" rows of the first run would be lost
+        out = self.run_command(jan, "--last-list-month", "2025-01", "--apply")
+        self.assertIn("WARNING: rows of earlier imports dated outside", out)
+        # all lists again: nothing lost, no warning
+        out = self.run_command(jan, feb, *args)
+        self.assertNotIn("WARNING", out)
+        # an older list added later is inside the range of the full run too
+        old = self.write("Invoicing_Report_Dec_2024_Dec_2024.xlsx", fixed={"Cur Seq": 170})
+        out = self.run_command(old, jan, feb, *args)
+        self.assertNotIn("WARNING", out)

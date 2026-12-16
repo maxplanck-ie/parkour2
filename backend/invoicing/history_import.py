@@ -297,6 +297,29 @@ def load_db_costs():
     return db
 
 
+def imported_outside(plan, lists):
+    """Rows of earlier imports that a run with these lists deletes and does not rewrite.
+
+    {kind: count} of "Imported:" history rows dated before the first list or after the last row the
+    plan writes. It is what happens when only part of the lists is given: apply_plan replaces
+    every earlier import, so the rows of the lists left out are lost.
+    """
+    first = _utc(min(lst.valid_from for lst in lists))
+    last = max(
+        [_utc(lst.valid_from) for lst in lists] + [row.when for row in plan.rows]
+    )
+    outside = {}
+    for kind, model in _models().items():
+        count = (
+            model.history.model.objects.filter(history_change_reason__startswith=REASON)
+            .exclude(history_date__range=(first, last))
+            .count()
+        )
+        if count:
+            outside[kind] = count
+    return outside
+
+
 def apply_plan(plan, now):
     """Write the planned rows. Run it inside a transaction. Returns {kind: rows written}."""
     from common.history_baseline import seed_baseline

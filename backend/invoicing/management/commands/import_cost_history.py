@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from invoicing.history_import import (
     KINDS,
+    imported_outside,
     PriceList,
     apply_plan,
     list_month,
@@ -151,6 +152,14 @@ class Command(BaseCommand):
                     f"{r.kind} | {r.name} | {r.when.date()} | {r.history_type} | {r.price} | {'A' if r.archived else '-'} | {r.reason}"
                 )
 
+        lost = imported_outside(plan, lists)
+        if lost:
+            counts = ", ".join(f"{TITLES[k]} {n}" for k, n in lost.items())
+            out(
+                f"\nWARNING: rows of earlier imports dated outside these lists are deleted and not "
+                f"rewritten ({counts}). Give all lists of every earlier import in one run, or the "
+                f"rows of the lists left out are lost."
+            )
         with transaction.atomic():
             written = apply_plan(plan, timezone.now())
             problems = verify_plan(plan)
