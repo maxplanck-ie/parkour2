@@ -460,6 +460,87 @@ class TestInvoicingHistoricalPrices(BaseAPITestCase):
         self.assertEqual(prep("2026-02", "2026-02"), 0)
         self.assertEqual(prep("2026-01", "2026-02"), two_preps)
 
+    def _prep_by_month(self, request, start, end):
+        response = self.client.get(
+            reverse("invoicing-list"), {"start": start, "end": end}
+        )
+        row = next(r for r in response.data if r["request"] == request.name)
+        return row["preparation_costs"]
+
+    def _load_flowcell(self, request, flowcell_id, day, pool):
+        from datetime import datetime, timezone as dt_timezone
+        from flowcell.models import Flowcell
+
+        flowcell = Flowcell.objects.create(
+            flowcell_id=flowcell_id, sequencer=self.sequencer
+        )
+        Flowcell.objects.filter(pk=flowcell.pk).update(
+            create_time=datetime(*day, tzinfo=dt_timezone.utc)
+        )
+        flowcell.requests.add(request)
+        flowcell.lanes.create(name="1", pool=pool)
+
+    def test_preparation_all_libraries_in_first_month_remainder_free(self):
+        """4 libraries, 2 sequenced in Jan and 2 in Feb: Jan bills all 4, Feb 0."""
+        from decimal import Decimal
+        from index_generator.tests import create_pool
+        from library.models import Library
+
+        # setUp: 1 library on the Jan flowcell. Add 1 more there, 2 in Feb.
+        extra_jan = Library.objects.create(
+            library_protocol=self.protocol,
+            read_length=self.read_length,
+            sequencing_depth=100,
+        )
+        self.request.libraries.add(extra_jan)
+        self.pool.libraries.add(extra_jan)
+
+        feb_pool = create_pool(self.user)
+        for _ in range(2):
+            library = Library.objects.create(
+                library_protocol=self.protocol,
+                read_length=self.read_length,
+                sequencing_depth=100,
+            )
+            self.request.libraries.add(library)
+            feb_pool.libraries.add(library)
+        self._load_flowcell(self.request, "HISTFC003", (2026, 2, 3), feb_pool)
+
+        four_preps = 4 * Decimal("86.32")
+        prep = self._prep_by_month
+        self.assertEqual(prep(self.request, "2026-01", "2026-01"), four_preps)
+        self.assertEqual(prep(self.request, "2026-02", "2026-02"), 0)
+        self.assertEqual(prep(self.request, "2026-01", "2026-02"), four_preps)
+
+    def test_preparation_all_samples_in_first_month_remainder_free(self):
+        """Samples only (no libraries): 4 samples, 2 in Jan and 2 in Feb."""
+        from decimal import Decimal
+        from index_generator.tests import create_pool
+        from request.tests import create_request
+        from sample.tests import create_sample
+
+        request = create_request(self.user)
+        request.sequenced = True
+        request.save()
+
+        jan_pool = create_pool(self.user)
+        feb_pool = create_pool(self.user)
+        for i, pool in enumerate([jan_pool, jan_pool, feb_pool, feb_pool]):
+            sample = create_sample(f"split_sample_{i}")
+            sample.library_protocol = self.protocol
+            sample.read_length = self.read_length
+            sample.save()
+            request.samples.add(sample)
+            pool.samples.add(sample)
+        self._load_flowcell(request, "HISTFC004", (2026, 1, 20), jan_pool)
+        self._load_flowcell(request, "HISTFC005", (2026, 2, 3), feb_pool)
+
+        four_preps = 4 * Decimal("124.35")
+        prep = self._prep_by_month
+        self.assertEqual(prep(request, "2026-01", "2026-01"), four_preps)
+        self.assertEqual(prep(request, "2026-02", "2026-02"), 0)
+        self.assertEqual(prep(request, "2026-01", "2026-02"), four_preps)
+
 
 class TestInvoicingPricesPeriods(BaseAPITestCase):
     """/api/invoicing_prices/: prices per period, archived costs included."""
