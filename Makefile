@@ -571,11 +571,23 @@ tar-old-migras:
 			-exec tar czf ./misc/migras_$(stamp).tar.gz {} \+ && \
 		ln -sf migras_$(stamp).tar.gz misc/migras.tar.gz
 
+# Releases older than the frozen-SQL migrations ship files that import common.sql, which
+# follows the live schema, not the one of that release. The loop swaps those files for their
+# HEAD version, which carries the SQL inline and gives the same result.
 put-old-migras:
+	@if ! git diff --quiet HEAD -- 'backend/*/migrations/*' || [ -n "$$(git ls-files --others --exclude-standard -- 'backend/*/migrations/*')" ]; then \
+		echo "put-old-migras: uncommitted changes under backend/*/migrations would be lost (the old files replace them)."; \
+		echo "Commit them first. To discard a half-finished replay: git checkout -- backend/*/migrations && git clean -fdq backend/*/migrations"; \
+		exit 1; \
+	fi
 	@[[ -f misc/migras.tar.gz ]] && \
 		$(MAKE) rm-migras && \
 		tar xzf misc/migras.tar.gz || \
 		{ echo -n 'Symlink seems to be broken, '; ls -L misc/migras.tar.gz; exit 1; }
+	@for f in $$(grep -lE '^from common\.sql import' backend/*/migrations/*.py 2>/dev/null); do \
+		git checkout -- "$$f" 2>/dev/null && echo "put-old-migras: $$f imports common.sql, using its frozen version from HEAD" || \
+		{ echo "put-old-migras: $$f imports common.sql and HEAD has no frozen version of it"; exit 1; }; \
+	done
 
 dev-migras: dev db-migras
 dev-ez: dev-easy load-fixtures-migras
