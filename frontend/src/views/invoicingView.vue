@@ -521,9 +521,9 @@ import iconExportUpload from "../assets/icons/export_upload.svg";
 
 const axiosRef = createAxiosObject();
 const urlStringStart = urlStringStartsWith();
-// Wide enough to cover every request ever loaded, without needing a
-// dedicated "give me everything" endpoint from the backend.
-const FULL_HISTORY_START_MONTH = "2000-01";
+// Earliest request in the DB is from 2017; start the history there.
+const FIRST_BILLING_YEAR = 2017;
+const FULL_HISTORY_START_MONTH = `${FIRST_BILLING_YEAR}-01`;
 const COLUMN_VISIBILITY_KEY = "invoicingColumnVisibility";
 const COLUMN_WIDTHS_KEY = "invoicingColumnWidths";
 const MONTH_NAMES = [
@@ -667,7 +667,7 @@ export default {
     billingYearOptions() {
       const options = [];
       const topYear = Math.max(this.maxBillingYear, this.monthPickerYear);
-      for (let year = 2000; year <= topYear; year += 1) {
+      for (let year = FIRST_BILLING_YEAR; year <= topYear; year += 1) {
         options.push({
           value: String(year),
           label: String(year),
