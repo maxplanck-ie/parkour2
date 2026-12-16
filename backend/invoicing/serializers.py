@@ -236,6 +236,10 @@ class InvoicingSerializer(ModelSerializer):
         # min_date = trunc_datetime(timezone.datetime(minYear, minMonth, 1))
         min_date = trunc_datetime(timezone.datetime(mindt.year, mindt.month, 1))
 
+        # Preparation is billed once, in the month of the request's first
+        # flowcell, for all its libraries/samples (also those not sequenced yet).
+        # Later months (e.g. ONT remainder loaded afterwards) bill none.
+        start_date = self.context["start_date"]
         curr_date = self.context["end_date"]
 
         num_libraries = obj.libraries.count()
@@ -252,7 +256,7 @@ class InvoicingSerializer(ModelSerializer):
             #            libcount = libcount + len(pool['libraries'])
 
             """de-coupling preparation costs from flowcell"""
-            if min_date <= curr_date:
+            if start_date <= min_date <= curr_date:
                 libcount = num_libraries
 
             return f"{libcount} libraries"
@@ -268,7 +272,7 @@ class InvoicingSerializer(ModelSerializer):
             #         sampcount = sampcount + len(pool['samples'])
 
             """de-coupling preparation costs from flowcell"""
-            if min_date <= curr_date:
+            if start_date <= min_date <= curr_date:
                 sampcount = num_samples
 
             return f"{sampcount} samples"
