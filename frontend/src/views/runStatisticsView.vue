@@ -509,6 +509,7 @@ import {
   trackModalSave
 } from "../utilities/utilityFunctions";
 import { getToday } from "../utilities/dateUtils";
+import { saveEditedCell } from "../utilities/statisticsCellEditing";
 import iconExportTemplateFile from "../assets/icons/export_template.svg";
 import iconExportTemplateFileLines from "../assets/icons/export_template_lines.svg";
 import iconExportDownload from "../assets/icons/export_download.svg";
@@ -665,7 +666,7 @@ export default {
       };
 
       columnsList.value = applySettings(
-        runStatisticsColumnDefs(updateSourceSelection)
+        runStatisticsColumnDefs(updateSourceSelection, saveEditedRunCell)
       );
       const selectionColumn = columnsList.value.find(
         (column) => column.field === "selected"
@@ -714,6 +715,25 @@ export default {
       } finally {
         loading.value = false;
       }
+    }
+
+    function saveEditedRunCell(cell) {
+      const data = cell.getRow().getData();
+      return saveEditedCell({
+        axios: axiosRef,
+        url: `${urlStringStart}/api/run_statistics/${data.pk}/cell/`,
+        key: data.name,
+        cell,
+        onError: handleError,
+        onSaved: (field, value) => {
+          const row = rows.value.find((item) => item.row_id === data.row_id);
+          if (!row) return;
+          row[field] = value;
+          if (field === "reads_pf") {
+            row.reads_pf_m = value === null ? "" : Number(value) / 1000000;
+          }
+        }
+      });
     }
 
     function updateSourceSelection(rowId, selected) {

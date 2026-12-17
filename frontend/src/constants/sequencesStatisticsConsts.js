@@ -1,3 +1,4 @@
+import { withCellEditing } from "../utilities/statisticsCellEditing";
 import iconSelectAll from "../assets/icons/action_select_all.svg";
 import iconDeselectAll from "../assets/icons/action_deselect_all.svg";
 import {
@@ -55,8 +56,29 @@ function withSequencesStatisticsColumnDefaults(columns) {
   });
 }
 
-export function sequencesStatisticsColumnDefs(onSelectionChanged) {
-  return withSequencesStatisticsColumnDefaults([
+// Cells stored with the uploaded sequences; the others come from libraries and pools.
+const SEQUENCES_STATISTICS_EDITORS = {
+  reads_pf_sequenced: "millions",
+  confident_reads: "number",
+  optical_duplicates: "number",
+  dupped_reads: "number",
+  mapped_reads: "number",
+  insert_size: "number",
+  fragment_p10: "number",
+  fragment_q1: "number",
+  fragment_median: "number",
+  fragment_q3: "number",
+  fragment_p90: "number",
+  fragments_total: "number",
+  peak_count: "number",
+  frip: "number",
+  peak_genome_coverage: "number",
+  uniq_mapped: "number",
+  facility_comment: "textarea"
+};
+
+export function sequencesStatisticsColumnDefs(onSelectionChanged, onCellEdited) {
+  const columns = withSequencesStatisticsColumnDefaults([
     {
       field: "selected",
       title: "",
@@ -347,8 +369,16 @@ export function sequencesStatisticsColumnDefs(onSelectionChanged) {
       ),
       formatter: fixedFormatter(),
       hozAlign: "right"
+    },
+    {
+      title: "Facility Comment",
+      field: "facility_comment",
+      minWidth: 160,
+      visible: true,
+      ...textFilterConfig("Facility Comment")
     }
   ]);
+  return withCellEditing(columns, SEQUENCES_STATISTICS_EDITORS, onCellEdited);
 }
 
 export function sequencesStatisticsGroupHeader(value, count, data) {
@@ -546,6 +576,12 @@ export function sequencesStatisticsExportColumns() {
       width: 18,
       excelType: "number",
       decimalPlaces: 2
+    },
+    {
+      header: "Facility Comment",
+      key: "facility_comment",
+      width: 40,
+      excelType: "text"
     }
   ];
 }

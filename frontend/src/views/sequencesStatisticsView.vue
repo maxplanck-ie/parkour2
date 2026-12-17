@@ -503,6 +503,7 @@ import {
   trackModalSave
 } from "../utilities/utilityFunctions";
 import { getToday } from "../utilities/dateUtils";
+import { saveEditedCell } from "../utilities/statisticsCellEditing";
 import iconExportTemplateFile from "../assets/icons/export_template.svg";
 import iconExportTemplateFileLines from "../assets/icons/export_template_lines.svg";
 import iconExportDownload from "../assets/icons/export_download.svg";
@@ -650,7 +651,10 @@ export default {
       };
 
       columnsList.value = applySettings(
-        sequencesStatisticsColumnDefs(updateSourceSelection)
+        sequencesStatisticsColumnDefs(
+          updateSourceSelection,
+          saveEditedSequenceCell
+        )
       );
       const selectionColumn = columnsList.value.find(
         (column) => column.field === "selected"
@@ -665,6 +669,35 @@ export default {
         });
         columnVisibility.value = {};
       }
+    }
+
+    function saveEditedSequenceCell(cell) {
+      const tableRow = cell.getRow();
+      const data = tableRow.getData();
+      return saveEditedCell({
+        axios: axiosRef,
+        url: `${urlStringStart}/api/sequences_statistics/${data.pk}/cell/`,
+        key: data.barcode,
+        cell,
+        onError: handleError,
+        onSaved: (field, value) => {
+          const row = rows.value.find((item) => item.row_id === data.row_id);
+          if (!row) return;
+          row[field] = value;
+          if (field !== "reads_pf_sequenced") return;
+          const requested = Number(row.reads_pf_requested);
+          const sequenced = Number(value);
+          row.reads_pf_sequenced_m = value === null ? "" : sequenced / 1000000;
+          row.reads_percent =
+            value !== null && requested > 0
+              ? (sequenced / 1000000 / requested) * 100
+              : "";
+          tableRow.update({
+            reads_pf_sequenced_m: row.reads_pf_sequenced_m,
+            reads_percent: row.reads_percent
+          });
+        }
+      });
     }
 
     function updateSourceSelection(rowId, selected) {

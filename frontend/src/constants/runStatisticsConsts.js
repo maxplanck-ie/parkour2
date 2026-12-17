@@ -1,3 +1,4 @@
+import { withCellEditing } from "../utilities/statisticsCellEditing";
 import iconSelectAll from "../assets/icons/action_select_all.svg";
 import iconDeselectAll from "../assets/icons/action_deselect_all.svg";
 import {
@@ -65,8 +66,29 @@ function withRunStatisticsColumnDefaults(columns) {
   });
 }
 
-export function runStatisticsColumnDefs(onSelectionChanged) {
-  return withRunStatisticsColumnDefaults([
+// Cells stored with the uploaded run matrix; the others come from lanes and pools.
+const RUN_STATISTICS_EDITORS = {
+  cluster_pf: "number",
+  reads_pf: "millions",
+  undetermined_indices: "number",
+  aligned_spike_in: "number",
+  read_1: "number",
+  read_2: "number",
+  phix_alignment_rate: "number",
+  gb_yield: "number",
+  percent_pf: "number",
+  percent_occupied: "number",
+  pmg_shift: "number",
+  polony_density: "input",
+  custom_recipe: "input",
+  sequencer_side: "input",
+  lane_loading_format: "input",
+  run_outcome: "input",
+  facility_comment: "textarea"
+};
+
+export function runStatisticsColumnDefs(onSelectionChanged, onCellEdited) {
+  const columns = withRunStatisticsColumnDefaults([
     {
       field: "selected",
       title: "",
@@ -314,8 +336,16 @@ export function runStatisticsColumnDefs(onSelectionChanged) {
       minWidth: 110,
       visible: true,
       ...textFilterConfig("Run Outcome")
+    },
+    {
+      title: "Facility Comment",
+      field: "facility_comment",
+      minWidth: 160,
+      visible: true,
+      ...textFilterConfig("Facility Comment")
     }
   ]);
+  return withCellEditing(columns, RUN_STATISTICS_EDITORS, onCellEdited);
 }
 
 export function runStatisticsGroupHeader(value, count, data) {
@@ -508,6 +538,12 @@ export function runStatisticsExportColumns() {
       width: 22,
       excelType: "text"
     },
-    { header: "Run Outcome", key: "run_outcome", width: 18, excelType: "text" }
+    { header: "Run Outcome", key: "run_outcome", width: 18, excelType: "text" },
+    {
+      header: "Facility Comment",
+      key: "facility_comment",
+      width: 40,
+      excelType: "text"
+    }
   ];
 }

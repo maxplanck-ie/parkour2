@@ -131,6 +131,54 @@ class TestRunStatistics(BaseTestCase):
         self.assertFalse(data["success"])
         self.assertEqual(data["message"], "Invalid matrix data.")
 
+    def _patch_cell(self, flowcell, payload):
+        return self.client.patch(
+            f"/api/run_statistics/{flowcell.pk}/cell/",
+            json.dumps(payload),
+            content_type="application/json",
+        )
+
+    def test_edit_cell(self):
+        flowcell = create_flowcell(get_random_name(), create_sequencer(get_random_name()))
+        flowcell.matrix = [{"name": "Lane 1", "read_1": 1}, {"name": "Lane 2"}]
+        flowcell.save()
+
+        response = self._patch_cell(
+            flowcell, {"key": "Lane 2", "field": "facility_comment", "value": "ok"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self._patch_cell(flowcell, {"key": "Lane 1", "field": "read_1", "value": 2.5})
+        self._patch_cell(flowcell, {"key": "Lane 1", "field": "read_1", "value": None})
+
+        flowcell.refresh_from_db()
+        self.assertEqual(
+            flowcell.matrix,
+            [
+                {"name": "Lane 1", "read_1": None},
+                {"name": "Lane 2", "facility_comment": "ok"},
+            ],
+        )
+        latest = flowcell.history.latest()
+        self.assertEqual(latest.history_user, self.user)
+        self.assertEqual(latest.prev_record.matrix[0]["read_1"], 2.5)
+
+    def test_edit_cell_rejected(self):
+        flowcell = create_flowcell(get_random_name(), create_sequencer(get_random_name()))
+        flowcell.matrix = [{"name": "Lane 1", "run_outcome": "ok"}]
+        flowcell.save()
+
+        for payload, status in [
+            ({"key": "Lane 1", "field": "name", "value": "x"}, 400),
+            ({"key": "Lane 1", "field": "phix", "value": 1}, 400),
+            ({"key": "Lane 1", "field": "run_outcome", "value": ["a"]}, 400),
+            ({"key": "Lane 1", "field": "run_outcome", "value": "x" * 2001}, 400),
+            ({"key": "Lane 9", "field": "run_outcome", "value": "x"}, 404),
+        ]:
+            self.assertEqual(self._patch_cell(flowcell, payload).status_code, status)
+
+        flowcell.refresh_from_db()
+        self.assertEqual(flowcell.matrix, [{"name": "Lane 1", "run_outcome": "ok"}])
+
 
 class TestSequencesStatistics(BaseTestCase):
     def setUp(self):
@@ -237,3 +285,21 @@ class TestSequencesStatistics(BaseTestCase):
         # The action is gone; the router now matches this URL as a detail
         # route, where POST is not allowed.
         self.assertEqual(response.status_code, 405)
+
+    def test_edit_cell(self):
+        flowcell = create_flowcell(get_random_name(), create_sequencer(get_random_name()))
+        flowcell.sequences = [{"barcode": "A1"}, {"barcode": "B2", "frip": 0.1}]
+        flowcell.save()
+
+        response = self.client.patch(
+            f"/api/sequences_statistics/{flowcell.pk}/cell/",
+            json.dumps({"key": "B2", "field": "facility_comment", "value": "redo"}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+
+        flowcell.refresh_from_db()
+        self.assertEqual(
+            flowcell.sequences,
+            [{"barcode": "A1"}, {"barcode": "B2", "frip": 0.1, "facility_comment": "redo"}],
+        )
