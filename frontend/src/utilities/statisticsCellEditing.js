@@ -45,6 +45,9 @@ export function withCellEditing(columns, editorTypes, onCellEdited) {
       ...column,
       editor: type === "millions" ? millionsEditor : type,
       ...(type === "number" ? { editorParams: { step: "any" } } : {}),
+      ...(type === "textarea"
+        ? { editorParams: { enterSubmit: true, shiftEnterNewLine: true } }
+        : {}),
       cellEdited: onCellEdited
     };
   });
