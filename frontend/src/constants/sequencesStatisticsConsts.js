@@ -77,7 +77,10 @@ const SEQUENCES_STATISTICS_EDITORS = {
   facility_comment: "textarea"
 };
 
-export function sequencesStatisticsColumnDefs(onSelectionChanged, onCellEdited) {
+export function sequencesStatisticsColumnDefs(
+  onSelectionChanged,
+  onCellEdited
+) {
   const columns = withSequencesStatisticsColumnDefaults([
     {
       field: "selected",

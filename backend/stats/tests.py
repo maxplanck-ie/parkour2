@@ -139,7 +139,9 @@ class TestRunStatistics(BaseTestCase):
         )
 
     def test_edit_cell(self):
-        flowcell = create_flowcell(get_random_name(), create_sequencer(get_random_name()))
+        flowcell = create_flowcell(
+            get_random_name(), create_sequencer(get_random_name())
+        )
         flowcell.matrix = [{"name": "Lane 1", "read_1": 1}, {"name": "Lane 2"}]
         flowcell.save()
 
@@ -163,7 +165,9 @@ class TestRunStatistics(BaseTestCase):
         self.assertEqual(latest.prev_record.matrix[0]["read_1"], 2.5)
 
     def test_edit_cell_rejected(self):
-        flowcell = create_flowcell(get_random_name(), create_sequencer(get_random_name()))
+        flowcell = create_flowcell(
+            get_random_name(), create_sequencer(get_random_name())
+        )
         flowcell.matrix = [{"name": "Lane 1", "run_outcome": "ok"}]
         flowcell.save()
 
@@ -287,7 +291,9 @@ class TestSequencesStatistics(BaseTestCase):
         self.assertEqual(response.status_code, 405)
 
     def test_edit_cell(self):
-        flowcell = create_flowcell(get_random_name(), create_sequencer(get_random_name()))
+        flowcell = create_flowcell(
+            get_random_name(), create_sequencer(get_random_name())
+        )
         flowcell.sequences = [{"barcode": "A1"}, {"barcode": "B2", "frip": 0.1}]
         flowcell.save()
 
@@ -301,5 +307,8 @@ class TestSequencesStatistics(BaseTestCase):
         flowcell.refresh_from_db()
         self.assertEqual(
             flowcell.sequences,
-            [{"barcode": "A1"}, {"barcode": "B2", "frip": 0.1, "facility_comment": "redo"}],
+            [
+                {"barcode": "A1"},
+                {"barcode": "B2", "frip": 0.1, "facility_comment": "redo"},
+            ],
         )
