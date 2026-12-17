@@ -74,10 +74,10 @@ def test_export_to_excel_downloads_workbook(page: Page):
 def test_export_popup_reports_no_rows_for_empty_month(page: Page):
     _open_invoicing_page(page)
 
-    # A billing month with no qualifying requests at all (long before any
+    # A billing month with no qualifying requests at all (before any
     # fixture data exists).
     page.locator("#invoicingMonth").select_option(label="Jan")
-    page.locator(".month-year-picker-year").select_option("2001")
+    page.locator(".month-year-picker-year").select_option("2017")
     expect(page.locator("#tabulatorTable .tabulator-row")).to_have_count(
         0, timeout=15000
     )
