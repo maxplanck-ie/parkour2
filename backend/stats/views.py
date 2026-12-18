@@ -3,6 +3,7 @@ import json
 
 from common.utils import get_date_range
 from django.apps import apps
+from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -18,6 +19,80 @@ Library = apps.get_model("library", "Library")
 Sample = apps.get_model("sample", "Sample")
 Flowcell = apps.get_model("flowcell", "Flowcell")
 Lane = apps.get_model("flowcell", "Lane")
+
+# Keys of an uploaded entry that a staff member may edit. Lane, pool, request, protocol and
+# the like come from the database and are not part of the entry.
+RUN_EDITABLE_FIELDS = {
+    "cluster_pf",
+    "reads_pf",
+    "undetermined_indices",
+    "aligned_spike_in",
+    "read_1",
+    "read_2",
+    "phix_alignment_rate",
+    "gb_yield",
+    "percent_pf",
+    "percent_occupied",
+    "pmg_shift",
+    "polony_density",
+    "custom_recipe",
+    "sequencer_side",
+    "lane_loading_format",
+    "run_outcome",
+    "facility_comment",
+}
+SEQUENCES_EDITABLE_FIELDS = {
+    "reads_pf_sequenced",
+    "confident_reads",
+    "optical_duplicates",
+    "dupped_reads",
+    "mapped_reads",
+    "insert_size",
+    "fragment_p10",
+    "fragment_q1",
+    "fragment_median",
+    "fragment_q3",
+    "fragment_p90",
+    "fragments_total",
+    "peak_count",
+    "frip",
+    "peak_genome_coverage",
+    "uniq_mapped",
+    "facility_comment",
+}
+MAX_TEXT_LENGTH = 2000
+
+
+def edit_entry_field(request, pk, json_field, key_field, editable_fields):
+    """Set one field of one entry of Flowcell.<json_field> (the entry whose `key_field`
+    equals request.data["key"]). The save goes through simple_history."""
+    key = request.data.get("key")
+    field = request.data.get("field")
+    value = request.data.get("value")
+
+    def fail(message, status=400):
+        return Response({"success": False, "message": message}, status)
+
+    if field not in editable_fields:
+        return fail(f'Field "{field}" cannot be edited.')
+    is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+    if not (value is None or is_number or isinstance(value, str)):
+        return fail("The value must be text, a number or empty.")
+    if isinstance(value, str) and len(value) > MAX_TEXT_LENGTH:
+        return fail(f"The text is longer than {MAX_TEXT_LENGTH} characters.")
+
+    with transaction.atomic():
+        flowcell = get_object_or_404(
+            Flowcell.objects.select_for_update().filter(archived=False), pk=pk
+        )
+        for entry in getattr(flowcell, json_field) or []:
+            if entry.get(key_field) == key:
+                entry[field] = value
+                break
+        else:
+            return fail(f'No row "{key}" on flowcell {flowcell.flowcell_id}.', 404)
+        flowcell.save(update_fields=[json_field])
+    return Response({"success": True})
 
 
 class RunStatisticsViewSet(viewsets.ReadOnlyModelViewSet):
@@ -162,6 +237,10 @@ class RunStatisticsViewSet(viewsets.ReadOnlyModelViewSet):
         flowcell.matrix = currentMatrix
         flowcell.save(update_fields=["matrix"])
         return Response({"success": True})
+
+    @action(methods=["patch"], detail=True, url_path="cell")
+    def edit_cell(self, request, pk=None):
+        return edit_entry_field(request, pk, "matrix", "name", RUN_EDITABLE_FIELDS)
 
 
 class SequencesStatisticsViewSet(viewsets.ReadOnlyModelViewSet):
@@ -315,3 +394,9 @@ class SequencesStatisticsViewSet(viewsets.ReadOnlyModelViewSet):
         flowcell.sequences = currentSequences
         flowcell.save(update_fields=["sequences"])
         return Response({"success": True})
+
+    @action(methods=["patch"], detail=True, url_path="cell")
+    def edit_cell(self, request, pk=None):
+        return edit_entry_field(
+            request, pk, "sequences", "barcode", SEQUENCES_EDITABLE_FIELDS
+        )

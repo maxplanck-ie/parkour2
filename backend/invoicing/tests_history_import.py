@@ -293,6 +293,8 @@ class TestImportCostHistory(BaseTestCase):
         out = self.run_command(jan, feb, *args)
         self.assertNotIn("WARNING", out)
         # an older list added later is inside the range of the full run too
-        old = self.write("Invoicing_Report_Dec_2024_Dec_2024.xlsx", fixed={"Cur Seq": 170})
+        old = self.write(
+            "Invoicing_Report_Dec_2024_Dec_2024.xlsx", fixed={"Cur Seq": 170}
+        )
         out = self.run_command(old, jan, feb, *args)
         self.assertNotIn("WARNING", out)
