@@ -30,7 +30,7 @@ django-error-mail-dedup @ git+https://github.com/adRn-s/django-error-mail-dedup@
     # via -r backend/requirements/base.in
 django-extensions==4.1
     # via -r backend/requirements/base.in
-django-import-export==4.4.6
+django-import-export==4.4.7
     # via -r backend/requirements/base.in
 django-linear-migrations==2.19.0
     # via -r backend/requirements/base.in
