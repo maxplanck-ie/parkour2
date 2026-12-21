@@ -30,7 +30,6 @@
     "jszip": "^3.10.2",
     "moment": "2.31.0",
     "pinia": "4.1.1",
-    "sass": "2.2.0",
     "serve": "14.2.8",
     "tabulator-tables": "6.7.1",
     "vue": "3.5.48",
