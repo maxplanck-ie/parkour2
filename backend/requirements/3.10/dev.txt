@@ -12,7 +12,7 @@ asgiref==3.12.1 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/base.txt
     #   django
-asgiref==3.13.0 ; python_full_version >= '3.11'
+asgiref==3.14.0 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/base.txt
     #   django
@@ -23,9 +23,9 @@ attrs==26.1.0
     #   -c backend/requirements/3.10/base.txt
     #   jsonschema
     #   referencing
-boto3==1.44.23
+boto3==1.45.5
     # via -r backend/requirements/dev.in
-botocore==1.44.23
+botocore==1.45.5
     # via
     #   boto3
     #   s3transfer
@@ -63,7 +63,11 @@ diff-match-patch==20241021
     # via
     #   -c backend/requirements/3.10/base.txt
     #   django-import-export
-dj-database-url==3.1.2
+dj-database-url==3.1.2 ; python_full_version < '3.11'
+    # via
+    #   -c backend/requirements/3.10/base.txt
+    #   -r backend/requirements/base.in
+dj-database-url==3.2.0 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/base.txt
     #   -r backend/requirements/base.in
@@ -108,7 +112,7 @@ django-extensions==4.1
     # via
     #   -c backend/requirements/3.10/base.txt
     #   -r backend/requirements/base.in
-django-import-export==4.4.7
+django-import-export==4.4.8
     # via
     #   -c backend/requirements/3.10/base.txt
     #   -r backend/requirements/base.in
@@ -196,7 +200,7 @@ idna==3.22
     #   requests
 import-linter==2.15 ; python_full_version < '3.11'
     # via -r backend/requirements/dev.in
-import-linter==2.17 ; python_full_version >= '3.11'
+import-linter==2.18 ; python_full_version >= '3.11'
     # via -r backend/requirements/dev.in
 inflection==0.5.1 ; python_full_version < '3.11'
     # via
@@ -218,7 +222,7 @@ jedi==0.20.2
     # via ipython
 jiter==0.18.0 ; python_full_version < '3.11'
     # via openai
-jiter==0.19.0 ; python_full_version >= '3.11'
+jiter==0.21.0 ; python_full_version >= '3.11'
     # via openai
 jmespath==1.1.0
     # via
@@ -238,7 +242,7 @@ lxml==6.2.1
     # via
     #   -c backend/requirements/3.10/base.txt
     #   python-docx
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via rich
 markupsafe==3.0.4
     # via werkzeug
@@ -264,7 +268,7 @@ numpy==2.5.5 ; python_full_version >= '3.12'
     #   contourpy
     #   matplotlib
     #   pandas
-openai==3.68.0
+openai==3.74.1
     # via -r backend/requirements/dev.in
 openpyxl==3.1.5
     # via
@@ -321,7 +325,7 @@ pygments==2.21.0
     #   ipython
     #   ipython-pygments-lexers
     #   rich
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via matplotlib
 python-dateutil==2.9.0.post0
     # via
@@ -341,7 +345,7 @@ pytz==2026.6 ; python_full_version < '3.12'
     #   pandas
 pywatchman==4.0.1
     # via -r backend/requirements/dev.in
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   -c backend/requirements/3.10/base.txt
     #   drf-spectacular
@@ -352,7 +356,7 @@ referencing==0.37.0
     #   jsonschema-specifications
 regex==2026.9.29 ; python_full_version < '3.11'
     # via tiktoken
-regex==2026.12.10 ; python_full_version >= '3.11'
+regex==2026.12.19 ; python_full_version >= '3.11'
     # via tiktoken
 requests==2.34.2
     # via
@@ -372,7 +376,7 @@ rpds-py==2026.9.1 ; python_full_version >= '3.11'
     #   -c backend/requirements/3.10/base.txt
     #   jsonschema
     #   referencing
-s3transfer==0.19.3
+s3transfer==0.19.4
     # via boto3
 six==1.17.0
     # via
@@ -382,7 +386,7 @@ sniffio==1.3.1
     # via openai
 sql-metadata==3.0.1
     # via -r backend/requirements/dev.in
-sqlglot==30.40.0
+sqlglot==30.41.0
     # via sql-metadata
 sqlparse==0.6.1
     # via
@@ -443,7 +447,7 @@ uritemplate==4.2.0
     # via
     #   -c backend/requirements/3.10/base.txt
     #   drf-spectacular
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   botocore
     #   requests
@@ -451,7 +455,7 @@ wcwidth==0.9.6
     # via prompt-toolkit
 werkzeug==3.1.9
     # via -r backend/requirements/dev.in
-xlsxwriter==3.3.6
+xlsxwriter==3.3.7
     # via -r backend/requirements/dev.in
 xlwt==1.3.0
     # via

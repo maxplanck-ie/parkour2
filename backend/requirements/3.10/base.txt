@@ -2,7 +2,7 @@
 #    uv pip compile --universal --python-version 3.10 backend/requirements/base.in -o backend/requirements/3.10/base.txt
 asgiref==3.12.1 ; python_full_version < '3.11'
     # via django
-asgiref==3.13.0 ; python_full_version >= '3.11'
+asgiref==3.14.0 ; python_full_version >= '3.11'
     # via django
 attrs==26.1.0
     # via
@@ -12,7 +12,9 @@ defusedxml==0.7.1 ; python_full_version < '3.11'
     # via fpdf2
 diff-match-patch==20241021
     # via django-import-export
-dj-database-url==3.1.2
+dj-database-url==3.1.2 ; python_full_version < '3.11'
+    # via -r backend/requirements/base.in
+dj-database-url==3.2.0 ; python_full_version >= '3.11'
     # via -r backend/requirements/base.in
 django==5.2.20
     # via
@@ -34,7 +36,7 @@ django-error-mail-dedup @ git+https://github.com/adRn-s/django-error-mail-dedup@
     # via -r backend/requirements/base.in
 django-extensions==4.1
     # via -r backend/requirements/base.in
-django-import-export==4.4.7
+django-import-export==4.4.8
     # via -r backend/requirements/base.in
 django-linear-migrations==2.19.0
     # via -r backend/requirements/base.in
@@ -98,7 +100,7 @@ python-docx==1.2.0
     # via -r backend/requirements/base.in
 pytz==2026.6 ; python_full_version < '3.12'
     # via pandas
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via drf-spectacular
 referencing==0.37.0
     # via
