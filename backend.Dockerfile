@@ -15,7 +15,7 @@ ARG VITE_GOATCOUNTER_URL=""
 ENV VITE_GOATCOUNTER_URL=$VITE_GOATCOUNTER_URL
 ARG VITE_DEMO_TODAY=""
 ENV VITE_DEMO_TODAY=$VITE_DEMO_TODAY
-COPY ./frontend/package.json ./frontend/package-lock.json* ./
+COPY ./frontend/package.json ./frontend/package-lock.json* ./frontend/.npmrc ./
 RUN npm install
 ## docker-compose normally bind-mounts this at runtime (`./shared:/usr/src/shared:ro`)
 ## for src/constants/roCratePreviewConsts.js's `../../../shared/*.json` imports --
@@ -67,7 +67,7 @@ RUN localedef -i en_US -f UTF-8 en_US.UTF-8
 
 ## Pinned so uv releases don't invalidate the apt layers above;
 ## kept up-to-date by the weekly deps.yml workflow
-COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /bin/uv
 
 WORKDIR /usr/src/app
 

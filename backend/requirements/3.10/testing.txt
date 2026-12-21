@@ -17,7 +17,7 @@ asgiref==3.12.1 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   django
-asgiref==3.13.0 ; python_full_version >= '3.11'
+asgiref==3.14.0 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   django
@@ -30,11 +30,11 @@ attrs==26.1.0
     #   -c backend/requirements/3.10/dev.txt
     #   jsonschema
     #   referencing
-boto3==1.44.23
+boto3==1.45.5
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-botocore==1.44.23
+botocore==1.45.5
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   boto3
@@ -98,7 +98,11 @@ diff-match-patch==20241021
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   django-import-export
-dj-database-url==3.1.2
+dj-database-url==3.1.2 ; python_full_version < '3.11'
+    # via
+    #   -c backend/requirements/3.10/dev.txt
+    #   -r backend/requirements/base.in
+dj-database-url==3.2.0 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
@@ -149,7 +153,7 @@ django-extensions==4.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
-django-import-export==4.4.7
+django-import-export==4.4.8
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/base.in
@@ -272,7 +276,7 @@ import-linter==2.15 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-import-linter==2.17 ; python_full_version >= '3.11'
+import-linter==2.18 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
@@ -310,7 +314,7 @@ jiter==0.18.0 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   openai
-jiter==0.19.0 ; python_full_version >= '3.11'
+jiter==0.21.0 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   openai
@@ -335,7 +339,7 @@ lxml==6.2.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   python-docx
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   rich
@@ -373,7 +377,7 @@ numpy==2.5.5 ; python_full_version >= '3.12'
     #   contourpy
     #   matplotlib
     #   pandas
-openai==3.68.0
+openai==3.74.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
@@ -415,7 +419,7 @@ pillow==13.0.0 ; python_full_version >= '3.11'
     #   -c backend/requirements/3.10/dev.txt
     #   fpdf2
     #   matplotlib
-playwright==1.66.0
+playwright==1.66.1
     # via pytest-playwright
 pluggy==1.7.0
     # via
@@ -465,7 +469,7 @@ pygments==2.21.0
     #   ipython-pygments-lexers
     #   pytest
     #   rich
-pyparsing==3.3.3
+pyparsing==3.3.4
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   matplotlib
@@ -508,7 +512,7 @@ pywatchman==4.0.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   drf-spectacular
@@ -521,7 +525,7 @@ regex==2026.9.29 ; python_full_version < '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   tiktoken
-regex==2026.12.10 ; python_full_version >= '3.11'
+regex==2026.12.19 ; python_full_version >= '3.11'
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   tiktoken
@@ -545,7 +549,7 @@ rpds-py==2026.9.1 ; python_full_version >= '3.11'
     #   -c backend/requirements/3.10/dev.txt
     #   jsonschema
     #   referencing
-s3transfer==0.19.3
+s3transfer==0.19.4
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   boto3
@@ -561,7 +565,7 @@ sql-metadata==3.0.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-sqlglot==30.40.0
+sqlglot==30.41.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   sql-metadata
@@ -639,7 +643,7 @@ uritemplate==4.2.0
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   drf-spectacular
-urllib3==2.8.0
+urllib3==2.8.1
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   botocore
@@ -652,7 +656,7 @@ werkzeug==3.1.9
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in
-xlsxwriter==3.3.6
+xlsxwriter==3.3.7
     # via
     #   -c backend/requirements/3.10/dev.txt
     #   -r backend/requirements/dev.in

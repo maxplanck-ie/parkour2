@@ -42,11 +42,13 @@ Prevent recurring regressions. No deviate without explicit ask.
 - No new styling systems, ad-hoc inline `style="..."`, hard-coded
   colors/fonts/spacing. Reuse what exists.
 - Styling sources, preference order:
-  1. Existing Bootstrap 5 classes (project depends on `bootstrap` 5.x).
-  2. Shared CSS variables/rules in `frontend/src/assets/css/css_base.css` and
+  1. Shared CSS variables/rules in `frontend/src/assets/css/css_base.css` and
      `css_main.css` (e.g. `var(--app-font-family)`). Add variable there rather than
      repeat literal value.
-  3. Existing component-scoped styles — extend patterns already in component.
+  2. Existing component-scoped styles — extend patterns already in component.
+- No Bootstrap CSS: the `bootstrap` package is not a dependency (it was never
+  imported, so classes like `btn`/`row` in templates get no styling from it).
+  Don't add it back or rely on its classes.
 - Tabulator tables use Bootstrap 5 theme
   (`tabulator-tables/dist/css/tabulator_bootstrap5.min.css`) plus shared overrides
   already in wrapper components. Match those; never restyle table inline.
