@@ -2,15 +2,6 @@ from __future__ import annotations
 
 from typing import Final
 
-
-LIBRARY_DROP_VIEW_SQL: Final[str] = "DROP VIEW IF EXISTS complete_library_data;"
-LIBRARY_DROP_MV_SQL: Final[str] = (
-    "DROP MATERIALIZED VIEW IF EXISTS complete_library_data_mv CASCADE;"
-)
-SAMPLE_DROP_MV_SQL: Final[str] = (
-    "DROP MATERIALIZED VIEW IF EXISTS complete_sample_data_mv CASCADE;"
-)
-
 LIBRARY_CREATE_TABLE_SQL: Final[str] = """
 CREATE TABLE IF NOT EXISTS complete_library_data_mv (
     library_id INTEGER PRIMARY KEY,
@@ -450,97 +441,6 @@ CREATE INDEX IF NOT EXISTS idx_csd_mv_search_vector ON complete_sample_data_mv U
 """.strip()
 
 
-# Migrations library.0009/0011 and sample.0011/0015 (and any migration
-# replaying production's historical migration files verbatim, e.g. via
-# `make db-migras`) run before library_sample_shared.0016 renamed
-# LibraryType -> AnalysisType. At the point those migrations execute,
-# library_library/sample_sample still have a library_type_id column, and
-# library_sample_shared_librarytype is still the lookup table's name -- not
-# library_sample_shared_analysistype. Those migrations import the
-# no-arg convenience wrappers below (library_insert_sql, library_create_mv_sql,
-# sample_insert_sql, sample_create_mv_sql), so those wrappers are pinned to
-# this pre-rename JOIN permanently, derived mechanically from the live
-# template so they can never drift out of sync with it except on this one
-# line. The live app (common/mviews.py) never calls these wrappers -- it
-# calls library_select_sql/sample_select_sql and the *_insert_sql_from_select
-# functions directly, which stay on the current, post-rename JOIN. Do not
-# "fix" the wrappers below to use the current JOIN: that breaks replaying
-# production's real migration history from an empty database.
-_LEGACY_LIBRARY_JOIN: Final[str] = (
-    "LEFT JOIN library_sample_shared_librarytype AS lt ON l.library_type_id = lt.id"
-)
-_CURRENT_LIBRARY_JOIN: Final[str] = (
-    "LEFT JOIN library_sample_shared_analysistype AS lt ON l.analysis_type_id = lt.id"
-)
-_LEGACY_SAMPLE_JOIN: Final[str] = (
-    "LEFT JOIN library_sample_shared_librarytype AS lt ON s.library_type_id = lt.id"
-)
-_CURRENT_SAMPLE_JOIN: Final[str] = (
-    "LEFT JOIN library_sample_shared_analysistype AS lt ON s.analysis_type_id = lt.id"
-)
-# Same reasoning for the Date column: the legacy replay runs before
-# request.0016 added submitted_at, so the wrappers keep the original
-# plain request creation time.
-_CURRENT_DATE_EXPR: Final[str] = """COALESCE(
-        r.submitted_at,
-        CASE WHEN r.approval->>'TIMESTAMP' ~ '^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T'
-             THEN (r.approval->>'TIMESTAMP')::timestamptz END,
-        r.create_time
-    )"""
-_LEGACY_DATE_EXPR: Final[str] = "r.create_time"
-assert _CURRENT_DATE_EXPR in LIBRARY_SELECT_SQL_TEMPLATE
-assert _CURRENT_DATE_EXPR in SAMPLE_SELECT_SQL_TEMPLATE
-assert _CURRENT_LIBRARY_JOIN in LIBRARY_SELECT_SQL_TEMPLATE
-assert _CURRENT_SAMPLE_JOIN in SAMPLE_SELECT_SQL_TEMPLATE
-
-# Same reasoning for the secondary organism: migrations that run before
-# library.0018 / sample.0024 added secondary_organism_id (library.0015/0016,
-# sample.0020/0021, plus the legacy wrappers below) cannot join on it, so
-# they select NULL for secondary_organism_name instead. library.0019 /
-# sample.0025 add the column to the summary tables and repopulate them with
-# the live templates.
-_SECONDARY_NAME_EXPR: Final[str] = "    sorg.name AS secondary_organism_name,\n"
-_NO_SECONDARY_NAME_EXPR: Final[str] = "    NULL::varchar AS secondary_organism_name,\n"
-_SECONDARY_SEARCH_EXPR: Final[str] = "        COALESCE(sorg.name,'') || ' ' ||\n"
-_SECONDARY_LIBRARY_JOIN: Final[str] = (
-    "LEFT JOIN library_sample_shared_organism AS sorg "
-    "ON l.secondary_organism_id = sorg.id\n"
-)
-_SECONDARY_SAMPLE_JOIN: Final[str] = (
-    "LEFT JOIN library_sample_shared_organism AS sorg "
-    "ON s.secondary_organism_id = sorg.id\n"
-)
-for _template, _join in (
-    (LIBRARY_SELECT_SQL_TEMPLATE, _SECONDARY_LIBRARY_JOIN),
-    (SAMPLE_SELECT_SQL_TEMPLATE, _SECONDARY_SAMPLE_JOIN),
-):
-    assert _SECONDARY_NAME_EXPR in _template
-    assert _SECONDARY_SEARCH_EXPR in _template
-    assert _join in _template
-
-_PRE_SECONDARY_LIBRARY_SELECT_SQL_TEMPLATE: Final[str] = (
-    LIBRARY_SELECT_SQL_TEMPLATE.replace(_SECONDARY_NAME_EXPR, _NO_SECONDARY_NAME_EXPR)
-    .replace(_SECONDARY_SEARCH_EXPR, "")
-    .replace(_SECONDARY_LIBRARY_JOIN, "")
-)
-_PRE_SECONDARY_SAMPLE_SELECT_SQL_TEMPLATE: Final[str] = (
-    SAMPLE_SELECT_SQL_TEMPLATE.replace(_SECONDARY_NAME_EXPR, _NO_SECONDARY_NAME_EXPR)
-    .replace(_SECONDARY_SEARCH_EXPR, "")
-    .replace(_SECONDARY_SAMPLE_JOIN, "")
-)
-
-_LEGACY_LIBRARY_SELECT_SQL_TEMPLATE: Final[str] = (
-    _PRE_SECONDARY_LIBRARY_SELECT_SQL_TEMPLATE.replace(
-        _CURRENT_LIBRARY_JOIN, _LEGACY_LIBRARY_JOIN
-    ).replace(_CURRENT_DATE_EXPR, _LEGACY_DATE_EXPR)
-)
-_LEGACY_SAMPLE_SELECT_SQL_TEMPLATE: Final[str] = (
-    _PRE_SECONDARY_SAMPLE_SELECT_SQL_TEMPLATE.replace(
-        _CURRENT_SAMPLE_JOIN, _LEGACY_SAMPLE_JOIN
-    ).replace(_CURRENT_DATE_EXPR, _LEGACY_DATE_EXPR)
-)
-
-
 def library_select_sql(where_clause: str = "") -> str:
     return LIBRARY_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
 
@@ -549,51 +449,9 @@ def sample_select_sql(where_clause: str = "") -> str:
     return SAMPLE_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
 
 
-def library_select_sql_pre_secondary(where_clause: str = "") -> str:
-    """Live select minus the secondary organism, for migrations that run before
-    library.0018 added the column."""
-    return _PRE_SECONDARY_LIBRARY_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
-
-
-def sample_select_sql_pre_secondary(where_clause: str = "") -> str:
-    """Live select minus the secondary organism, for migrations that run before
-    sample.0024 added the column."""
-    return _PRE_SECONDARY_SAMPLE_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
-
-
 def library_insert_sql_from_select(select_clause: str) -> str:
     return LIBRARY_INSERT_SQL_TEMPLATE.format(select_clause=select_clause)
 
 
 def sample_insert_sql_from_select(select_clause: str) -> str:
     return SAMPLE_INSERT_SQL_TEMPLATE.format(select_clause=select_clause)
-
-
-def library_insert_sql(where_clause: str = "") -> str:
-    select_sql = _LEGACY_LIBRARY_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
-    return library_insert_sql_from_select(select_sql)
-
-
-def sample_insert_sql(where_clause: str = "") -> str:
-    select_sql = _LEGACY_SAMPLE_SELECT_SQL_TEMPLATE.format(where_clause=where_clause)
-    return sample_insert_sql_from_select(select_sql)
-
-
-def library_create_mv_sql(where_clause: str = "") -> str:
-    select_sql = _LEGACY_LIBRARY_SELECT_SQL_TEMPLATE.format(
-        where_clause=where_clause
-    ).strip()
-    return f"""
-CREATE MATERIALIZED VIEW complete_library_data_mv AS
-{select_sql}
-""".strip()
-
-
-def sample_create_mv_sql(where_clause: str = "") -> str:
-    select_sql = _LEGACY_SAMPLE_SELECT_SQL_TEMPLATE.format(
-        where_clause=where_clause
-    ).strip()
-    return f"""
-CREATE MATERIALIZED VIEW complete_sample_data_mv AS
-{select_sql}
-""".strip()
