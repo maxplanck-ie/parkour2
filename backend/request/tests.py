@@ -8,6 +8,7 @@ import zipfile
 from datetime import date, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import quote
 
 from common.models import Organization, PrincipalInvestigator
 from common.tests import BaseTestCase
@@ -1445,6 +1446,39 @@ class TestRequests(BaseTestCase):
         self._pi_group(pi_user)
         self.client.login(email="pi4@bar.io", password="foo-foo")
         self.assertEqual(self.client.get("/media/nothing/here.pdf").status_code, 404)
+
+    def test_media_hands_the_file_to_the_web_server_percent_encoded(self):
+        """The web server decodes the X-Accel-Redirect URI, but a raw non-ASCII
+        header value (latin-1) never matches the UTF-8 file name on disk."""
+        name = "request_files/2018/11/05/Request_Schönberger #1.pdf"
+        with (
+            tempfile.TemporaryDirectory() as media,
+            override_settings(MEDIA_ROOT=media),
+        ):
+            req = create_request(self.non_staff)
+            req.files.add(
+                FileRequest.objects.create(
+                    name="x.pdf", file=SimpleUploadedFile("x.pdf", b"%PDF")
+                )
+            )
+            FileRequest.objects.filter(pk=req.files.first().pk).update(file=name)
+
+            response = self.client.get(f"/media/{quote(name)}")  # staff
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.content, b"")
+            self.assertEqual(
+                response["X-Accel-Redirect"],
+                "/protected_media/request_files/2018/11/05/"
+                "Request_Sch%C3%B6nberger%20%231.pdf",
+            )
+            self.assertEqual(response["Content-Type"], "application/pdf")
+            self.assertIn("filename*=utf-8''", response["Content-Disposition"])
+
+    def test_media_requires_login(self):
+        self.client.logout()
+        response = self.client.get("/media/request_files/2018/11/05/a.pdf")
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("X-Accel-Redirect", response)
 
     def test_put_metapaths_validates_the_payload(self):
         req = create_request(self.non_staff)

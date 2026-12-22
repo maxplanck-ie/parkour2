@@ -1311,7 +1311,9 @@ def protected_media(request, *args, **kwargs):
             response["Content-Encoding"] = encoding
 
         # Set internal redirect to protected media
-        response["X-Accel-Redirect"] = f"/protected_media/{url_path}"
+        # Percent-encode: header values are latin-1, so raw non-ASCII names would
+        # never match the UTF-8 file on disk (nginx/Caddy decode the URI).
+        response["X-Accel-Redirect"] = f"/protected_media/{quote(url_path)}"
 
         # Set file name
         file_name = basename(url_path)
