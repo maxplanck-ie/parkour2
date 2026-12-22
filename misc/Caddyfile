@@ -3,10 +3,6 @@
 		root * /parkour2
 		file_server
 	}
-	handle /protected_media/* {
-		root * /parkour2
-		file_server
-	}
 	handle /vue/vue-assets/* {
 		uri strip_prefix /vue
 		reverse_proxy parkour2-vite:5173
@@ -18,7 +14,19 @@
 		reverse_proxy parkour2-vite:5173
 	}
 	handle {
-		reverse_proxy parkour2-django:8000
+		reverse_proxy parkour2-django:8000 {
+			@accel header X-Accel-Redirect *
+			handle_response @accel {
+				copy_response_headers {
+					include Content-Disposition
+				}
+				root * /parkour2/media
+				rewrite * {rp.header.X-Accel-Redirect}
+				uri strip_prefix /protected_media
+				method * GET
+				file_server
+			}
+		}
 	}
 	log
 }
