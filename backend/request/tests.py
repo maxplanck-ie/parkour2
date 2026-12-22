@@ -2212,13 +2212,13 @@ class TestRequestDownloadEndpoints(BaseTestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("submission_forms.zip", response["Content-Disposition"])
+        # Names come from the registry so a new version of a form
+        # (publish_submission_form --replace) does not break this test.
+        forms = load_submission_forms()
         with zipfile.ZipFile(io.BytesIO(b"".join(response.streaming_content))) as zf:
             self.assertEqual(
                 sorted(zf.namelist()),
-                [
-                    "20260727_RELACS_submission_form.xlsx",
-                    "20261112_Formblatt_S1_GMO.docx",
-                ],
+                sorted([forms["relacs"]["file"], forms["s1"]["file"]]),
             )
 
     def test_download_submission_forms_rejects_bad_input(self):
