@@ -1199,7 +1199,7 @@ export function getRequestEditorSampleColumns(
       widthGrow: 1,
       headerVertical: false,
       headerTooltip:
-        "Propagable & GMO:<br>Select 'Yes' if the material includes propagable, genetically modified organisms (e.g., viable genetically engineered cells).<br>In this case, complete and attach Formblatt S1 – Aufzeichnung weiterer genetischer Arbeiten. Documentation of all genetic engineering work is required under § 6 Gentechnikgesetz (GenTG).",
+        "Propagable & GMO:<br>Select 'Yes' if the material includes propagable, genetically modified organisms (e.g., viable genetically engineered cells).<br>In this case, complete and attach GMO Table S1.6. Documentation of all genetic engineering work is required under § 6 Gentechnikgesetz (GenTG).",
       visible: true,
       cssClass: "regular-column",
       editor: "input",
