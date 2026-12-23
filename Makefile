@@ -31,6 +31,12 @@ check-deploy-matrix:
 	$(MAKE) --no-print-directory hardreset-caddyfile-dev > /dev/null; \
 	grep -q 'reverse_proxy parkour2-vite:5173' misc/Caddyfile || { echo 'FAIL: dev caddy profile must proxy frontend to :5173'; exit 1; }; \
 	grep -q '/@vite/\*' misc/Caddyfile || { echo 'FAIL: dev caddy profile must include vite internal routes'; exit 1; }; \
+	echo "[4b/6] Checking caddy serves protected media only on Django's X-Accel-Redirect..."; \
+	for profile in prod dev; do \
+		$(MAKE) --no-print-directory hardreset-caddyfile-$$profile > /dev/null; \
+		grep -q 'handle_response @accel' misc/Caddyfile || { echo "FAIL: $$profile caddy profile must honour X-Accel-Redirect (else protected downloads are empty)"; exit 1; }; \
+		if grep -q 'handle /protected_media' misc/Caddyfile; then echo "FAIL: $$profile caddy profile must not serve /protected_media/ publicly"; exit 1; fi; \
+	done; \
 	echo "[5/6] Restoring default caddy profile..."; \
 	$(MAKE) --no-print-directory hardreset-caddyfile-prod > /dev/null; \
 	echo "[6/6] Checking compose parse..."; \
@@ -209,10 +215,10 @@ hardreset-frontend-dockerfile:
 	@sed -i -e 's#\(^CMD \["npm", "run", "start-\).*\]#\1prod"\]#' frontend.Dockerfile
 
 hardreset-caddyfile-prod:
-	@echo -e ":9980 {\n\thandle /static/* {\n\t\troot * /parkour2\n\t\tfile_server\n\t}\n\thandle /protected_media/* {\n\t\troot * /parkour2\n\t\tfile_server\n\t}\n\thandle /vue/vue-assets/* {\n\t\turi strip_prefix /vue\n\t\treverse_proxy parkour2-vite:5173\n\t}\n\thandle /vue/* {\n\t\treverse_proxy parkour2-vite:5173\n\t}\n\thandle /vue-assets/* {\n\t\treverse_proxy parkour2-vite:5173\n\t}\n\thandle {\n\t\treverse_proxy parkour2-django:8000\n\t}\n\tlog\n}" > misc/Caddyfile
+	@echo -e ":9980 {\n\thandle /static/* {\n\t\troot * /parkour2\n\t\tfile_server\n\t}\n\thandle /vue/vue-assets/* {\n\t\turi strip_prefix /vue\n\t\treverse_proxy parkour2-vite:5173\n\t}\n\thandle /vue/* {\n\t\treverse_proxy parkour2-vite:5173\n\t}\n\thandle /vue-assets/* {\n\t\treverse_proxy parkour2-vite:5173\n\t}\n\thandle {\n\t\treverse_proxy parkour2-django:8000 {\n\t\t\t@accel header X-Accel-Redirect *\n\t\t\thandle_response @accel {\n\t\t\t\tcopy_response_headers {\n\t\t\t\t\tinclude Content-Disposition\n\t\t\t\t}\n\t\t\t\troot * /parkour2/media\n\t\t\t\trewrite * {rp.header.X-Accel-Redirect}\n\t\t\t\turi strip_prefix /protected_media\n\t\t\t\tmethod * GET\n\t\t\t\tfile_server\n\t\t\t}\n\t\t}\n\t}\n\tlog\n}" > misc/Caddyfile
 
 hardreset-caddyfile-dev:
-	@echo -e ":9980 {\n\thandle /static/* {\n\t\troot * /parkour2\n\t\tfile_server\n\t}\n\thandle /protected_media/* {\n\t\troot * /parkour2\n\t\tfile_server\n\t}\n\thandle /vue/vue-assets/* {\n\t\turi strip_prefix /vue\n\t\treverse_proxy parkour2-vite:5173 {\n\t\t\theader_up Host parkour2-vite:5173\n\t\t}\n\t}\n\t@vite_dev {\n\t\tpath /vue/* /vue-assets/* /@vite/* /src/* /node_modules/* /@id/* /@fs/* /__vite_ping\n\t}\n\thandle @vite_dev {\n\t\treverse_proxy parkour2-vite:5173 {\n\t\t\theader_up Host parkour2-vite:5173\n\t\t}\n\t}\n\thandle {\n\t\treverse_proxy parkour2-django:8000\n\t}\n\tlog\n}" > misc/Caddyfile
+	@echo -e ":9980 {\n\thandle /static/* {\n\t\troot * /parkour2\n\t\tfile_server\n\t}\n\thandle /vue/vue-assets/* {\n\t\turi strip_prefix /vue\n\t\treverse_proxy parkour2-vite:5173 {\n\t\t\theader_up Host parkour2-vite:5173\n\t\t}\n\t}\n\t@vite_dev {\n\t\tpath /vue/* /vue-assets/* /@vite/* /src/* /node_modules/* /@id/* /@fs/* /__vite_ping\n\t}\n\thandle @vite_dev {\n\t\treverse_proxy parkour2-vite:5173 {\n\t\t\theader_up Host parkour2-vite:5173\n\t\t}\n\t}\n\thandle {\n\t\treverse_proxy parkour2-django:8000 {\n\t\t\t@accel header X-Accel-Redirect *\n\t\t\thandle_response @accel {\n\t\t\t\tcopy_response_headers {\n\t\t\t\t\tinclude Content-Disposition\n\t\t\t\t}\n\t\t\t\troot * /parkour2/media\n\t\t\t\trewrite * {rp.header.X-Accel-Redirect}\n\t\t\t\turi strip_prefix /protected_media\n\t\t\t\tmethod * GET\n\t\t\t\tfile_server\n\t\t\t}\n\t\t}\n\t}\n\tlog\n}" > misc/Caddyfile
 
 hardreset-envfile:
 	@echo -e "INSTANCE_NAME=Parkour2\nTIME_ZONE=Europe/Berlin\nADMIN_NAME=admin\nADMIN_EMAIL=your@mail.server.tld\nEMAIL_HOST=mail.server.tld\nEMAIL_SUBJECT_PREFIX=[Parkour2]\nSERVER_EMAIL=errors@mail.server.tld\nCSRF_TRUSTED_ORIGINS=http://127.0.0.1,https://*.server.tld,http://localhost:5173\nPOSTGRES_DB=postgres\nPOSTGRES_USER=postgres\nPOSTGRES_PASSWORD=change_me__stay_safe\nDATABASE_URL=postgres://postgres:change_me__stay_safe@parkour2-postgres:5432/postgres\nREADONLY_USER=ropg\nREADONLY_PASSWORD=change_me__stay_safe2\nREADONLY_DATABASE_URL=postgres://ropg:change_me__stay_safe2@parkour2-postgres:5432/postgres\nOPENROUTER_API_KEY=aaaaaaaaaaaaaaaaa\nSECRET_KEY=generate__one__with__openssl__rand__DASH_hex__32\nVITE_GOATCOUNTER_URL=" > misc/parkour.env
