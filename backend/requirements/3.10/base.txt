@@ -110,7 +110,11 @@ rpds-py==0.30.0 ; python_full_version < '3.11'
     # via
     #   jsonschema
     #   referencing
-rpds-py==2026.9.1 ; python_full_version >= '3.11'
+rpds-py==2026.9.1 ; python_full_version == '3.11.*'
+    # via
+    #   jsonschema
+    #   referencing
+rpds-py==2026.12.2 ; python_full_version >= '3.12'
     # via
     #   jsonschema
     #   referencing
